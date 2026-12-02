@@ -1,0 +1,75 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { cn } from "@/lib/cn";
+import type { ToyProduct } from "@/data/toys";
+
+/**
+ * A close look at the photograph. Every note describes something you can see in
+ * the picture — nothing here is a claim about certification or testing.
+ */
+export function AnnotatedPhoto({
+  toy,
+  className,
+  sizes = "(min-width: 1024px) 50vw, 100vw",
+}: {
+  toy: ToyProduct;
+  className?: string;
+  sizes?: string;
+}) {
+  const [open, setOpen] = useState(0);
+  const spot = toy.hotspots[open] ?? toy.hotspots[0];
+
+  return (
+    <div className={cn("grid gap-6", className)}>
+      <div
+        className="relative aspect-square w-full overflow-hidden rounded-[2.5rem]"
+        style={{ backgroundColor: toy.tintHex }}
+      >
+        <Image
+          src={toy.image}
+          alt={`${toy.name}, photographed`}
+          fill
+          sizes={sizes}
+          className="object-cover mix-blend-multiply"
+        />
+        {toy.hotspots.map((h, i) => (
+          <button
+            key={h.label}
+            type="button"
+            onClick={() => setOpen(i)}
+            onMouseEnter={() => setOpen(i)}
+            onFocus={() => setOpen(i)}
+            aria-label={`${h.label}: ${h.note}`}
+            aria-pressed={open === i}
+            className="group absolute -translate-x-1/2 -translate-y-1/2"
+            style={{ left: `${h.x}%`, top: `${h.y}%` }}
+          >
+            <span
+              className={cn(
+                "relative grid h-9 w-9 place-items-center rounded-full font-display text-sm font-extrabold transition-all duration-500 ease-spring",
+                open === i ? "scale-110 bg-ink text-bone" : "bg-bone text-ink shadow-paper hover:scale-110"
+              )}
+            >
+              {open === i && (
+                <span className="absolute inset-0 animate-ping rounded-full bg-ink/40" aria-hidden="true" />
+              )}
+              <span className="relative">{i + 1}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-[7.5rem]" aria-live="polite">
+        <p className="eyebrow text-ink-soft">
+          Look closer · {open + 1} of {toy.hotspots.length}
+        </p>
+        <div key={spot.label} className="fade-up">
+          <h4 className="mt-2 font-display text-2xl font-extrabold leading-tight">{spot.label}</h4>
+          <p className="mt-2 max-w-md text-ink-soft">{spot.note}</p>
+        </div>
+      </div>
+    </div>
+  );
+}

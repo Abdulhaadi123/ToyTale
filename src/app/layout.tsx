@@ -1,43 +1,110 @@
-import type { Metadata } from "next";
-import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import {
+  Bricolage_Grotesque,
+  Caveat,
+  Figtree,
+  Instrument_Serif,
+} from "next/font/google";
 import "./globals.css";
+import { BRAND } from "@/data/brand";
+import { Shell } from "@/components/shell/Shell";
 
-const fraunces = Fraunces({
-  variable: "--font-display",
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  variable: "--ff-display",
+  axes: ["opsz", "wdth"],
+  display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-sans",
+const sans = Figtree({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  variable: "--ff-sans",
+  display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
+// Secondary faces load on demand rather than being preloaded on every page.
+const serif = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--ff-serif",
+  display: "swap",
+  preload: false,
+});
+
+const hand = Caveat({
+  subsets: ["latin"],
+  variable: "--ff-hand",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
-  title: "ToyTale — Discovery & Playroom Adventure | Educational Toys",
-  description:
-    "An interactive storytelling toy store for curious minds ages 0–3, 3–8, and 8+. Explore Montessori & STEM chapters and drag your favorite toys straight into the Toy Box.",
+  metadataBase: new URL(BRAND.siteUrl),
+  title: {
+    default: "ToyTale — Toys that start the story",
+    template: "%s · ToyTale",
+  },
+  description: BRAND.description,
+  applicationName: "ToyTale",
+  keywords: [
+    "educational toys",
+    "wooden toys",
+    "Montessori toys",
+    "STEM toys",
+    "screen-free toys",
+    "toys for kids",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "ToyTale",
+    title: "ToyTale — Toys that start the story",
+    description: BRAND.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ToyTale — Toys that start the story",
+    description: BRAND.description,
+  },
 };
+
+export const viewport: Viewport = {
+  themeColor: "#f6eddb",
+  width: "device-width",
+  initialScale: 1,
+};
+
+/**
+ * Runs before first paint. It
+ *  - flags that JS is available (so reveal-on-scroll content can start hidden),
+ *  - decides whether the intro loader plays (first visit of the session only,
+ *    never for reduced-motion visitors),
+ *  - installs a fail-safe so content can never stay hidden if the app fails to boot.
+ */
+const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;d.classList.add('js');var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var s=false;try{s=sessionStorage.getItem('tt-intro')==='1'}catch(e){}if(r)d.classList.add('reduced');d.setAttribute('data-intro',(r||s)?'skip':'play');setTimeout(function(){if(!window.__ttReady)d.classList.add('reveal-failsafe')},6000)}catch(e){}})();`;
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${jakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${display.variable} ${sans.variable} ${serif.variable} ${hand.variable}`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full bg-[#FAF6EE] text-[#1C2536] selection:bg-[#D96B43]/20 selection:text-[#1C2536]">
-        {children}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+        {/* without JavaScript the intro loader could never lift, so never show it */}
+        <noscript>
+          <style>{".intro-loader{display:none!important}"}</style>
+        </noscript>
+      </head>
+      <body>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <Shell>{children}</Shell>
+        <div className="grain" aria-hidden="true" />
       </body>
     </html>
   );

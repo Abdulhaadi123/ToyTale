@@ -1,12 +1,14 @@
-import type { CurrencyCode } from "@/data/toys";
+import type { CurrencyCode, ToyProduct } from "@/data/toys";
 
-export function formatToyPrice(
-  priceUSD: number,
-  pricePKR: number,
+export function formatAmount(
+  usd: number,
+  pkr: number,
   currency: CurrencyCode
 ): string {
-  if (currency === "PKR") {
-    return `Rs ${pricePKR.toLocaleString("en-PK")}`;
-  }
-  return `$${priceUSD}`;
+  if (currency === "PKR") return `Rs ${Math.round(pkr).toLocaleString("en-PK")}`;
+  return `$${Math.round(usd).toLocaleString("en-US")}`;
+}
+
+export function formatToyPrice(toy: ToyProduct, currency: CurrencyCode): string {
+  return formatAmount(toy.priceUSD, toy.pricePKR, currency);
 }

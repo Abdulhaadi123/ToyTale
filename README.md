@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ToyTale — toys that start the story
 
-## Getting Started
+An interactive storybook shop for wooden, tactile, screen-free toys (ages 0–14).
+The site is built as a **pop-up storybook that lives on your floor**: scroll through
+seven story chapters, meet each toy as a character, play with little experiments,
+and drag your favourites into the Toy Box.
 
-First, run the development server:
+> Next.js (App Router) · TypeScript · Tailwind CSS v4 · GSAP + ScrollTrigger + SplitText ·
+> Lenis · React Three Fiber / three.js · Framer Motion · Zustand
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+npm run lint
+npm run typecheck
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL` before deploying
+(used for the sitemap, canonical URLs and the share image). Set `CONTACT_WEBHOOK_URL`
+to make the contact form deliver somewhere (Slack, Zapier, Formspree, your own relay).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What's in it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | What it is |
+| --- | --- |
+| `/` | The story: 7 chapters (hero with 3D letter blocks → pinned pop-up-book panorama → 3D character stepper → collection wall → horizontal play stations → the world behind the toys → finale with a big drop-in Toy Box) |
+| `/toys` | The Shelf: filter by chapter, sort, drag any toy into the box |
+| `/toys/[slug]` | One page per toy: photo ↔ 3D sketch you can pull apart, character sheet, "look closer" photo hotspots, play ideas, plain facts |
+| `/characters` | The Cast: hover index, collections, a "which character are you?" quiz |
+| `/world` | The Play Room: a 3D diorama plus five experiments (xylophone, rocket countdown, circuit, code-the-bot, story dice) |
+| `/gallery` | The Picture Book: masonry, close-ups, lightbox, and an Instagram-style tap-through **story mode** |
+| `/stories`, `/stories/[slug]` | Six play guides and essays |
+| `/our-story`, `/faq`, `/contact` | Brand story, honest FAQ, contact form (`/api/contact`) |
 
-## Learn More
+Also: page-turn route transitions, intro loader (first visit only), custom cursor,
+smooth scrolling, `sitemap.xml`, `robots.txt`, share image, custom 404.
 
-To learn more about Next.js, take a look at the following resources:
+### The Toy Box
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Drag a toy's photo onto the chest (mouse/pen: drag; touch: press-and-hold, then drag so
+page scrolling still works), or press the **+** button, which flies the toy in. It is also
+the keyboard/screen-reader path. State is persisted in `localStorage` (`toytale-toybox-v2`).
+PKR/USD is switchable in the header. Checkout is a **demo** — nothing is charged or sent.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where things live
 
-## Deploy on Vercel
+```
+src/
+  app/                 routes, metadata, sitemap, robots, OG image, API route
+  components/
+    shell/             header, menu, footer, loader, cursor, smooth scroll, transitions, reveal system
+    cart/              drag-and-drop provider, dock, drawer, add button
+    three/             procedural toys, hero scene, viewer, diorama, canvas shell
+    home/              the seven story chapters
+    experiences/       the interactive experiments
+    pages/             page-specific client components
+    ui/                shared primitives (Button, Marquee, ToyCard, …)
+  data/                catalog + characters, brand copy, stories, FAQ
+  lib/, hooks/, store/ GSAP setup, audio, scroll, media queries, Zustand stores
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Reveal animations are declarative: add `data-reveal="up | fade | scale | clip | lines | words | chars | stagger"`
+(and optionally `data-reveal-delay`) to any element in a page.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Content you should check before launch
+
+I deliberately did **not** invent facts about the business or its products.
+
+- **Catalog data** (`src/data/toys.ts`): names, ages, prices, materials and piece
+  descriptions were carried over from the original prototype. I removed claims with no
+  source (FSC certification, "non-toxic finishes", "enclosed magnets", exact piece counts
+  the photos can't show). Please confirm what is left.
+- **Certifications / safety**: each toy has `verified: { certifications: [] }`. Add real,
+  documented certifications there and they appear on the toy's page. Until then the site
+  says plainly that none are listed.
+- **Prices & the "pack three, save 10%" offer** are prototype/demo values.
+- **Shipping, returns, payments**: the FAQ says these aren't live yet. Update
+  `src/data/faq.ts` when they are.
+- **Social links** (`src/data/brand.ts → SOCIALS`): currently empty, so they render as
+  "soon". Paste real profile URLs and they become live links everywhere.
+- **Characters and stories** are creative storytelling. The 3D models are procedural
+  *sketches* (labelled as such), never presented as the real products — the photographs are.
+
+## Accessibility, motion & performance
+
+- Skip link, focus-visible rings, focus traps in the menu/drawer/lightbox, `aria-live` for
+  Toy Box updates, keyboard alternatives for every drag interaction.
+- `prefers-reduced-motion`: no loader, no smooth scrolling, no transitions or scroll-driven
+  animation; pinned sections collapse into plain, readable layouts.
+- 3D is lazy-loaded (`next/dynamic`, `ssr: false`), pauses off-screen, and falls back to
+  photographs/CSS if WebGL is unavailable. No external HDRs, fonts or textures are fetched
+  at runtime — materials are drawn procedurally on canvases.
+- Images go through `next/image` (AVIF/WebP, responsive sizes).

@@ -1,0 +1,233 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { gsap } from "@/lib/gsap";
+import { NAV_PRIMARY, NAV_SECONDARY, SOCIALS } from "@/data/brand";
+import { toyById } from "@/data/toys";
+import { lockScroll, unlockScroll } from "@/lib/scroll";
+import { cn } from "@/lib/cn";
+import { useUIStore } from "@/store/useUIStore";
+import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { ShapeGlyph, SHAPE_CYCLE } from "@/components/ui/Shapes";
+import { TLink } from "./Transition";
+
+const FRAME_SHAPES = [
+  "rounded-t-[999px]",
+  "rounded-[2.5rem]",
+  "rounded-full",
+  "rounded-[3rem_3rem_1rem_3rem]",
+  "rounded-[999px_999px_2rem_2rem]",
+  "rounded-[2rem]",
+];
+
+function trapFocus(e: KeyboardEvent, root: HTMLElement) {
+  const focusable = root.querySelectorAll<HTMLElement>(
+    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  );
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+/** Full-screen paper-layer menu with a toy preview that follows your hover. */
+export function MenuOverlay() {
+  const open = useUIStore((s) => s.menuOpen);
+  const setMenuOpen = useUIStore((s) => s.setMenuOpen);
+  const currency = useToyBoxStore((s) => s.currency);
+  const toggleCurrency = useToyBoxStore((s) => s.toggleCurrency);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+  const [hover, setHover] = useState(0);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const panels = root.querySelectorAll("[data-panel]");
+    const lines = root.querySelectorAll("[data-line]");
+    const extras = root.querySelectorAll("[data-extra]");
+    gsap.killTweensOf([panels, lines, extras, root]);
+
+    if (open) {
+      wasOpen.current = true;
+      lockScroll();
+      gsap.set(root, { display: "block" });
+      gsap
+        .timeline()
+        .fromTo(
+          panels,
+          { yPercent: 100 },
+          { yPercent: 0, duration: 0.85, ease: "power4.inOut", stagger: 0.08 }
+        )
+        .fromTo(
+          lines,
+          { yPercent: 118 },
+          { yPercent: 0, duration: 1, ease: "power4.out", stagger: 0.055 },
+          "-=0.4"
+        )
+        .fromTo(
+          extras,
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.06 },
+          "-=0.75"
+        );
+      window.setTimeout(() => {
+        root.querySelector<HTMLElement>("a[href]")?.focus({ preventScroll: true });
+      }, 500);
+
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape") setMenuOpen(false);
+        if (e.key === "Tab") trapFocus(e, root);
+      };
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+    }
+
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      unlockScroll();
+      gsap
+        .timeline({ onComplete: () => void gsap.set(root, { display: "none" }) })
+        .to(extras, { opacity: 0, duration: 0.2 })
+        .to(lines, { yPercent: -118, duration: 0.45, ease: "power3.in", stagger: 0.025 }, 0)
+        .to(
+          panels,
+          { yPercent: -100, duration: 0.75, ease: "power4.inOut", stagger: { each: 0.07, from: "end" } },
+          0.15
+        );
+      document.getElementById("menu-button")?.focus({ preventScroll: true });
+    }
+  }, [open, setMenuOpen]);
+
+  return (
+    <div
+      id="site-menu"
+      ref={rootRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Site menu"
+      className="fixed inset-0 z-[60]"
+      style={{ display: "none" }}
+    >
+      <div data-panel className="absolute inset-0 bg-mustard" />
+      <div data-panel className="absolute inset-0 bg-clay" />
+      <div data-panel className="absolute inset-0 bg-ink" />
+
+      <div className="relative z-10 mx-auto grid h-full max-w-[1500px] grid-rows-[1fr_auto] gap-6 px-5 pb-6 pt-28 text-bone sm:px-10 sm:pt-32 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-1 lg:gap-14 lg:pb-12">
+        <nav aria-label="Primary" className="flex min-h-0 flex-col justify-center">
+          <ul className="flex flex-col">
+            {NAV_PRIMARY.map((item, i) => (
+              <li key={item.href} className="overflow-hidden">
+                <div data-line className="will-change-transform">
+                  <TLink
+                    href={item.href}
+                    onMouseEnter={() => setHover(i)}
+                    onFocus={() => setHover(i)}
+                    className="group flex items-baseline gap-4 py-[0.2vh] sm:gap-6"
+                    data-cursor="Go"
+                  >
+                    <span className="eyebrow w-7 shrink-0 text-mustard sm:w-9">{item.num}</span>
+                    <span
+                      className="relative font-display font-extrabold leading-[0.95] tracking-tight transition-[transform,color] duration-500 ease-out-expo group-hover:translate-x-3 group-hover:text-mustard group-focus-visible:text-mustard"
+                      style={{ fontSize: "clamp(2.5rem, 7.2vw, 6.4rem)", fontStretch: "84%" }}
+                    >
+                      {item.label}
+                    </span>
+                    <ShapeGlyph
+                      kind={SHAPE_CYCLE[i % SHAPE_CYCLE.length]}
+                      className="hidden -translate-x-4 self-center text-[1.6rem] text-mustard opacity-0 transition-all duration-500 ease-out-expo group-hover:translate-x-0 group-hover:opacity-100 sm:block"
+                    />
+                  </TLink>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <aside className="hidden min-h-0 flex-col justify-between lg:flex" aria-hidden="true">
+          <div data-extra className="relative mx-auto mt-2 aspect-[4/5] w-full max-w-[26rem]">
+            {NAV_PRIMARY.map((item, i) => {
+              const toy = toyById(item.toyId);
+              if (!toy) return null;
+              return (
+                <div
+                  key={item.href}
+                  className={cn(
+                    "absolute inset-0 overflow-hidden bg-bone transition-all duration-700 ease-out-expo",
+                    FRAME_SHAPES[i % FRAME_SHAPES.length],
+                    hover === i
+                      ? "scale-100 opacity-100"
+                      : "pointer-events-none scale-90 opacity-0"
+                  )}
+                  style={{ backgroundColor: toy.tintHex }}
+                >
+                  <Image
+                    src={toy.image}
+                    alt=""
+                    fill
+                    sizes="26rem"
+                    className="object-cover mix-blend-multiply"
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <p data-extra className="story-voice mt-5 text-3xl leading-tight text-sky">
+            {NAV_PRIMARY[hover]?.blurb}
+          </p>
+        </aside>
+
+        <div
+          data-extra
+          className="col-span-full flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-bone/20 pt-5 lg:col-span-2 lg:row-start-2"
+        >
+          <div className="flex items-center gap-6 font-display text-lg font-bold">
+            {NAV_SECONDARY.map((l) => (
+              <TLink key={l.href} href={l.href} className="underline-offset-4 hover:text-mustard hover:underline">
+                {l.label}
+              </TLink>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            {SOCIALS.map((s) =>
+              s.url ? (
+                <a
+                  key={s.id}
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-bone/12 px-3.5 py-1.5 font-semibold transition-colors hover:bg-bone hover:text-ink"
+                >
+                  {s.label}
+                </a>
+              ) : (
+                <span
+                  key={s.id}
+                  aria-disabled="true"
+                  title="Coming soon"
+                  className="rounded-full bg-bone/8 px-3.5 py-1.5 font-semibold text-bone/50"
+                >
+                  {s.label} · soon
+                </span>
+              )
+            )}
+            <button
+              type="button"
+              onClick={toggleCurrency}
+              className="ml-1 rounded-full bg-bone/12 px-3.5 py-1.5 font-display text-xs font-bold tracking-wider transition-colors hover:bg-bone hover:text-ink sm:hidden"
+            >
+              {currency}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

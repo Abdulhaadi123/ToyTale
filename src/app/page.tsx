@@ -1,26 +1,21 @@
-import { DragDropProvider } from "@/components/DragDropProvider";
-import { HeroSection } from "@/components/HeroSection";
-import { Navbar } from "@/components/Navbar";
-import { PlayroomFooter } from "@/components/PlayroomFooter";
-import { StoryChapters } from "@/components/StoryChapters";
-import { Toy3DModal } from "@/components/Toy3DModal";
-import { ToyBoxDock } from "@/components/ToyBoxDock";
-import { ToyBoxDrawer } from "@/components/ToyBoxDrawer";
+import { CharactersChapter } from "@/components/home/CharactersChapter";
+import { CollectionChapter } from "@/components/home/CollectionChapter";
+import { FinaleChapter } from "@/components/home/FinaleChapter";
+import { HeroChapter } from "@/components/home/HeroChapter";
+import { PlayStationsChapter } from "@/components/home/PlayStationsChapter";
+import { StoryChapter } from "@/components/home/StoryChapter";
+import { WorldChapter } from "@/components/home/WorldChapter";
 
 export default function Home() {
   return (
-    <DragDropProvider>
-      <div className="relative min-h-screen bg-[#FFF9EF]">
-        <Navbar />
-        <main>
-          <HeroSection />
-          <StoryChapters />
-        </main>
-        <PlayroomFooter />
-        <ToyBoxDock />
-        <ToyBoxDrawer />
-        <Toy3DModal />
-      </div>
-    </DragDropProvider>
+    <>
+      <HeroChapter />
+      <StoryChapter />
+      <CharactersChapter />
+      <CollectionChapter />
+      <PlayStationsChapter />
+      <WorldChapter />
+      <FinaleChapter />
+    </>
   );
 }
