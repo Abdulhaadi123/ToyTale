@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { BRAND } from "@/data/brand";
+import { getSiteUrl } from "@/lib/site";
 import { Shell } from "@/components/shell/Shell";
 
 const display = Bricolage_Grotesque({
@@ -40,7 +41,7 @@ const hand = Caveat({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BRAND.siteUrl),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "ToyTale — Toys that start the story",
     template: "%s · ToyTale",

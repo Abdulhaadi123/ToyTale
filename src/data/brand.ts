@@ -12,8 +12,6 @@ export const BRAND = {
   description:
     "ToyTale is an interactive storybook shop for wooden, tactile, screen-free toys — from a baby's first grasp to a ten-year-old's first circuit. Meet the characters, play with the toys, then drag your favourites into the Toy Box.",
   ageRange: "Ages 0–14",
-  /** Used for absolute URLs (sitemap, Open Graph). Set NEXT_PUBLIC_SITE_URL in production. */
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 } as const;
 
 export interface SocialLink {

@@ -18,9 +18,29 @@ npm run lint
 npm run typecheck
 ```
 
-Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL` before deploying
-(used for the sitemap, canonical URLs and the share image). Set `CONTACT_WEBHOOK_URL`
-to make the contact form deliver somewhere (Slack, Zapier, Formspree, your own relay).
+Requires Node 22 (see `engines` in `package.json`). No environment variables are
+needed to run or deploy; see `.env.example` for the two optional ones.
+
+## Deploy to Vercel
+
+1. In Vercel choose **Add New → Project**, import this GitHub repository and accept the
+   defaults. Everything is auto-detected: framework **Next.js**, build command
+   `next build`, Node **22.x** (pinned in `package.json`).
+2. Under **Settings → Git**, make sure the **Production Branch** is `main`. Pushes to `main`
+   deploy to production; every other branch and pull request gets its own preview URL.
+3. Deploy. There is nothing else to configure.
+
+**Optional environment variables** (Settings → Environment Variables):
+
+| Variable | When to set it |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Once you attach a custom domain, e.g. `https://www.your-domain.com` (with protocol, no trailing slash). Until then leave it **unset**: the sitemap, canonical links and share image automatically use Vercel's own domain for production and each preview's own URL for previews. |
+| `CONTACT_WEBHOOK_URL` | To make the contact form deliver somewhere (Slack, Zapier, Formspree, your own relay). Without it the form still works but honestly tells visitors it isn't delivered yet. |
+
+What gets deployed: every page statically generated, one serverless route (`/api/contact`),
+optimised AVIF/WebP images (Vercel's image optimiser), and a conservative set of security
+headers (`next.config.ts`). A Content-Security-Policy is intentionally left for when you add
+a payment provider.
 
 ## What's in it
 
