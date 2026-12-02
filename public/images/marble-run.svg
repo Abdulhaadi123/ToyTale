@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#FAF6EE"/>
+    </radialGradient>
+    <linearGradient id="beech" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ECCBA1"/>
+      <stop offset="100%" stop-color="#CFA06C"/>
+    </linearGradient>
+    <linearGradient id="beechDark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D8AA74"/>
+      <stop offset="100%" stop-color="#BA864E"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#1C2536" flood-opacity="0.13"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <ellipse cx="400" cy="645" rx="265" ry="32" fill="#E8DFCE" opacity="0.75"/>
+  <g filter="url(#sh)">
+    <!-- Base platform -->
+    <rect x="145" y="575" width="510" height="48" rx="14" fill="url(#beechDark)"/>
+    <!-- Left Tower -->
+    <rect x="175" y="210" width="84" height="365" rx="12" fill="url(#beech)"/>
+    <rect x="175" y="160" width="84" height="50" rx="10" fill="#D96B43"/>
+    <!-- Middle Pillar -->
+    <rect x="355" y="295" width="82" height="280" rx="12" fill="url(#beech)"/>
+    <rect x="355" y="245" width="82" height="50" rx="10" fill="#4E8266"/>
+    <!-- Right Tower -->
+    <rect x="535" y="380" width="84" height="195" rx="12" fill="url(#beech)"/>
+    <rect x="535" y="330" width="84" height="50" rx="10" fill="#2E66B2"/>
+    <!-- Slanted Wooden Ramp 1 -->
+    <path d="M210 220 L425 280 L425 322 L210 262 Z" fill="url(#beechDark)" stroke="#F6DFC0" stroke-width="3"/>
+    <!-- Slanted Wooden Ramp 2 -->
+    <path d="M405 335 L585 395 L585 437 L405 377 Z" fill="url(#beech)" stroke="#F6DFC0" stroke-width="3"/>
+    <!-- Bottom Curved Ramp -->
+    <path d="M590 450 L235 545 L235 575 L590 488 Z" fill="url(#beechDark)" stroke="#F6DFC0" stroke-width="3"/>
+    <!-- Finish Arch -->
+    <path d="M195 575 L195 515 C195 495, 260 495, 260 515 L260 575 Z" fill="#F3A83B"/>
+    <!-- Glass Marbles -->
+    <circle cx="295" cy="222" r="22" fill="#D96B43"/>
+    <circle cx="288" cy="215" r="7" fill="#FFFFFF" opacity="0.65"/>
+    <circle cx="485" cy="340" r="22" fill="#2E66B2"/>
+    <circle cx="478" cy="333" r="7" fill="#FFFFFF" opacity="0.65"/>
+    <circle cx="410" cy="482" r="22" fill="#4E8266"/>
+    <circle cx="403" cy="475" r="7" fill="#FFFFFF" opacity="0.65"/>
+    <circle cx="622" cy="553" r="22" fill="#F3A83B"/>
+    <circle cx="615" cy="546" r="7" fill="#FFFFFF" opacity="0.65"/>
+  </g>
+</svg>

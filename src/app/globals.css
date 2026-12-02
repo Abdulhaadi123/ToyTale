@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --background: #11151c;
+  --foreground: #141923;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+html {
+  scroll-behavior: auto;
+}
+
+body {
+  background: #faf6ee;
+  color: #141923;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+/* Blueprint drafting grid for Chapter 03 (Engineering & Robotics) */
+.blueprint-grid {
+  background-image: linear-gradient(
+      to right,
+      rgba(125, 162, 235, 0.08) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(125, 162, 235, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #11151c;
+}
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d96b43;
+}
