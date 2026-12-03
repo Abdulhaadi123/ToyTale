@@ -20,6 +20,7 @@ import { AddButton } from "@/components/cart/AddButton";
 import { DraggableToy } from "@/components/cart/DraggableToy";
 import { TLink } from "@/components/shell/Transition";
 import { HandNote } from "@/components/ui/HandNote";
+import { SectionEdge } from "@/components/ui/SectionEdge";
 
 const ToyViewer = dynamic(() => import("@/components/three/ToyViewer"), { ssr: false });
 
@@ -111,7 +112,7 @@ export function CharactersChapter() {
       className="relative bg-paper"
       style={{ height: reduce ? "auto" : `${STEPS * 100 + 60}svh` }}
     >
-      <div className="edge edge-top edge-scallop" style={{ ["--edge" as string]: "var(--color-paper)" }} />
+      <SectionEdge color="var(--color-paper)" />
       <div
         ref={stickyRef}
         className={cn("overflow-hidden", reduce ? "relative min-h-[100svh]" : "sticky top-0 h-[100svh]")}

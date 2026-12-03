@@ -13,21 +13,22 @@ export const metadata: Metadata = {
 
 export default function GalleryPage() {
   return (
-    <div className="bg-paper pb-36">
+    <div className="bg-paper">
       <PageHero
         art={<HeroCluster ids={["solar-puzzle", "circuit-lab", "sensory-cube"]} />}
         eyebrow="Gallery · eighteen pictures · one story mode"
         title="The Picture Book"
-        intro="Every toy, up close and in focus. Or press the red button and let the story play itself."
+        intro="Every toy, up close and in focus. Or press play and let the story tell itself."
       />
       <GalleryClient />
-      <div className="mt-32 border-y border-ink/10 py-6">
+      <div className="mt-[var(--section-y)] border-y border-ink/10 py-8">
         <Marquee
           items={["Look closer", "Then closer", "Now turn the page"]}
           duration={40}
           className="font-display text-[clamp(2.2rem,5vw,4.4rem)] font-extrabold"
         />
       </div>
+      <div className="h-[var(--section-y)]" aria-hidden="true" />
     </div>
   );
 }

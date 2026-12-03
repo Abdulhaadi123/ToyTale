@@ -14,6 +14,7 @@ import { Xylophone } from "@/components/experiences/Xylophone";
 import { TLink } from "@/components/shell/Transition";
 import { Button } from "@/components/ui/Button";
 import { HandNote } from "@/components/ui/HandNote";
+import { SectionEdge } from "@/components/ui/SectionEdge";
 
 const STATIONS = [
   { id: "xylophone", toyId: "rainbow-stacker", title: "Play Bow's rainbow", tip: "Tap the arches, or drag a finger across them.", Body: Xylophone },
@@ -81,7 +82,7 @@ export function PlayStationsChapter() {
       className="relative bg-ink text-bone"
       style={{ height: reduce ? "auto" : distance ? `calc(${distance}px + 100svh)` : "420svh" }}
     >
-      <div className="edge edge-top edge-zigzag" style={{ ["--edge" as string]: "var(--color-ink)" }} />
+      <SectionEdge color="var(--color-ink)" />
       <div
         ref={viewRef}
         className={cn(

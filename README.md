@@ -46,12 +46,12 @@ a payment provider.
 
 | Route | What it is |
 | --- | --- |
-| `/` | The story: 7 chapters (hero with 3D letter blocks → pinned pop-up-book panorama → 3D character stepper → collection wall → horizontal play stations → the world behind the toys → finale with a big drop-in Toy Box) |
-| `/toys` | The Shelf: filter by chapter, sort, drag any toy into the box |
-| `/toys/[slug]` | One page per toy: photo ↔ 3D sketch you can pull apart, character sheet, "look closer" photo hotspots, play ideas, plain facts |
+| `/` | The story: 7 chapters (hero with 3D letter blocks → pinned pop-up-book panorama → 3D character stepper → the Showroom (one toy at a time, with Quick Look) → horizontal play stations → the world behind the toys → finale with a big drop-in Toy Box) |
+| `/toys` | The Shelf: filter by age chapter, sort, Quick Look on every card, drag any toy into the box |
+| `/toys/[slug]` | One page per toy: a gallery of the photo, close-ups and a 3D sketch you can pull apart, character sheet, "look closer" photo hotspots, play ideas, plain facts |
 | `/characters` | The Cast: hover index, collections, a "which character are you?" quiz |
 | `/world` | The Play Room: a 3D diorama plus five experiments (xylophone, rocket countdown, circuit, code-the-bot, story dice) |
-| `/gallery` | The Picture Book: masonry, close-ups, lightbox, and an Instagram-style tap-through **story mode** |
+| `/gallery` | The Picture Book: photo spreads, close-ups, lightbox, and an Instagram-style **story mode** (tap to step, hold to pause, swipe, Space to pause) |
 | `/stories`, `/stories/[slug]` | Six play guides and essays |
 | `/our-story`, `/faq`, `/contact` | Brand story, honest FAQ, contact form (`/api/contact`) |
 
@@ -72,15 +72,23 @@ src/
   app/                 routes, metadata, sitemap, robots, OG image, API route
   components/
     shell/             header, menu, footer, loader, cursor, smooth scroll, transitions, reveal system
-    cart/              drag-and-drop provider, dock, drawer, add button
+    cart/              drag-and-drop provider, dock, drawer (the Toy Box), add button
+    product/           the product system: ProductMedia (the one photo frame), ProductCard, ProductGallery, QuickLook, PriceAndAdd
     three/             procedural toys, hero scene, viewer, diorama, canvas shell
     home/              the seven story chapters
     experiences/       the interactive experiments
     pages/             page-specific client components
-    ui/                shared primitives (Button, Marquee, ToyCard, …)
+    ui/                shared primitives (Button, Marquee, SectionHeader, SectionEdge, Accordion, …)
   data/                catalog + characters, brand copy, stories, FAQ
   lib/, hooks/, store/ GSAP setup, audio, scroll, media queries, Zustand stores
 ```
+
+### Layout system
+
+One container, one gutter and one vertical rhythm live in `src/app/globals.css`: the tokens
+`--gutter`, `--content-max`, `--section-y`, the utilities `page-container` / `section-y`, the type scale
+(`.display-xxl … .display-sm`, `.lead`, `.body`, `.eyebrow`) and a `split:` variant (two columns on wide or
+landscape screens). Use them instead of per-component spacing so sections keep the same breathing room.
 
 Reveal animations are declarative: add `data-reveal="up | fade | scale | clip | lines | words | chars | stagger"`
 (and optionally `data-reveal-delay`) to any element in a page.

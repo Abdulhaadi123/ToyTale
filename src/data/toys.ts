@@ -67,6 +67,11 @@ export interface ToyProduct {
   tintHex: string;
   variant: ToyVariant;
   shape: CardShape;
+  /**
+   * Where the toy sits in its square photograph (x / y in %) and how far the photo
+   * can be zoomed so the toy fills its frame without exposing the photo's edges.
+   */
+  focus: { x: number; y: number; zoom: number };
   character: CharacterProfile;
   playIdeas: PlayIdea[];
   hotspots: PhotoHotspot[];
@@ -147,6 +152,7 @@ export const TOY_CATALOG: ToyProduct[] = [
     tintHex: "#f1c1b0",
     variant: "rainbow",
     shape: "arch",
+    focus: { x: 49, y: 58, zoom: 1.28 },
     character: {
       name: "Bow",
       role: "The Calm One",
@@ -219,6 +225,7 @@ export const TOY_CATALOG: ToyProduct[] = [
     tintHex: "#f5dc9a",
     variant: "cube",
     shape: "squircle",
+    focus: { x: 51, y: 53, zoom: 1.1 },
     character: {
       name: "Cubby",
       role: "The Fidgeter",
@@ -297,6 +304,7 @@ export const TOY_CATALOG: ToyProduct[] = [
     tintHex: "#a9cade",
     variant: "rocket",
     shape: "pill",
+    focus: { x: 52, y: 52, zoom: 1.1 },
     character: {
       name: "Nova",
       role: "The Dreamer",
@@ -375,6 +383,7 @@ export const TOY_CATALOG: ToyProduct[] = [
     tintHex: "#bcd3c2",
     variant: "orbit",
     shape: "circle",
+    focus: { x: 50, y: 52, zoom: 1.05 },
     character: {
       name: "Sol",
       role: "The Quiet Genius",
@@ -453,6 +462,7 @@ export const TOY_CATALOG: ToyProduct[] = [
     tintHex: "#cdd5e4",
     variant: "circuit",
     shape: "ticket",
+    focus: { x: 50, y: 55, zoom: 1.12 },
     character: {
       name: "Volt",
       role: "The Show-off",
@@ -531,6 +541,7 @@ export const TOY_CATALOG: ToyProduct[] = [
     tintHex: "#e8b29c",
     variant: "bot",
     shape: "blob",
+    focus: { x: 55, y: 55, zoom: 1.0 },
     character: {
       name: "Rollo",
       role: "The Literal One",

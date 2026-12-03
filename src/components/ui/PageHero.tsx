@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** Shared page opener: eyebrow, giant title, a line of story voice. */
+/**
+ * Shared page opener: eyebrow, big title, a line of story voice, and optional art.
+ * Art sits in its own column (never behind the title), so nothing can collide.
+ */
 export function PageHero({
   eyebrow,
   title,
@@ -16,30 +19,38 @@ export function PageHero({
   intro?: ReactNode;
   className?: string;
   titleClassName?: string;
-  /** decorative layer on the right (see HeroCluster) */
+  /** decorative column on the right from `lg` up (see HeroCluster) */
   art?: ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <header className={cn("relative px-5 pb-16 pt-36 sm:px-10 sm:pb-20 sm:pt-44", className)}>
-      <div className="relative mx-auto max-w-[1500px]">
-        {art}
-        <p className="eyebrow" data-reveal>
-          {eyebrow}
-        </p>
-        <h1 className={cn("display-xxl mt-5", titleClassName)} data-reveal="chars">
-          {title}
-        </h1>
-        {intro && (
-          <p
-            className="story-voice mt-8 max-w-2xl text-[clamp(1.5rem,2.4vw,2.1rem)] leading-snug"
-            data-reveal
-            data-reveal-delay="0.2"
-          >
-            {intro}
-          </p>
+    <header
+      className={cn(
+        "relative pb-[var(--section-y-sm)] pt-[calc(var(--safe-top)+3.25rem)] sm:pt-[calc(var(--safe-top)+5.5rem)]",
+        className
+      )}
+    >
+      <div
+        className={cn(
+          "page-container grid items-center gap-x-16 gap-y-12",
+          !!art && "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]"
         )}
-        {children}
+      >
+        <div className="min-w-0">
+          <p className="eyebrow" data-reveal>
+            {eyebrow}
+          </p>
+          <h1 className={cn("display-xxl mt-6", titleClassName)} data-reveal="chars">
+            {title}
+          </h1>
+          {intro && (
+            <p className="lead mt-8 max-w-[38ch]" data-reveal data-reveal-delay="0.2">
+              {intro}
+            </p>
+          )}
+          {children}
+        </div>
+        {art && <div className="hidden lg:block">{art}</div>}
       </div>
     </header>
   );

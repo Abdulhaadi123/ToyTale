@@ -19,6 +19,7 @@ import { TLink } from "@/components/shell/Transition";
 import { Button } from "@/components/ui/Button";
 import { HandNote } from "@/components/ui/HandNote";
 import { ShapeGlyph } from "@/components/ui/Shapes";
+import { SectionEdge } from "@/components/ui/SectionEdge";
 
 const STARTERS = ["rainbow-stacker", "wooden-rocket", "coding-bot"] as const;
 const POSITIONS = [
@@ -82,7 +83,7 @@ export function FinaleChapter() {
         backgroundSize: "120px 120px, 170px 170px, 210px 210px",
       }}
     >
-      <div className="edge edge-top edge-zigzag" style={{ ["--edge" as string]: "var(--color-ink-deep)" }} />
+      <SectionEdge color="var(--color-ink-deep)" />
 
       <div className="relative mx-auto flex max-w-[1500px] flex-col items-center px-5 text-center sm:px-10">
         <p className="eyebrow text-mustard" data-reveal>

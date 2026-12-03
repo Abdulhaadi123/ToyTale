@@ -111,7 +111,7 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
     for (const [id, el] of zones.current) {
       const r = el.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) continue;
-      const pad = id === "dock" ? 56 : 20;
+      const pad = id === "dock" ? 96 : 20;
       if (
         x >= r.left - pad &&
         x <= r.right + pad &&

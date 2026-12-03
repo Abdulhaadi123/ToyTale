@@ -113,51 +113,131 @@ html.lenis body {
 }
 
 /* --------------------------------------------------------------------------
-   Typography helpers
+   Layout system
+   One container, one gutter, one vertical rhythm. Every page and chapter uses
+   these so spacing is consistent instead of re-invented per component.
+   -------------------------------------------------------------------------- */
+:root {
+  --gutter: clamp(1.25rem, 4.2vw, 3.5rem);
+  --content-max: 1240px;
+  --section-y: clamp(5.5rem, 9.5vw, 9.5rem);
+  --section-y-sm: clamp(3.75rem, 6vw, 6rem);
+  /* where sticky UI sits: under the floating header, or near the top when it hides */
+  --chrome-offset: 6rem;
+  /* breathing room that pinned scenes keep clear for the header and the dock */
+  --safe-top: 5.75rem;
+  --safe-bottom: 5.5rem;
+}
+html[data-chrome="hidden"] {
+  --chrome-offset: 1.25rem;
+}
+
+/* The hero (and anything else that wants "copy beside art") goes two-column on wide screens and on
+   landscape tablets/phones; the same query is exported to JS as SPLIT_QUERY in src/lib/layout.ts. */
+@custom-variant split {
+  @media (min-width: 1024px), (min-width: 600px) and (min-aspect-ratio: 5/4) {
+    @slot;
+  }
+}
+
+@utility page-container {
+  width: 100%;
+  max-width: calc(var(--content-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility section-y {
+  padding-block: var(--section-y);
+}
+@utility section-pt {
+  padding-top: var(--section-y);
+}
+@utility section-pb {
+  padding-bottom: var(--section-y);
+}
+@utility section-y-sm {
+  padding-block: var(--section-y-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Typography
+   Display type is relaxed on purpose: wider letterforms, looser tracking and
+   line-height >= 1 so headings read as headings, not as a wall of ink.
    -------------------------------------------------------------------------- */
 .display-xxl {
   font-family: var(--font-display);
   font-weight: 800;
-  font-stretch: 82%;
+  font-stretch: 94%;
   font-optical-sizing: auto;
-  letter-spacing: -0.035em;
-  line-height: 0.88;
-  font-size: clamp(3.6rem, 13.5vw, 13rem);
+  letter-spacing: -0.028em;
+  line-height: 1;
+  font-size: var(--fs, clamp(3.1rem, 8vw, 7.75rem));
 }
 .display-xl {
   font-family: var(--font-display);
   font-weight: 800;
-  font-stretch: 86%;
-  letter-spacing: -0.03em;
-  line-height: 0.92;
-  font-size: clamp(2.9rem, 9vw, 8.5rem);
+  font-stretch: 96%;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  font-size: var(--fs, clamp(2.6rem, 5.8vw, 5.25rem));
 }
 .display-lg {
   font-family: var(--font-display);
-  font-weight: 750;
-  font-stretch: 90%;
-  letter-spacing: -0.025em;
-  line-height: 0.98;
-  font-size: clamp(2.2rem, 5.6vw, 5.2rem);
+  font-weight: 760;
+  font-stretch: 98%;
+  letter-spacing: -0.022em;
+  line-height: 1.08;
+  font-size: var(--fs, clamp(2.1rem, 4.1vw, 3.6rem));
 }
 .display-md {
   font-family: var(--font-display);
+  font-weight: 720;
+  letter-spacing: -0.018em;
+  line-height: 1.16;
+  font-size: var(--fs, clamp(1.5rem, 2.4vw, 2.1rem));
+}
+.display-sm {
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.04;
-  font-size: clamp(1.6rem, 3.2vw, 2.9rem);
+  letter-spacing: -0.012em;
+  line-height: 1.24;
+  font-size: var(--fs, clamp(1.15rem, 1.45vw, 1.35rem));
 }
 .story-voice {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.008em;
+}
+.lead {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.006em;
+  line-height: 1.42;
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
+}
+.lead-sm {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.45;
+  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.4rem);
+}
+.body-lg {
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+  line-height: 1.7;
+}
+.body {
+  font-size: 1rem;
+  line-height: 1.7;
 }
 .eyebrow {
   font-family: var(--font-display);
-  font-weight: 650;
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
   text-transform: uppercase;
 }
 .hand {
@@ -168,11 +248,12 @@ html.lenis body {
 .split-line {
   padding-block: 0.06em;
 }
-/* SplitText wraps masked lines in a "-mask" element; give descenders room. */
+/* SplitText wraps masked lines in a "-mask" element; give descenders and
+   overhanging glyphs (f, y, j) room so nothing is clipped. */
 [class*="split-line-mask"],
 .split-line-mask {
-  padding: 0 0.12em 0.14em;
-  margin: 0 -0.12em -0.14em;
+  padding: 0.04em 0.12em 0.16em;
+  margin: -0.04em -0.12em -0.16em;
 }
 
 /* --------------------------------------------------------------------------
@@ -194,34 +275,78 @@ html.lenis body {
   box-shadow: var(--shadow-lift);
 }
 
-/* Paper-cut section edges — a strip that sits on the seam between chapters. */
+/* Paper-cut seam between chapters. One style, one size, everywhere.
+   The edge takes the colour of the section it belongs to (--edge), or follows
+   its parent's animated background when no colour is given. */
 .edge {
+  --edge-size: 28px;
   position: absolute;
   left: 0;
   right: 0;
-  height: 26px;
-  background: var(--edge, var(--color-paper));
+  height: var(--edge-size);
+  background-color: var(--edge, inherit);
+  transition: background-color 0.9s ease;
   pointer-events: none;
   z-index: 2;
+  -webkit-mask: radial-gradient(circle at 20px 28px, #000 19.5px, transparent 20.5px) 0 0 / 40px 28px repeat-x;
+  mask: radial-gradient(circle at 20px 28px, #000 19.5px, transparent 20.5px) 0 0 / 40px 28px repeat-x;
 }
 .edge-top {
-  top: -25px;
+  top: calc(var(--edge-size) * -1 + 1px);
 }
 .edge-bottom {
-  bottom: -25px;
+  bottom: calc(var(--edge-size) * -1 + 1px);
   transform: scaleY(-1);
 }
-.edge-scallop {
-  -webkit-mask: radial-gradient(circle at 18px 26px, #000 17.5px, transparent 18.5px) 0 0 / 36px 26px repeat-x;
-  mask: radial-gradient(circle at 18px 26px, #000 17.5px, transparent 18.5px) 0 0 / 36px 26px repeat-x;
+
+/* --------------------------------------------------------------------------
+   Product pages
+   -------------------------------------------------------------------------- */
+/* The gallery stage never outgrows the screen: on tall viewports it is sized to
+   the height that is left once the header, caption and thumbnails are counted. */
+.gallery-stage {
+  width: min(100%, 40rem);
+  margin-inline: auto;
 }
-.edge-zigzag {
-  -webkit-mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 0 0 / 34px 100% repeat-x;
-  mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 0 0 / 34px 100% repeat-x;
+@media (min-width: 1024px) and (min-height: 800px) {
+  .pdp-gallery {
+    position: sticky;
+    top: calc(var(--chrome-offset) + 0.75rem);
+    align-self: start;
+  }
+  .pdp-gallery .gallery-stage {
+    width: min(100%, max(26rem, calc(100svh - 21rem)));
+  }
 }
-.edge-wave {
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 26' preserveAspectRatio='none'><path d='M0 26 V14 C20 -2 40 -2 60 14 S100 30 120 14 V26 Z' fill='black'/></svg>") 0 0 / 120px 100% repeat-x;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 26' preserveAspectRatio='none'><path d='M0 26 V14 C20 -2 40 -2 60 14 S100 30 120 14 V26 Z' fill='black'/></svg>") 0 0 / 120px 100% repeat-x;
+.gallery-stage-modal {
+  width: min(100%, max(17rem, calc(90svh - 23rem)), 34rem);
+}
+
+/* Accordion built on <details>: animated where the browser supports it, plain otherwise. */
+.acc > summary {
+  list-style: none;
+}
+.acc > summary::-webkit-details-marker {
+  display: none;
+}
+.acc .acc-chevron {
+  transition: transform 0.35s var(--ease-out-expo);
+}
+.acc[open] .acc-chevron {
+  transform: rotate(180deg);
+}
+@supports (interpolate-size: allow-keywords) {
+  .acc {
+    interpolate-size: allow-keywords;
+  }
+  .acc::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.4s var(--ease-out-expo), content-visibility 0.4s allow-discrete;
+  }
+  .acc[open]::details-content {
+    block-size: auto;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -430,8 +555,10 @@ html.reveal-failsafe .intro-loader {
     background-color 0.25s, transform 0.2s var(--ease-spring), opacity 0.2s;
 }
 .cursor-bead[data-state="link"] {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px #fff;
 }
 .cursor-bead[data-state="label"] {
   width: 92px;
@@ -550,11 +677,11 @@ html.reveal-failsafe .intro-loader {
   }
 }
 
-@keyframes story-progress {
+@keyframes story-zoom {
   from {
-    transform: scaleX(0);
+    transform: scale(1);
   }
   to {
-    transform: scaleX(1);
+    transform: scale(1.07);
   }
 }

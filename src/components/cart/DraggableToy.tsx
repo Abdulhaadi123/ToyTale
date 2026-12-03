@@ -16,22 +16,27 @@ export function DraggableToy({
   className,
   as,
   label = "Drag",
+  disabled = false,
 }: {
   toy: ToyProduct;
   children: ReactNode;
   className?: string;
   as?: ElementType;
   label?: string;
+  /** keep the wrapper (so layout and animations don't remount) but don't pick anything up */
+  disabled?: boolean;
 }) {
   const { beginDrag } = useDragActions();
   const Tag = as ?? "div";
   return (
     <Tag
-      data-cursor={label}
+      data-cursor={disabled ? undefined : label}
       data-toy-source
       className={cn("select-none [-webkit-touch-callout:none]", className)}
-      onPointerDown={(e: React.PointerEvent<HTMLElement>) =>
-        beginDrag(toy, e, e.currentTarget)
+      onPointerDown={
+        disabled
+          ? undefined
+          : (e: React.PointerEvent<HTMLElement>) => beginDrag(toy, e, e.currentTarget)
       }
       onDragStart={(e: React.DragEvent) => e.preventDefault()}
     >

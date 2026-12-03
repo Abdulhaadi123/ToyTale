@@ -2,13 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Volume2, VolumeX } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { NAV_PRIMARY, NAV_SECONDARY, SOCIALS } from "@/data/brand";
 import { toyById } from "@/data/toys";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
+import { trapFocus } from "@/lib/focus";
 import { cn } from "@/lib/cn";
 import { useUIStore } from "@/store/useUIStore";
 import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { useHydrated } from "@/hooks/useHydrated";
 import { ShapeGlyph, SHAPE_CYCLE } from "@/components/ui/Shapes";
 import { TLink } from "./Transition";
 
@@ -21,28 +24,16 @@ const FRAME_SHAPES = [
   "rounded-[2rem]",
 ];
 
-function trapFocus(e: KeyboardEvent, root: HTMLElement) {
-  const focusable = root.querySelectorAll<HTMLElement>(
-    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
-  );
-  if (!focusable.length) return;
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-  if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault();
-    first.focus();
-  }
-}
-
 /** Full-screen paper-layer menu with a toy preview that follows your hover. */
 export function MenuOverlay() {
   const open = useUIStore((s) => s.menuOpen);
   const setMenuOpen = useUIStore((s) => s.setMenuOpen);
   const currency = useToyBoxStore((s) => s.currency);
   const toggleCurrency = useToyBoxStore((s) => s.toggleCurrency);
+  const soundEnabled = useToyBoxStore((s) => s.soundEnabled);
+  const toggleSound = useToyBoxStore((s) => s.toggleSound);
+  const hydrated = useHydrated();
+  const soundOn = hydrated ? soundEnabled : true;
   const rootRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   const [hover, setHover] = useState(0);
@@ -120,7 +111,7 @@ export function MenuOverlay() {
       <div data-panel className="absolute inset-0 bg-clay" />
       <div data-panel className="absolute inset-0 bg-ink" />
 
-      <div className="relative z-10 mx-auto grid h-full max-w-[1500px] grid-rows-[1fr_auto] gap-6 px-5 pb-6 pt-28 text-bone sm:px-10 sm:pt-32 lg:grid-cols-[1.35fr_1fr] lg:grid-rows-1 lg:gap-14 lg:pb-12">
+      <div className="relative z-10 mx-auto grid h-full max-w-[calc(var(--content-max)+var(--gutter)*2)] grid-rows-[1fr_auto] gap-6 px-[var(--gutter)] pb-6 pt-[calc(var(--safe-top)+1rem)] text-bone lg:grid-cols-[1.35fr_1fr] lg:grid-rows-1 lg:gap-14 lg:pb-10">
         <nav aria-label="Primary" className="flex min-h-0 flex-col justify-center">
           <ul className="flex flex-col">
             {NAV_PRIMARY.map((item, i) => (
@@ -130,13 +121,13 @@ export function MenuOverlay() {
                     href={item.href}
                     onMouseEnter={() => setHover(i)}
                     onFocus={() => setHover(i)}
-                    className="group flex items-baseline gap-4 py-[0.2vh] sm:gap-6"
+                    className="group flex items-baseline gap-4 py-[0.6svh] sm:gap-6"
                     data-cursor="Go"
                   >
                     <span className="eyebrow w-7 shrink-0 text-mustard sm:w-9">{item.num}</span>
                     <span
                       className="relative font-display font-extrabold leading-[0.95] tracking-tight transition-[transform,color] duration-500 ease-out-expo group-hover:translate-x-3 group-hover:text-mustard group-focus-visible:text-mustard"
-                      style={{ fontSize: "clamp(2.5rem, 7.2vw, 6.4rem)", fontStretch: "84%" }}
+                      style={{ fontSize: "clamp(2.25rem, min(7vw, 10.5svh), 6.2rem)", fontStretch: "86%" }}
                     >
                       {item.label}
                     </span>
@@ -152,7 +143,7 @@ export function MenuOverlay() {
         </nav>
 
         <aside className="hidden min-h-0 flex-col justify-between lg:flex" aria-hidden="true">
-          <div data-extra className="relative mx-auto mt-2 aspect-[4/5] w-full max-w-[26rem]">
+          <div data-extra className="relative mx-auto mt-2 aspect-[4/5] h-[min(54svh,30rem)] max-w-full">
             {NAV_PRIMARY.map((item, i) => {
               const toy = toyById(item.toyId);
               if (!toy) return null;
@@ -179,7 +170,7 @@ export function MenuOverlay() {
               );
             })}
           </div>
-          <p data-extra className="story-voice mt-5 text-3xl leading-tight text-sky">
+          <p data-extra className="story-voice mt-6 text-[clamp(1.4rem,2.6svh+0.6rem,2rem)] leading-tight text-sky">
             {NAV_PRIMARY[hover]?.blurb}
           </p>
         </aside>
@@ -220,8 +211,18 @@ export function MenuOverlay() {
             )}
             <button
               type="button"
+              onClick={toggleSound}
+              aria-pressed={soundOn}
+              className="ml-1 inline-flex items-center gap-2 rounded-full bg-bone/12 px-3.5 py-1.5 font-display text-xs font-bold tracking-wider transition-colors hover:bg-bone hover:text-ink"
+            >
+              {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5 opacity-70" />}
+              Sound {soundOn ? "on" : "off"}
+            </button>
+            <button
+              type="button"
               onClick={toggleCurrency}
-              className="ml-1 rounded-full bg-bone/12 px-3.5 py-1.5 font-display text-xs font-bold tracking-wider transition-colors hover:bg-bone hover:text-ink sm:hidden"
+              aria-label={`Prices shown in ${currency}. Switch currency`}
+              className="rounded-full bg-bone/12 px-3.5 py-1.5 font-display text-xs font-bold tracking-wider transition-colors hover:bg-bone hover:text-ink"
             >
               {currency}
             </button>

@@ -5,7 +5,7 @@ import { STORIES, storyBySlug, type Block } from "@/data/stories";
 import { toyById } from "@/data/toys";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { ReadingProgress } from "@/components/pages/ReadingProgress";
-import { ToyCard } from "@/components/ui/ToyCard";
+import { ProductCard } from "@/components/product/ProductCard";
 import { ShapeGlyph } from "@/components/ui/Shapes";
 import { TLink } from "@/components/shell/Transition";
 
@@ -152,7 +152,7 @@ export default async function StoryPage({
           </h2>
           <div className="mt-12 grid items-start gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
             {toys.map((t) => (
-              <ToyCard key={t.id} toy={t} />
+              <ProductCard key={t.id} toy={t} />
             ))}
           </div>
         </div>

@@ -9,6 +9,7 @@ import { useChapterMarker } from "@/hooks/useChapterMarker";
 import { AnnotatedPhoto } from "@/components/ui/AnnotatedPhoto";
 import { Button } from "@/components/ui/Button";
 import { Marquee } from "@/components/ui/Marquee";
+import { SectionEdge } from "@/components/ui/SectionEdge";
 
 const CARD_COLORS = ["#f1c1b0", "#f5dc9a", "#bcd3c2", "#a9cade"];
 
@@ -26,7 +27,7 @@ export function WorldChapter() {
       aria-label="Chapter 6: The world behind the toys"
       className="relative bg-paper pb-28 pt-28 sm:pb-40 sm:pt-40"
     >
-      <div className="edge edge-top edge-scallop" style={{ ["--edge" as string]: "var(--color-paper)" }} />
+      <SectionEdge color="var(--color-paper)" />
 
       <div className="mx-auto max-w-[1500px] px-5 sm:px-10">
         <p className="eyebrow text-ink-soft" data-reveal>

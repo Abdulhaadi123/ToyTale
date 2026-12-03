@@ -2,21 +2,14 @@
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Float, RoundedBox } from "@react-three/drei";
+import { Float, Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { playKnock } from "@/lib/audio";
 import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { HandNote } from "@/components/ui/HandNote";
 import { StageCanvas } from "./StageCanvas";
 import { getMats, type Mats } from "./materials";
-import {
-  BallProp,
-  CubeToy,
-  OrbitToy,
-  RainbowToy,
-  RocketToy,
-  StarProp,
-  type Progress,
-} from "./toys3d";
+import { RainbowToy, RocketToy, StarProp, type Progress } from "./toys3d";
 
 const WORD = ["T", "o", "y", "T", "a", "l", "e"] as const;
 type BlockColor = keyof Pick<Mats, "clay" | "mustard" | "sage" | "skyDeep" | "blush">;
@@ -34,11 +27,8 @@ const BLOCKS: { mat: BlockColor; glyph: string }[] = [
 const SPIN = [0.9, -1.3, 0.7, -0.9, 1.2, -0.7, 1.0];
 const TILT = [0.5, -0.4, 0.6, -0.5, 0.35, -0.6, 0.45];
 
-function restPosition(i: number, compact: boolean): [number, number, number] {
-  if (!compact) {
-    const gap = i >= 3 ? 0.42 : -0.42;
-    return [(i - 3) * 1.4 + gap, 0.58, 0];
-  }
+/** "Toy" sits on top of "Tale": a calm, compact stack that fits a column as well as a phone. */
+function restPosition(i: number): [number, number, number] {
   if (i < 3) return [(i - 1) * 1.32, 1.98, 0];
   return [(i - 3 - 1.5) * 1.32, 0.58, 0];
 }
@@ -129,12 +119,10 @@ interface SimBlock {
 
 function Letters({
   play,
-  compact,
   progress,
   instant,
 }: {
   play: boolean;
-  compact: boolean;
   progress: Progress;
   instant: boolean;
 }) {
@@ -187,7 +175,7 @@ function Letters({
       g.visible = started;
       if (!started) return;
 
-      const [rx, ry] = restPosition(i, compact);
+      const [rx, ry] = restPosition(i);
       if (instant && !s.settled) {
         // reduced motion: no tumble, blocks simply sit where they belong
         s.settled = true;
@@ -248,10 +236,10 @@ function Letters({
 
 function CameraRig({
   progress,
-  compact,
+  layout,
 }: {
   progress: Progress;
-  compact: boolean;
+  layout: HeroLayout;
 }) {
   const { camera, size } = useThree();
   const look = useMemo(() => new THREE.Vector3(), []);
@@ -262,26 +250,63 @@ function CameraRig({
     const p = progress.current;
     const aspect = size.width / size.height;
     const fov = (camera as THREE.PerspectiveCamera).fov;
-    const needW = compact ? 7.4 : 13.6;
-    const fitZ = needW / 2 / (Math.tan((fov * Math.PI) / 360) * aspect);
-    const baseZ = THREE.MathUtils.clamp(fitZ, 9, 26);
+    const half = Math.tan((fov * Math.PI) / 360);
+    const split = layout === "split";
+
+    // The stack of blocks (and the toys floating over it) must fit the part of the canvas it
+    // lives in: the right half beside the copy on wide screens, the whole width on phones.
+    const share = split ? 0.5 : 1;
+    const fitW = (split ? 8.6 : 7.6) / share / 2 / (half * aspect);
+    const fitH = (split ? 7.4 : 7.6) / 2 / half;
+    const baseZ = THREE.MathUtils.clamp(Math.max(fitW, fitH), 9, 38);
+    const visibleH = 2 * half * baseZ;
+    // push the whole scene into the right-hand column, then let it drift back to the middle as the camera flies through
+    const shiftX = split ? -0.215 * (visibleH * aspect) : 0;
+
     const ease = p * p * (3 - 2 * p);
     smooth.current.x = THREE.MathUtils.damp(smooth.current.x, state.pointer.x, 3, dt);
     smooth.current.y = THREE.MathUtils.damp(smooth.current.y, state.pointer.y, 3, dt);
+    // Where the middle of the scene should sit on screen (0 = top, 1 = bottom). Wide screens centre the
+    // blocks in their column; stacked screens centre them in the free band between the header and the
+    // copy, but never closer to the header than their own height allows.
+    const header = 84 / size.height;
+    const halfScene = 2.45 / visibleH;
+    const centre = split
+      ? 0.43
+      : Math.max(header + halfScene + 0.02, Math.min(1 - halfScene - 0.03, (header + 0.97) / 2));
+    const lookY = 2.2 + (centre - 0.5) * visibleH;
     camera.position.set(
-      smooth.current.x * 0.9,
-      1.9 + smooth.current.y * 0.35 - ease * 0.8,
+      smooth.current.x * 0.9 + shiftX * (1 - ease),
+      lookY + (split ? 0.9 : 1.4) + smooth.current.y * 0.35 - ease * 0.8,
       baseZ - ease * (baseZ - 3.4)
     );
-    // phones: aim lower so the blocks ride high and the copy gets the bottom half
-    look.set(smooth.current.x * 0.25, (compact ? -1.5 : 0.7) - ease * 0.3, 0);
+    look.set(smooth.current.x * 0.25 + shiftX * (1 - ease), lookY - ease * 0.3, 0);
     camera.lookAt(look);
   });
   return null;
 }
 
-function Floaters({ compact }: { compact: boolean }) {
+/** A scribbled nudge pinned to the blocks themselves, so it can never drift away from them. */
+function PokeNote({ progress, host }: { progress: Progress; host: RefObject<HTMLElement | null> }) {
+  const el = useRef<HTMLDivElement>(null);
+  useFrame(() => {
+    if (el.current) el.current.style.opacity = String(Math.max(0, 1 - progress.current * 5));
+  });
+  return (
+    <Html portal={host as RefObject<HTMLElement>} position={[3.35, 3.1, 0]} center zIndexRange={[8, 0]} style={{ pointerEvents: "none" }}>
+      <div ref={el} className="whitespace-nowrap">
+        <HandNote arrow="down-left" className="text-clay-deep" arrowClassName="ml-2">
+          poke the blocks!
+        </HandNote>
+      </div>
+    </Html>
+  );
+}
+
+function Floaters({ layout, progress, host }: { layout: HeroLayout; progress: Progress; host: RefObject<HTMLElement | null> }) {
   const pointerGroup = useRef<THREE.Group>(null);
+  const roomForNote = useThree((st) => st.size.width >= 900 && st.size.height >= 560);
+  const split = layout === "split";
   useFrame((state, dt) => {
     const g = pointerGroup.current;
     if (!g) return;
@@ -292,42 +317,26 @@ function Floaters({ compact }: { compact: boolean }) {
   return (
     <group ref={pointerGroup}>
       <Float speed={1.4} rotationIntensity={0.5} floatIntensity={0.9}>
-        <group position={compact ? [-1.9, 3.3, -2] : [-5.3, 2.9, -2.2]} rotation={[0.1, 0.6, 0.12]} scale={compact ? 0.36 : 0.44}>
+        <group position={split ? [-3.2, 3.5, -2] : [-2.2, 3.3, -2]} rotation={[0.1, 0.6, 0.12]} scale={split ? 0.42 : 0.34}>
           <RainbowToy />
         </group>
       </Float>
-      <Float speed={1.8} rotationIntensity={0.4} floatIntensity={1}>
-        <group position={compact ? [2.1, 3.1, -2] : [5.5, 2.4, -2]} rotation={[0, -0.5, -0.32]} scale={compact ? 0.26 : 0.36}>
-          <RocketToy />
-        </group>
-      </Float>
-      {!compact && (
-        <Float speed={1.6} rotationIntensity={0.8} floatIntensity={0.8}>
-          <group position={[-6.6, 1.9, -3.4]} rotation={[0.15, 0.55, 0.1]} scale={0.34}>
-            <CubeToy />
-          </group>
-        </Float>
-      )}
-      {!compact && (
-        <Float speed={1.5} rotationIntensity={0.6} floatIntensity={0.9}>
-          <group position={[1.0, 4.1, -4]} rotation={[0.55, 0.2, 0.1]} scale={0.22}>
-            <OrbitToy />
-          </group>
-        </Float>
-      )}
       <Float speed={2.2} rotationIntensity={1.2} floatIntensity={1.3}>
-        <group position={compact ? [0, 3.6, -3] : [-2.5, 3.7, -2.6]} scale={compact ? 0.8 : 1}>
+        <group position={split ? [0.9, 4.1, -3] : [0.4, 3.7, -3]} scale={split ? 0.85 : 0.7}>
           <StarProp color="mustard" />
         </group>
       </Float>
-      <Float speed={1.9} rotationIntensity={0.7} floatIntensity={1.2}>
-        <group position={compact ? [-2.6, 2.4, -1.6] : [2.7, 3.7, -2.4]}>
-          <BallProp color="clay" r={compact ? 0.26 : 0.36} />
+      <Float speed={1.8} rotationIntensity={0.3} floatIntensity={0.6}>
+        <group position={split ? [3.9, 1.2, -1.2] : [2.8, 3.5, -2]} rotation={[0, -0.45, -0.1]} scale={split ? 0.4 : 0.26}>
+          <RocketToy />
         </group>
       </Float>
+      {split && roomForNote && <PokeNote progress={progress} host={host} />}
     </group>
   );
 }
+
+export type HeroLayout = "split" | "stack";
 
 export interface HeroSceneProps {
   active: boolean;
@@ -335,7 +344,10 @@ export interface HeroSceneProps {
   play: boolean;
   progress: Progress;
   eventSource: RefObject<HTMLElement | null>;
-  compact: boolean;
+  /** where pinned labels are mounted: the pinned (sticky) stage the canvas fills */
+  host?: RefObject<HTMLElement | null>;
+  /** "split": the scene fills a column beside the copy; "stack": phones and portrait screens */
+  layout: HeroLayout;
   /** reduced motion: skip the tumble-in */
   instant?: boolean;
 }
@@ -345,7 +357,8 @@ export default function HeroScene({
   play,
   progress,
   eventSource,
-  compact,
+  host,
+  layout,
   instant = false,
 }: HeroSceneProps) {
   return (
@@ -353,12 +366,12 @@ export default function HeroScene({
       active={active}
       eventSource={eventSource}
       camera={{ position: [0, 1.9, 15], fov: 32 }}
-      dpr={[1, compact ? 1.5 : 1.75]}
-      contactShadow={{ y: 0.002, scale: 22, opacity: 0.38 }}
+      dpr={[1, layout === "stack" ? 1.5 : 1.75]}
+      contactShadow={{ y: 0.002, scale: 16, opacity: 0.38 }}
     >
-      <CameraRig progress={progress} compact={compact} />
-      <Letters play={play} compact={compact} progress={progress} instant={instant} />
-      <Floaters compact={compact} />
+      <CameraRig progress={progress} layout={layout} />
+      <Letters play={play} progress={progress} instant={instant} />
+      <Floaters layout={layout} progress={progress} host={host ?? eventSource} />
     </StageCanvas>
   );
 }

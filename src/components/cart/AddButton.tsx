@@ -10,19 +10,25 @@ export function AddButton({
   toy,
   variant = "round",
   tone = "dark",
+  label = "Add to box",
+  from,
   className,
 }: {
   toy: ToyProduct;
   variant?: "round" | "pill";
   /** "light" for use on dark backgrounds */
   tone?: "dark" | "light";
+  /** visible text of the pill */
+  label?: string;
+  /** the element the toy should fly out of (defaults to the nearest draggable photo, else this button) */
+  from?: () => HTMLElement | null;
   className?: string;
 }) {
   const palette = tone === "light" ? "bg-bone text-ink" : "bg-ink text-bone";
   const { quickAdd } = useDragActions();
   const onClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     const source =
-      e.currentTarget.closest<HTMLElement>("[data-toy-source]") ?? e.currentTarget;
+      from?.() ?? e.currentTarget.closest<HTMLElement>("[data-toy-source]") ?? e.currentTarget;
     quickAdd(toy, source);
   };
 
@@ -39,7 +45,7 @@ export function AddButton({
         )}
       >
         <Plus className="h-4 w-4" strokeWidth={3} />
-        Add to box
+        {label}
       </button>
     );
   }

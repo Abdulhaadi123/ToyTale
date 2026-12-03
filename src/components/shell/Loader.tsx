@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { useUIStore } from "@/store/useUIStore";
 import { LogoMark } from "@/components/ui/Logo";
+import { SectionEdge } from "@/components/ui/SectionEdge";
 
 /**
  * "Opening the box" — the first-visit intro. It is part of the server HTML (so
@@ -126,10 +127,7 @@ export function Loader() {
         className="absolute bottom-0 left-0 h-2 bg-mustard"
         style={{ width: "0%" }}
       />
-      <div
-        className="edge edge-bottom edge-scallop"
-        style={{ ["--edge" as string]: "var(--color-ink)" }}
-      />
+      <SectionEdge color="var(--color-ink)" position="bottom" />
     </div>
   );
 }
