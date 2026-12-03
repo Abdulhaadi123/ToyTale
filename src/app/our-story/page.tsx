@@ -53,8 +53,8 @@ export default function OurStoryPage() {
       </div>
 
       {/* manifesto */}
-      <section className="px-5 py-28 sm:px-10 sm:py-40">
-        <div className="mx-auto max-w-[1500px] space-y-24 sm:space-y-40">
+      <section className="section-y">
+        <div className="page-container space-y-24 sm:space-y-32">
           {MANIFESTO.map((m, i) => (
             <div key={m.big} className="grid gap-6 lg:grid-cols-[14rem_1fr] lg:gap-16">
               <p className="eyebrow text-clay-deep lg:pt-6" data-reveal>
@@ -74,22 +74,22 @@ export default function OurStoryPage() {
       </section>
 
       {/* three chapters of childhood */}
-      <section className="bg-bone px-5 pb-32 pt-28 sm:px-10 sm:pt-36">
-        <div className="mx-auto max-w-[1500px]">
+      <section className="section-y bg-bone">
+        <div className="page-container">
           <p className="eyebrow text-ink-soft" data-reveal>
             The shape of the shop
           </p>
           <h2 className="display-xl mt-4 max-w-[13ch]" data-reveal="lines">
             Three chapters of childhood.
           </h2>
-          <div className="mt-16 space-y-6">
-            {AGE_CHAPTERS.map((c, i) => {
+          <div className="mt-14 space-y-6 lg:space-y-8">
+            {AGE_CHAPTERS.map((c) => {
               const members = TOY_CATALOG.filter((t) => t.ageGroup === c.id);
               return (
                 <section
                   key={c.id}
-                  className="sticky grid min-h-[26rem] gap-10 rounded-[3rem] p-8 shadow-lift sm:p-14 lg:grid-cols-[1.2fr_1fr]"
-                  style={{ top: `${6.2 + i * 1.3}rem`, backgroundColor: c.tintHex }}
+                  className="grid gap-10 rounded-[3rem] p-8 shadow-lift sm:p-12 lg:grid-cols-[1.2fr_1fr] lg:gap-14"
+                  style={{ backgroundColor: c.tintHex }}
                 >
                   <div className="flex flex-col justify-between gap-8">
                     <div>
@@ -124,8 +124,8 @@ export default function OurStoryPage() {
       </section>
 
       {/* how a toy becomes a character */}
-      <section className="px-5 py-28 sm:px-10 sm:py-40">
-        <div className="mx-auto grid max-w-[1500px] items-center gap-16 lg:grid-cols-2 lg:gap-24">
+      <section className="section-y">
+        <div className="page-container grid items-center gap-16 lg:grid-cols-2 lg:gap-24">
           <div>
             <p className="eyebrow text-ink-soft" data-reveal>
               How a toy becomes a character
@@ -178,8 +178,8 @@ export default function OurStoryPage() {
       </section>
 
       {/* promise about promises */}
-      <section className="px-5 pb-36 sm:px-10">
-        <div className="mx-auto max-w-[1500px] overflow-hidden rounded-[3rem] bg-ink p-9 text-bone sm:p-16" data-reveal>
+      <section className="px-[var(--gutter)] pb-[var(--section-y)]">
+        <div className="mx-auto max-w-[var(--content-max)] overflow-hidden rounded-[3rem] bg-ink p-9 text-bone sm:p-14" data-reveal>
           <p className="eyebrow text-mustard">A promise about promises</p>
           <h2 className="display-xl mt-4 max-w-[14ch]">No badge we can&rsquo;t back up.</h2>
           <p className="story-voice mt-6 max-w-2xl text-[clamp(1.6rem,2.6vw,2.3rem)] leading-snug text-sky">{HONESTY_NOTE}</p>

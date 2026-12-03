@@ -91,13 +91,13 @@ export function SiteFooter() {
         />
       </div>
 
-      <div className="mx-auto grid max-w-[1500px] gap-14 px-5 pb-10 pt-16 sm:px-10 lg:grid-cols-[1.25fr_1fr] lg:pt-24">
+      <div className="page-container grid gap-14 pb-10 pt-16 lg:grid-cols-[1.25fr_1fr] lg:gap-20 lg:pt-24">
         <div>
           <p className="eyebrow text-mustard">Last page, first line</p>
           <h2 className="display-lg mt-5 max-w-[14ch]" data-reveal="lines">
             Pick one up. Start the story.
           </h2>
-          <p className="story-voice mt-6 max-w-md text-[1.7rem] leading-snug text-sky" data-reveal>
+          <p className="lead mt-7 max-w-md text-sky" data-reveal>
             A toy is only an opening line. The rest is up to whoever&rsquo;s on the floor.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -183,7 +183,7 @@ export function SiteFooter() {
 
       <FooterWordmark />
 
-      <div className="mx-auto mt-6 flex max-w-[1500px] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 text-sm text-bone/55 sm:px-10">
+      <div className="page-container mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-sm text-bone/55">
         <p>
           © <span suppressHydrationWarning>{new Date().getFullYear()}</span> ToyTale. Prices in PKR and USD.
         </p>

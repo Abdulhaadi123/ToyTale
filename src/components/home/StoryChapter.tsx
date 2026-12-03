@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { ArrowDown } from "lucide-react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/scroll";
+import { cn } from "@/lib/cn";
+import { SPLIT_QUERY } from "@/lib/layout";
 import { useChapterMarker } from "@/hooks/useChapterMarker";
 import { useMediaQuery, useReducedMotion } from "@/hooks/useMediaQuery";
 import { Button } from "@/components/ui/Button";
@@ -73,7 +75,10 @@ function Cloud({ className, style }: { className?: string; style?: React.CSSProp
 export function StoryChapter() {
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const compact = useMediaQuery("(max-width: 767px)", false);
+  const split = useMediaQuery(SPLIT_QUERY, false);
+  const narrow = useMediaQuery("(max-width: 767px)", false);
+  // portrait phones get the tall, cropped scene with the caption on top; everything else the wide scene
+  const compact = narrow && !split;
   useChapterMarker(sectionRef, 2, 7, "Where the adventure begins");
 
   useGSAP(
@@ -138,7 +143,6 @@ export function StoryChapter() {
 
       // Captions: each page fades in, then makes way for the next
       const caps = q("[data-cap]");
-      const dots = q("[data-dot]");
       const starts = [0, 2.35, 4.95, 7.45];
       caps.forEach((cap, i) => {
         if (i === 0) {
@@ -150,10 +154,6 @@ export function StoryChapter() {
           tl.to(cap, { autoAlpha: 0, y: -46, duration: 0.45, ease: "power2.in" }, starts[i + 1] - 0.4);
         }
       });
-      dots.forEach((dot, i) => {
-        tl.fromTo(dot, { scale: i === 0 ? 1.5 : 1, opacity: i === 0 ? 1 : 0.35 }, { scale: 1.5, opacity: 1, duration: 0.3 }, i === 0 ? 0 : starts[i]);
-        if (i < dots.length - 1) tl.to(dot, { scale: 1, opacity: 0.35, duration: 0.3 }, starts[i + 1]);
-      });
       tl.fromTo(q("[data-scroll-note]"), { opacity: 1 }, { opacity: 0, duration: 0.8 }, 0.4);
 
       tl.to({}, { duration: 0.01 }, 10);
@@ -164,6 +164,47 @@ export function StoryChapter() {
 
   const vb = compact ? "420 -70 760 1130" : "0 0 1600 900";
   const par = compact ? "xMidYMax meet" : "xMidYMax slice";
+  // on wide screens the scene lives in the right 80% of the stage, so the caption never sits on the art
+  const art = "absolute inset-y-0 right-0 h-full w-full split:w-[80%]";
+
+  const beats = BEATS.map((b, i) => (
+    <article
+      key={b.title}
+      data-cap
+      className={cn(
+        "rounded-[1.75rem] bg-paper p-6 text-ink shadow-lift ring-1 ring-ink/10 sm:rounded-[2rem] sm:p-8 [@media(max-height:620px)]:p-5",
+        !reduce && "invisible col-start-1 row-start-1",
+        !reduce && (compact ? "self-start" : "self-end")
+      )}
+      style={!reduce && i === 0 ? { visibility: "visible" } : undefined}
+    >
+      <div className="flex items-center justify-between gap-4">
+        <p className="story-voice text-[1.3rem] leading-none text-clay-deep">
+          Page {i + 1} of {BEATS.length}
+        </p>
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          {BEATS.map((_, j) => (
+            <span key={j} className={cn("h-2 rounded-full", j === i ? "w-6 bg-ink" : "w-2 bg-ink/20")} />
+          ))}
+        </div>
+      </div>
+      <h2 className="display-md mt-4 text-ink" style={{ "--fs": "clamp(1.6rem, 1.05rem + 1.35vw, 2.45rem)" } as React.CSSProperties}>
+        {b.title}
+      </h2>
+      <p className="body mt-3 text-ink-soft [@media(max-height:520px)]:hidden">{b.text}</p>
+      {i === BEATS.length - 1 && (
+        <div className="pointer-events-auto mt-6">
+          <Button
+            variant="mustard"
+            icon={<ArrowDown className="h-4 w-4" />}
+            onClick={() => scrollToTarget("#chapter-3", { duration: 1.8 })}
+          >
+            Meet the cast
+          </Button>
+        </div>
+      )}
+    </article>
+  ));
 
   return (
     <section
@@ -173,7 +214,7 @@ export function StoryChapter() {
       className="relative bg-ink"
       style={{ height: reduce ? "auto" : "560svh" }}
     >
-      <div className={reduce ? "relative h-[100svh] overflow-hidden" : "sticky top-0 h-[100svh] overflow-hidden"}>
+      <div className={reduce ? "relative h-[78svh] min-h-[26rem] overflow-hidden" : "sticky top-0 h-[100svh] overflow-hidden"}>
         {/* ---------- sky: golden hour → sunset → night ---------- */}
         <div
           className="absolute inset-0"
@@ -223,8 +264,8 @@ export function StoryChapter() {
         </div>
 
         {/* sun (same place the hero left it) */}
-        <div data-sun className="absolute left-[8%] top-[16%] sm:left-[14%] sm:top-[20%]">
-          <div className="relative h-[34vmin] w-[34vmin]">
+        <div data-sun className="absolute right-[4%] top-[12%] split:right-[9%] split:top-[17%]">
+          <div className="relative h-[30vmin] w-[30vmin]">
             <span className="absolute inset-0 rounded-full bg-mustard/20" />
             <span className="absolute inset-[11%] rounded-full bg-mustard/35" />
             <span className="absolute inset-[24%] rounded-full bg-mustard" />
@@ -245,7 +286,7 @@ export function StoryChapter() {
         </div>
 
         {/* ---------- scene: the rainbow and its planets ---------- */}
-        <svg viewBox={vb} preserveAspectRatio={par} className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <svg viewBox={vb} preserveAspectRatio={par} className={art} aria-hidden="true">
           <g fill="none" strokeLinecap="butt">
             {ARCS.map((a) => (
               <g key={a.r} data-arc>
@@ -280,7 +321,7 @@ export function StoryChapter() {
         </div>
 
         {/* ---------- rocket on its pad ---------- */}
-        <svg viewBox={vb} preserveAspectRatio={par} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+        <svg viewBox={vb} preserveAspectRatio={par} className={cn(art, "overflow-visible")} aria-hidden="true">
           <path
             data-trail
             d="M1240 640C1200 400 1100 100 940 -520"
@@ -318,7 +359,7 @@ export function StoryChapter() {
         </div>
 
         {/* ---------- the block ---------- */}
-        <svg viewBox={vb} preserveAspectRatio={par} className="absolute inset-0 z-[11] h-full w-full" aria-hidden="true">
+        <svg viewBox={vb} preserveAspectRatio={par} className={cn(art, "z-[11]")} aria-hidden="true">
           <ellipse data-block-shadow cx="808" cy="808" rx="92" ry="13" fill="rgba(17,26,48,0.28)" />
           <g transform="translate(790 752)">
             <g data-block>
@@ -331,64 +372,37 @@ export function StoryChapter() {
           </g>
         </svg>
 
-        {/* ---------- captions ---------- */}
-        <div
-          className={`pointer-events-none absolute inset-x-0 z-[9] h-[62%] ${compact ? "top-0" : "bottom-0"}`}
-          style={{
-            background: compact
-              ? "linear-gradient(to bottom, rgba(17,26,48,0.78) 0%, rgba(17,26,48,0.45) 55%, rgba(17,26,48,0) 100%)"
-              : "linear-gradient(to top, rgba(17,26,48,0.72) 0%, rgba(17,26,48,0.38) 45%, rgba(17,26,48,0) 100%)",
-          }}
-          aria-hidden="true"
-        />
-        <div
-          className={`pointer-events-none absolute inset-x-0 z-10 mx-auto flex max-w-[1500px] justify-between px-5 sm:px-10 ${
-            compact ? "top-0 items-start pt-24" : "bottom-0 items-end pb-[max(2.2rem,5vh)]"
-          }`}
-        >
-          <div className="relative min-h-[17rem] w-full max-w-[34rem] sm:min-h-[21rem]">
-            {BEATS.map((b, i) => (
-              <div
-                key={b.title}
-                data-cap
-                className={reduce ? "mb-10" : `absolute inset-x-0 invisible ${compact ? "top-0" : "bottom-0"}`}
-                style={!reduce && i === 0 ? { visibility: "visible" } : undefined}
-              >
-                <p className="story-voice text-[1.55rem] text-mustard">Page {i + 1} of 4</p>
-                <h2 className="display-lg mt-1 text-bone drop-shadow-[0_3px_0_rgba(17,26,48,0.3)]">{b.title}</h2>
-                <p className="mt-4 max-w-md text-[1.05rem] leading-relaxed text-bone/90 sm:text-lg">{b.text}</p>
-                {i === BEATS.length - 1 && (
-                  <div className="pointer-events-auto mt-6">
-                    <Button
-                      variant="mustard"
-                      icon={<ArrowDown className="h-4 w-4" />}
-                      onClick={() => scrollToTarget("#chapter-3", { duration: 1.8 })}
-                    >
-                      Meet the cast
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {!reduce && (
-            <div className="hidden flex-col items-center gap-3 pb-2 sm:flex" aria-hidden="true">
-              {BEATS.map((_, i) => (
-                <span key={i} data-dot className="block h-2.5 w-2.5 rounded-full bg-bone" style={{ opacity: i === 0 ? 1 : 0.35 }} />
-              ))}
+        {/* ---------- captions: a paper page on the same grid as every other section ---------- */}
+        {!reduce && (
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-x-0 z-10",
+              compact ? "top-0 pt-[calc(var(--safe-top)+0.5rem)]" : "bottom-0 pb-[max(2rem,6svh)]"
+            )}
+          >
+            <div className="page-container">
+              <div className="grid w-full max-w-[28rem] sm:max-w-[30rem] split:max-w-[min(30rem,42vw)]">{beats}</div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {!reduce && (
-          <div data-scroll-note className="pointer-events-none absolute right-[8%] top-[34%] z-10 hidden md:block">
+          <div
+            data-scroll-note
+            className="pointer-events-none absolute bottom-[38%] right-[12%] z-10 hidden md:block [@media(max-height:560px)]:hidden"
+          >
             <HandNote arrow="down-left" className="text-bone" arrowClassName="ml-3">
               keep scrolling, it turns the page
             </HandNote>
           </div>
         )}
       </div>
+
+      {reduce && (
+        <div className="bg-ink py-[var(--section-y-sm)]">
+          <div className="page-container grid gap-5 sm:grid-cols-2">{beats}</div>
+        </div>
+      )}
     </section>
   );
 }

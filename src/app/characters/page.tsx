@@ -6,6 +6,7 @@ import { CastIndex } from "@/components/pages/CastIndex";
 import { CharacterQuiz } from "@/components/pages/CharacterQuiz";
 import { PageHero } from "@/components/ui/PageHero";
 import { HeroCluster } from "@/components/ui/HeroCluster";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { TLink } from "@/components/shell/Transition";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function CharactersPage() {
   return (
-    <div className="bg-paper pb-36">
+    <div className="bg-paper pb-[var(--section-y)]">
       <PageHero
         art={<HeroCluster ids={["coding-bot", "circuit-lab", "solar-puzzle"]} />}
         eyebrow="Characters · collections"
@@ -25,19 +26,14 @@ export default function CharactersPage() {
         intro="Every toy on the shelf has a personality, a catchphrase and at least one nemesis. Here they all are, mid-argument."
       />
 
-      <div className="mx-auto max-w-[1500px] px-5 sm:px-10">
+      <div className="page-container">
         <CastIndex />
       </div>
 
       {/* collections */}
-      <div className="mx-auto mt-40 max-w-[1500px] px-5 sm:px-10">
-        <p className="eyebrow text-ink-soft" data-reveal>
-          Three collections
-        </p>
-        <h2 className="display-xl mt-4 max-w-[14ch]" data-reveal="lines">
-          Who lives where.
-        </h2>
-        <div className="mt-16 grid gap-6 lg:grid-cols-3" data-reveal="stagger">
+      <div className="page-container mt-[var(--section-y)]">
+        <SectionHeader eyebrow="Three collections" title="Who lives where." />
+        <div className="mt-14 grid gap-6 lg:grid-cols-3 lg:gap-8" data-reveal="stagger">
           {AGE_CHAPTERS.map((c) => {
             const members = TOY_CATALOG.filter((t) => t.ageGroup === c.id);
             return (
@@ -82,17 +78,14 @@ export default function CharactersPage() {
       </div>
 
       {/* quiz */}
-      <div className="mx-auto mt-40 max-w-[1500px] px-5 sm:px-10">
-        <p className="eyebrow text-center text-ink-soft" data-reveal>
-          A very unscientific quiz
-        </p>
-        <h2 className="display-xl mx-auto mt-4 max-w-[16ch] text-center" data-reveal="lines">
-          Which one are you?
-        </h2>
-        <p className="story-voice mx-auto mt-5 max-w-xl text-center text-[1.6rem] leading-snug text-ink-soft" data-reveal>
-          Three questions. Answer for your child, or for yourself. We won&rsquo;t tell.
-        </p>
-        <div className="mt-12" data-reveal>
+      <div className="page-container mt-[var(--section-y)]">
+        <SectionHeader
+          align="center"
+          eyebrow="A very unscientific quiz"
+          title="Which one are you?"
+          intro="Three questions. Answer for your child, or for yourself. We won’t tell."
+        />
+        <div className="mt-14" data-reveal>
           <CharacterQuiz />
         </div>
       </div>

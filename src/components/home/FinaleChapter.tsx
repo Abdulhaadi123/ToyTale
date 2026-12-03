@@ -22,10 +22,11 @@ import { ShapeGlyph } from "@/components/ui/Shapes";
 import { SectionEdge } from "@/components/ui/SectionEdge";
 
 const STARTERS = ["rainbow-stacker", "wooden-rocket", "coding-bot"] as const;
+// Three toys that never touch each other or the chest: a top row on tablets, a loose triangle on desktop.
 const POSITIONS = [
-  "sm:left-[10%] sm:top-[16%]",
-  "sm:right-[10%] sm:top-[14%]",
-  "sm:right-[16%] sm:bottom-[28%]",
+  "sm:left-[6%] sm:top-[4%] lg:left-[10%] lg:top-[12%]",
+  "sm:right-[6%] sm:top-[4%] lg:right-[12%] lg:top-[4%]",
+  "sm:left-1/2 sm:top-[4%] sm:-translate-x-1/2 lg:left-auto lg:right-[7%] lg:top-auto lg:bottom-[6%] lg:translate-x-0",
 ];
 
 /** Final chapter — Your adventure starts here. A big toy box you can feed. */
@@ -76,7 +77,7 @@ export function FinaleChapter() {
       ref={sectionRef}
       id="chapter-7"
       aria-label="Final chapter: Your adventure starts here"
-      className="relative overflow-hidden bg-ink-deep pb-24 pt-28 text-bone sm:pt-40"
+      className="section-pt relative overflow-hidden bg-ink-deep pb-[var(--section-y-sm)] text-bone"
       style={{
         backgroundImage:
           "radial-gradient(circle at 15% 25%, rgba(251,247,238,0.5) 1px, transparent 1.6px), radial-gradient(circle at 80% 60%, rgba(251,247,238,0.35) 1px, transparent 1.6px), radial-gradient(circle at 45% 85%, rgba(251,247,238,0.3) 1px, transparent 1.6px)",
@@ -85,25 +86,25 @@ export function FinaleChapter() {
     >
       <SectionEdge color="var(--color-ink-deep)" />
 
-      <div className="relative mx-auto flex max-w-[1500px] flex-col items-center px-5 text-center sm:px-10">
-        <p className="eyebrow text-mustard" data-reveal>
+      <div className="page-container relative flex flex-col items-center text-center">
+        <p className="eyebrow mb-6 text-mustard" data-reveal>
           Final chapter
         </p>
-        <h2 className="display-xl mt-5 max-w-[12ch]" data-reveal="lines">
+        <h2 className="display-xl max-w-[12ch]" data-reveal="lines">
           Your adventure starts here.
         </h2>
-        <p className="story-voice mt-6 max-w-lg text-[1.7rem] leading-snug text-sky" data-reveal>
+        <p className="lead mt-8 max-w-lg text-sky" data-reveal>
           Drag a toy into the box. Then another. Then see what the floor has to say about it.
         </p>
 
         {/* the big toy box + starter toys */}
-        <div className="relative mt-10 w-full max-w-4xl sm:h-[34rem]">
+        <div className="relative mt-14 w-full max-w-4xl sm:h-[34rem]">
           <div className="flex items-start justify-center gap-3 sm:contents">
           {STARTERS.map((id, i) => {
             const toy = toyById(id);
             if (!toy) return null;
             return (
-              <div key={id} data-float className={cn("relative z-10 w-[6.4rem] shrink-0 sm:absolute sm:w-[9.5rem]", POSITIONS[i])}>
+              <div key={id} data-float className={cn("relative z-10 w-[6.4rem] shrink-0 sm:absolute sm:w-[8rem] lg:w-[9.5rem]", POSITIONS[i])}>
                 <DraggableToy toy={toy} label="Drag me">
                   <div
                     className={cn("relative aspect-square w-full overflow-hidden border-[5px] border-bone shadow-lift", SHAPE_CLASS[toy.shape])}
@@ -164,7 +165,7 @@ export function FinaleChapter() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-4" data-reveal>
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-4" data-reveal>
           <Button variant="mustard" size="lg" onClick={() => setDrawerOpen(true)} data-cursor="Open">
             {count > 0 ? `Open my Toy Box (${count})` : "Open my Toy Box"}
           </Button>
@@ -174,7 +175,7 @@ export function FinaleChapter() {
         </div>
 
         {/* navigation + socials */}
-        <div className="mt-20 grid w-full gap-10 border-t border-bone/15 pt-10 text-left sm:grid-cols-2" data-reveal>
+        <div className="mt-[var(--section-y-sm)] grid w-full gap-10 border-t border-bone/15 pt-12 text-left sm:grid-cols-2" data-reveal>
           <nav aria-label="Story navigation">
             <p className="eyebrow text-bone/50">Wander further</p>
             <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-display text-xl font-bold">

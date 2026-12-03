@@ -25,54 +25,50 @@ export function WorldChapter() {
       ref={sectionRef}
       id="chapter-6"
       aria-label="Chapter 6: The world behind the toys"
-      className="relative bg-paper pb-28 pt-28 sm:pb-40 sm:pt-40"
+      className="section-pt relative bg-paper pb-[var(--section-y-sm)]"
     >
       <SectionEdge color="var(--color-paper)" />
 
-      <div className="mx-auto max-w-[1500px] px-5 sm:px-10">
-        <p className="eyebrow text-ink-soft" data-reveal>
+      <div className="page-container">
+        <p className="eyebrow mb-6 text-ink-soft" data-reveal>
           Chapter 06 · The world behind the toys
         </p>
-        <h2 className="display-xl mt-5 max-w-[16ch]" data-reveal="lines">
+        <h2 className="display-xl max-w-[16ch]" data-reveal="lines">
           We don&rsquo;t make noise. <span className="story-voice font-normal text-clay">We make room.</span>
         </h2>
 
-        {/* principles — pages that stack */}
-        <div className="mt-20 grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <p className="story-voice text-[1.9rem] leading-snug" data-reveal>
+        {/* principles: four plain asks, laid out side by side */}
+        <div className="mt-16 grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+          <div className="lg:self-start">
+            <p className="lead" data-reveal>
               Choosing a toy is choosing an opening line. These are the four things we ask of every one before it earns a place on the shelf.
             </p>
-            <p className="mt-6 max-w-md text-ink-soft" data-reveal data-reveal-delay="0.1">
+            <p className="body mt-6 max-w-md text-ink-soft" data-reveal data-reveal-delay="0.1">
               They&rsquo;re principles, not promises about any one product. Product pages stay specific and plain.
             </p>
           </div>
-          <div className="relative pb-[6vh]">
+          <div className="grid gap-6 sm:grid-cols-2" data-reveal="stagger">
             {PRINCIPLES.map((p, i) => (
               <div
                 key={p.n}
-                className="sticky mb-10 rounded-[2.5rem] p-7 shadow-lift sm:p-10 lg:mb-16"
-                style={{ top: `calc(7rem + ${i * 1.1}rem)`, backgroundColor: CARD_COLORS[i] }}
+                className="flex flex-col rounded-[2rem] p-7 shadow-lift sm:p-8"
+                style={{ backgroundColor: CARD_COLORS[i] }}
               >
-                <div className="flex items-start gap-6">
-                  <span
-                    className="font-display text-[4.5rem] font-extrabold leading-[0.8] text-ink/85 sm:text-[6rem]"
-                    style={{ fontStretch: "80%" }}
-                  >
-                    {p.n}
-                  </span>
-                  <div>
-                    <h3 className="display-md">{p.title}</h3>
-                    <p className="mt-3 max-w-lg text-[1.05rem] leading-relaxed text-ink/80">{p.text}</p>
-                  </div>
-                </div>
+                <span
+                  className="font-display text-[3.5rem] font-extrabold leading-none text-ink/80"
+                  style={{ fontStretch: "80%" }}
+                >
+                  {p.n}
+                </span>
+                <h3 className="display-md mt-5">{p.title}</h3>
+                <p className="body mt-3 text-ink/80">{p.text}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* look closer */}
-        <div className="mt-28 grid items-start gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
+        <div className="mt-[var(--section-y-sm)] grid items-start gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
           <div>
             <p className="eyebrow text-ink-soft" data-reveal>
               Look closer
@@ -111,7 +107,7 @@ export function WorldChapter() {
         </div>
 
         {/* honesty */}
-        <div className="mt-28 overflow-hidden rounded-[2.8rem] bg-ink p-8 text-bone sm:p-14" data-reveal>
+        <div className="mt-[var(--section-y-sm)] overflow-hidden rounded-[2.8rem] bg-ink p-8 text-bone sm:p-12" data-reveal>
           <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <div>
               <p className="eyebrow text-mustard">A note on safety &amp; quality</p>
@@ -148,7 +144,7 @@ export function WorldChapter() {
         </div>
       </div>
 
-      <div className="mt-28 border-y border-ink/10 py-6">
+      <div className="mt-[var(--section-y-sm)] border-y border-ink/10 py-6">
         <Marquee
           items={["Open-ended", "Hands-on", "Screen-free", "A first line", "Blank pages", "Floor-sized"]}
           duration={46}

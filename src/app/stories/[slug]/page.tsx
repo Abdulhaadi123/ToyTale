@@ -105,8 +105,8 @@ export default async function StoryPage({
   return (
     <article>
       <ReadingProgress color={story.accentHex} />
-      <header className="px-5 pb-20 pt-36 sm:px-10 sm:pt-44" style={{ backgroundColor: story.tintHex }}>
-        <div className="mx-auto grid max-w-[1500px] items-center gap-12 lg:grid-cols-[1.25fr_0.75fr]">
+      <header className="pb-[var(--section-y-sm)] pt-[calc(var(--safe-top)+3rem)]" style={{ backgroundColor: story.tintHex }}>
+        <div className="page-container grid items-center gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
           <div>
             <p className="eyebrow text-ink/65" data-reveal>
               <TLink href="/stories" className="underline-offset-4 hover:underline">
@@ -130,20 +130,20 @@ export default async function StoryPage({
               style={{ backgroundColor: hero.tintHex }}
               data-reveal="scale"
             >
-              <Image src={hero.image} alt={`${hero.name}, photographed`} fill sizes="(min-width: 1024px) 24rem, 80vw" priority className="object-cover mix-blend-multiply" />
+              <Image src={hero.image} alt={`${hero.name}, photographed`} fill sizes="(min-width: 1024px) 24rem, 80vw" loading="eager" fetchPriority="high" className="object-cover mix-blend-multiply" />
             </div>
           )}
         </div>
       </header>
 
-      <div className="bg-bone px-5 py-20 sm:px-10 sm:py-28">
+      <div className="section-y-sm bg-bone px-[var(--gutter)]">
         <div className="mx-auto max-w-[44rem]">
           {story.blocks.map((b, i) => renderBlock(b, i, story.accentHex, story.tintHex))}
         </div>
       </div>
 
-      <section className="bg-paper px-5 py-24 sm:px-10">
-        <div className="mx-auto max-w-[1500px]">
+      <section className="section-y bg-paper">
+        <div className="page-container">
           <p className="eyebrow text-ink-soft" data-reveal>
             In this story
           </p>
@@ -158,8 +158,8 @@ export default async function StoryPage({
         </div>
       </section>
 
-      <section className="bg-ink px-5 py-24 text-bone sm:px-10">
-        <div className="mx-auto max-w-[1500px]">
+      <section className="section-y bg-ink text-bone">
+        <div className="page-container">
           <p className="eyebrow text-mustard">Next story · No. {nextStory.no}</p>
           <TLink href={`/stories/${nextStory.slug}`} className="group mt-4 block" data-cursor="Read">
             <span className="display-lg block max-w-[22ch] transition-transform duration-500 ease-out-expo group-hover:translate-x-3">

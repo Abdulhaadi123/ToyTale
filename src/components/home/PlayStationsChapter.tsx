@@ -87,7 +87,7 @@ export function PlayStationsChapter() {
         ref={viewRef}
         className={cn(
           "overflow-hidden",
-          reduce ? "relative overflow-x-auto py-24" : "sticky top-0 flex h-[100svh] items-center"
+          reduce ? "relative overflow-x-auto py-[var(--section-y-sm)]" : "sticky top-0 flex h-[100svh] items-center"
         )}
         style={{
           backgroundImage:
@@ -97,13 +97,13 @@ export function PlayStationsChapter() {
       >
         <div
           ref={trackRef}
-          className="flex w-max items-stretch gap-6 pl-[max(1.25rem,calc((100vw-1500px)/2+2.5rem))] pr-[18vw] pt-10 sm:gap-10 sm:pt-12"
+          className="flex w-max items-stretch gap-6 pl-[max(var(--gutter),calc((100vw-var(--content-max))/2))] pr-[18vw] pt-10 sm:gap-10 sm:pt-12"
         >
           {/* intro */}
           <div className="flex w-[min(86vw,40rem)] shrink-0 flex-col justify-center">
-            <p className="eyebrow text-mustard">Chapter 05 · Play beyond imagination</p>
-            <h2 className="display-xl mt-5">Four little experiments.</h2>
-            <p className="story-voice mt-6 max-w-md text-[1.7rem] leading-snug text-sky">
+            <p className="eyebrow mb-6 text-mustard">Chapter 05 · Play beyond imagination</p>
+            <h2 className="display-xl">Four little experiments.</h2>
+            <p className="lead mt-8 max-w-md text-sky">
               Every toy has a trick. Here are four of them, small enough to try without leaving your chair.
             </p>
             <div className="mt-8">
@@ -159,7 +159,7 @@ export function PlayStationsChapter() {
           {/* outro */}
           <div className="flex w-[min(80vw,30rem)] shrink-0 flex-col justify-center">
             <h3 className="display-lg">There&rsquo;s a whole room of these.</h3>
-            <p className="story-voice mt-5 text-[1.6rem] leading-snug text-sky">
+            <p className="lead mt-6 text-sky">
               Story dice, a 3D playroom you can spin, and more places to poke.
             </p>
             <div className="mt-8">

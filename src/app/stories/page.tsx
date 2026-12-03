@@ -21,7 +21,7 @@ export default function StoriesPage() {
   const leadToy = toyById(lead.toyIds[0]);
 
   return (
-    <div className="bg-paper pb-36">
+    <div className="bg-paper pb-[var(--section-y)]">
       <PageHero
         art={<HeroCluster ids={["rainbow-stacker", "wooden-rocket", "coding-bot"]} />}
         eyebrow="Blog · play guides & short essays"
@@ -30,7 +30,7 @@ export default function StoriesPage() {
       />
 
       {/* lead story */}
-      <section className="mx-auto max-w-[1500px] px-5 sm:px-10">
+      <section className="page-container">
         <div
           className="grid items-center gap-10 overflow-hidden rounded-[3rem] p-8 shadow-lift sm:p-14 lg:grid-cols-[1.1fr_0.9fr]"
           style={{ backgroundColor: lead.tintHex }}
@@ -49,14 +49,14 @@ export default function StoriesPage() {
           </div>
           {leadToy && (
             <div className={`relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden border-[6px] border-bone shadow-lift ${SHAPE_CLASS[lead.shape]}`} style={{ backgroundColor: leadToy.tintHex }}>
-              <Image src={leadToy.image} alt={`${leadToy.name}, photographed`} fill sizes="(min-width: 1024px) 24rem, 80vw" priority className="object-cover mix-blend-multiply" />
+              <Image src={leadToy.image} alt={`${leadToy.name}, photographed`} fill sizes="(min-width: 1024px) 24rem, 80vw" loading="eager" fetchPriority="high" className="object-cover mix-blend-multiply" />
             </div>
           )}
         </div>
       </section>
 
       {/* the rest */}
-      <section className="mx-auto mt-20 max-w-[1500px] px-5 sm:px-10" aria-label="More stories">
+      <section className="page-container mt-[var(--section-y-sm)]" aria-label="More stories">
         <ul className="divide-y divide-ink/12 border-y border-ink/12">
           {rest.map((s) => {
             const t = toyById(s.toyIds[0]);

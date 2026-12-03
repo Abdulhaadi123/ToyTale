@@ -7,6 +7,7 @@ import { Xylophone } from "@/components/experiences/Xylophone";
 import { WorldStage } from "@/components/pages/WorldStage";
 import { PageHero } from "@/components/ui/PageHero";
 import { HeroCluster } from "@/components/ui/HeroCluster";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Marquee } from "@/components/ui/Marquee";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ const EXPERIMENTS = [
 
 export default function WorldPage() {
   return (
-    <div className="bg-paper pb-32">
+    <div className="bg-paper pb-[var(--section-y)]">
       <PageHero
         art={<HeroCluster ids={["wooden-rocket", "coding-bot", "rainbow-stacker"]} />}
         eyebrow="Our world · experiences"
@@ -34,19 +35,14 @@ export default function WorldPage() {
         intro="A miniature playroom you can look around, and five little experiments you can poke. Nothing here can break."
       />
 
-      <div className="mx-auto max-w-[1500px] px-5 sm:px-10" data-reveal>
+      <div className="page-container" data-reveal>
         <WorldStage />
       </div>
 
-      <div className="mx-auto mt-32 max-w-[1500px] px-5 sm:px-10">
-        <p className="eyebrow text-ink-soft" data-reveal>
-          Five experiments
-        </p>
-        <h2 className="display-xl mt-4 max-w-[14ch]" data-reveal="lines">
-          Every toy has a trick.
-        </h2>
+      <div className="page-container mt-[var(--section-y)]">
+        <SectionHeader eyebrow="Five experiments" title="Every toy has a trick." />
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-6">
+        <div className="mt-14 grid gap-6 lg:grid-cols-6 lg:gap-8">
           {EXPERIMENTS.map((e, i) => {
             const Body = e.Body;
             return (
@@ -72,7 +68,7 @@ export default function WorldPage() {
         </div>
       </div>
 
-      <div className="mt-32 border-y border-ink/10 py-6">
+      <div className="mt-[var(--section-y)] border-y border-ink/10 py-6">
         <Marquee
           items={["Touch everything", "Nothing breaks", "Try it again", "Make a mess"]}
           duration={44}

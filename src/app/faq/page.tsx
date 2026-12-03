@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <div className="bg-paper pb-36">
+    <div className="bg-paper pb-[var(--section-y)]">
       <PageHero
         art={<HeroCluster ids={["coding-bot", "sensory-cube", "circuit-lab"]} />}
         eyebrow="FAQ · plainly answered"
@@ -22,7 +22,7 @@ export default function FaqPage() {
         intro="If the answer is “not yet”, we say so."
       />
 
-      <div className="mx-auto grid max-w-[1500px] gap-16 px-5 sm:px-10 lg:grid-cols-[16rem_1fr] lg:gap-24">
+      <div className="page-container grid gap-16 lg:grid-cols-[16rem_1fr] lg:gap-24">
         <nav aria-label="Question groups" className="hidden lg:block">
           <ul className="sticky top-32 space-y-3 font-display text-lg font-bold">
             {FAQ_GROUPS.map((g) => (

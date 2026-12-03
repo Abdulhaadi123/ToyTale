@@ -118,14 +118,14 @@ export function CharactersChapter() {
         className={cn("overflow-hidden", reduce ? "relative min-h-[100svh]" : "sticky top-0 h-[100svh]")}
       >
         {/* chapter label */}
-        <div className="absolute inset-x-0 top-[5.4rem] z-10 mx-auto flex max-w-[1500px] items-center justify-between px-5 sm:top-24 sm:px-10">
+        <div className="page-container absolute inset-x-0 top-[5.4rem] z-10 flex items-center justify-between sm:top-24">
           <p className="eyebrow text-ink-soft">Chapter 03 · Meet the characters</p>
           <p className="eyebrow tabular-nums text-ink-soft">
             {String(active + 1).padStart(2, "0")} / {String(STEPS).padStart(2, "0")}
           </p>
         </div>
 
-        <div className="mx-auto grid h-full max-w-[1500px] grid-rows-[minmax(0,42fr)_minmax(0,58fr)] gap-2 px-5 pb-24 pt-28 sm:px-10 lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1 lg:gap-12 lg:pb-24 lg:pt-28">
+        <div className="page-container grid h-full grid-rows-[minmax(0,42fr)_minmax(0,58fr)] gap-2 pb-24 pt-28 sm:pb-32 lg:grid-cols-[1.15fr_1fr] lg:grid-rows-1 lg:gap-14 lg:pb-28 lg:pt-28">
           {/* ------------ 3D stage ------------ */}
           <div ref={stageRef} className="relative min-h-0">
             <div
@@ -174,12 +174,12 @@ export function CharactersChapter() {
 
               <h3
                 className="font-display font-extrabold leading-[0.85] tracking-tight"
-                style={{ fontSize: "clamp(4rem, 11vw, 9.5rem)", fontStretch: "80%" }}
+                style={{ fontSize: "clamp(3.6rem, min(10vw, 15svh), 8.5rem)", fontStretch: "80%" }}
               >
                 {c.name}
               </h3>
 
-              <p className="hidden max-w-xl text-[1.05rem] leading-relaxed text-ink-soft sm:block">{c.intro}</p>
+              <p className="body hidden max-w-xl text-ink-soft sm:block [@media(max-height:700px)]:hidden">{c.intro}</p>
 
               <div
                 className="relative w-fit max-w-full rounded-[1.6rem] rounded-bl-md px-5 py-3 font-display text-lg font-bold leading-snug sm:text-xl"
@@ -188,7 +188,7 @@ export function CharactersChapter() {
                 “{c.catchphrase}”
               </div>
 
-              <dl className="hidden grid-cols-2 gap-x-8 gap-y-2.5 sm:grid">
+              <dl className="hidden grid-cols-2 gap-x-8 gap-y-3 sm:grid [@media(max-height:800px)]:hidden">
                 {c.traits.map((t) => (
                   <div key={t.label}>
                     <dt className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-ink-soft">
@@ -204,7 +204,7 @@ export function CharactersChapter() {
                 ))}
               </dl>
 
-              <p className="hidden text-sm text-ink-soft lg:block">
+              <p className="hidden text-sm text-ink-soft lg:block [@media(max-height:800px)]:hidden">
                 <span className="font-bold text-ink">Loves:</span> {c.likes}{" "}
                 <span className="font-bold text-ink">Nemesis:</span> {c.nemesis}
               </p>
@@ -219,7 +219,7 @@ export function CharactersChapter() {
                     className="rounded-2xl bg-bone p-2 shadow-lift"
                   >
                     <div
-                      className={cn("relative h-24 w-24 overflow-hidden sm:h-28 sm:w-28", SHAPE_CLASS[toy.shape])}
+                      className={cn("relative h-24 w-24 overflow-hidden sm:h-28 sm:w-28 [@media(max-height:760px)]:h-20 [@media(max-height:760px)]:w-20", SHAPE_CLASS[toy.shape])}
                       style={{ backgroundColor: toy.tintHex }}
                     >
                       <Image
@@ -248,7 +248,7 @@ export function CharactersChapter() {
                     </TLink>
                   </div>
                 </div>
-                <div className="hidden xl:block">
+                <div className="hidden xl:block [@media(max-height:800px)]:hidden">
                   <HandNote arrow="down-left" className="text-clay-deep">
                     grab me, drop me in the box
                   </HandNote>
@@ -259,7 +259,7 @@ export function CharactersChapter() {
         </div>
 
         {/* cast strip */}
-        <div className="absolute inset-x-0 bottom-24 z-10 hidden justify-center sm:flex lg:bottom-[5.6rem] lg:justify-start lg:pl-[max(2.5rem,calc((100vw-1500px)/2+2.5rem))]">
+        <div className="absolute inset-x-0 bottom-[max(1.5rem,4svh)] z-10 hidden justify-center sm:flex lg:justify-start lg:pl-[max(var(--gutter),calc((100vw-var(--content-max))/2))]">
           <ul className="flex items-center gap-2 rounded-full bg-bone/85 p-1.5 shadow-paper backdrop-blur">
             {TOY_CATALOG.map((t, i) => (
               <li key={t.id}>
