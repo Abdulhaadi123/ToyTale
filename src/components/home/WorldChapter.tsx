@@ -30,56 +30,54 @@ export function WorldChapter() {
       <SectionEdge color="var(--color-paper)" />
 
       <div className="page-container">
-        <p className="eyebrow mb-6 text-ink-soft" data-reveal>
-          Chapter 06 · The world behind the toys
-        </p>
-        <h2 className="display-xl max-w-[16ch]" data-reveal="lines">
-          We don&rsquo;t make noise. <span className="story-voice font-normal text-clay">We make room.</span>
-        </h2>
+        {/* 1 · the idea: one headline, one sentence, four plain asks */}
+        <header className="flex max-w-[46rem] flex-col items-start">
+          <p className="eyebrow mb-6 text-ink-soft" data-reveal>
+            Chapter 06 · The world behind the toys
+          </p>
+          <h2 className="display-xl" data-reveal="lines">
+            We don&rsquo;t make noise. <span className="story-voice font-normal text-clay">We make room.</span>
+          </h2>
+          <p className="lead mt-8 max-w-[36ch] text-ink-soft" data-reveal data-reveal-delay="0.12">
+            Choosing a toy is choosing an opening line. These are the four things we ask of every one before it earns a place on the shelf.
+          </p>
+        </header>
 
-        {/* principles: four plain asks, laid out side by side */}
-        <div className="mt-16 grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div className="lg:self-start">
-            <p className="lead" data-reveal>
-              Choosing a toy is choosing an opening line. These are the four things we ask of every one before it earns a place on the shelf.
-            </p>
-            <p className="body mt-6 max-w-md text-ink-soft" data-reveal data-reveal-delay="0.1">
-              They&rsquo;re principles, not promises about any one product. Product pages stay specific and plain.
-            </p>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-2" data-reveal="stagger">
-            {PRINCIPLES.map((p, i) => (
-              <div
-                key={p.n}
-                className="flex flex-col rounded-[2rem] p-7 shadow-lift sm:p-8"
-                style={{ backgroundColor: CARD_COLORS[i] }}
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:gap-6 xl:grid-cols-4" data-reveal="stagger">
+          {PRINCIPLES.map((p, i) => (
+            <article
+              key={p.n}
+              className="flex flex-col rounded-[2rem] p-7 shadow-lift sm:p-8"
+              style={{ backgroundColor: CARD_COLORS[i] }}
+            >
+              <p className="eyebrow text-ink/55">{p.n}</p>
+              <h3
+                className="display-sm mt-10 text-ink"
+                style={{ "--fs": "clamp(1.3rem, 1.1rem + 0.45vw, 1.6rem)" } as React.CSSProperties}
               >
-                <span
-                  className="font-display text-[3.5rem] font-extrabold leading-none text-ink/80"
-                  style={{ fontStretch: "80%" }}
-                >
-                  {p.n}
-                </span>
-                <h3 className="display-md mt-5">{p.title}</h3>
-                <p className="body mt-3 text-ink/80">{p.text}</p>
-              </div>
-            ))}
-          </div>
+                {p.title}
+              </h3>
+              <p className="body mt-3 text-ink/75">{p.text}</p>
+            </article>
+          ))}
         </div>
+        <p className="body mt-8 max-w-xl text-ink-soft" data-reveal>
+          They&rsquo;re principles, not promises about any one product. Product pages stay specific and plain.
+        </p>
 
-        {/* look closer */}
-        <div className="mt-[var(--section-y-sm)] grid items-start gap-12 lg:grid-cols-[1fr_1fr] lg:gap-20">
+        {/* 2 · look closer: the photograph, annotated */}
+        <div className="mt-[clamp(5rem,8vw,7.5rem)] grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
-            <p className="eyebrow text-ink-soft" data-reveal>
+            <p className="eyebrow mb-6 text-ink-soft" data-reveal>
               Look closer
             </p>
-            <h3 className="display-lg mt-4" data-reveal="lines">
+            <h3 className="display-lg max-w-[14ch]" data-reveal="lines">
               The craft you can actually see.
             </h3>
-            <p className="mt-5 max-w-md text-ink-soft" data-reveal>
+            <p className="body-lg mt-6 max-w-md text-ink-soft" data-reveal>
               Pick a toy, then poke the numbers on its photograph. Every note describes something you can see in the picture, and nothing more.
             </p>
-            <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Choose a toy to look at">
+            <div className="mt-8 flex flex-wrap gap-2 sm:gap-2.5" role="group" aria-label="Choose a toy to look at">
               {TOY_CATALOG.map((t) => (
                 <button
                   key={t.id}
@@ -88,7 +86,7 @@ export function WorldChapter() {
                   aria-pressed={picked === t.id}
                   aria-label={`Look closer at ${t.character.name}`}
                   className={cn(
-                    "relative h-16 w-16 overflow-hidden rounded-full ring-2 transition-all duration-300 ease-spring",
+                    "relative h-12 w-12 overflow-hidden rounded-full ring-2 transition-all duration-300 ease-spring sm:h-16 sm:w-16",
                     picked === t.id ? "scale-110 ring-ink" : "opacity-70 ring-transparent hover:opacity-100"
                   )}
                   style={{ backgroundColor: t.tintHex }}
@@ -97,7 +95,7 @@ export function WorldChapter() {
                 </button>
               ))}
             </div>
-            <p className="story-voice mt-6 text-[1.6rem]">
+            <p className="lead-sm mt-6">
               {toy.name} · <span className="text-ink-soft">{toy.material}</span>
             </p>
           </div>
@@ -106,35 +104,43 @@ export function WorldChapter() {
           </div>
         </div>
 
-        {/* honesty */}
-        <div className="mt-[var(--section-y-sm)] overflow-hidden rounded-[2.8rem] bg-ink p-8 text-bone sm:p-12" data-reveal>
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+        {/* 3 · the promise, with the receipts */}
+        <div
+          className="mt-[clamp(5rem,8vw,7.5rem)] overflow-hidden rounded-[2.5rem] bg-ink p-8 text-bone sm:p-12 lg:p-14"
+          data-reveal
+        >
+          <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <div>
-              <p className="eyebrow text-mustard">A note on safety &amp; quality</p>
-              <h3 className="display-lg mt-4">No badge we can&rsquo;t back up.</h3>
-              <p className="story-voice mt-5 text-[1.6rem] leading-snug text-sky">{HONESTY_NOTE}</p>
+              <p className="eyebrow mb-5 text-mustard">A note on safety &amp; quality</p>
+              <h3
+                className="display-md max-w-[16ch]"
+                style={{ "--fs": "clamp(1.9rem, 1.35rem + 1.5vw, 2.7rem)" } as React.CSSProperties}
+              >
+                No badge we can&rsquo;t back up.
+              </h3>
+              <p className="lead-sm mt-5 max-w-md text-sky">{HONESTY_NOTE}</p>
               <div className="mt-8">
                 <Button href="/faq" variant="mustard">
                   Read the questions
                 </Button>
               </div>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[26rem] text-left text-sm">
-                <caption className="eyebrow pb-3 text-left text-bone/60">What we list for each toy, plainly</caption>
+            <div>
+              <table className="w-full text-left text-sm">
+                <caption className="eyebrow pb-4 text-left text-bone/60">What we list for each toy, plainly</caption>
                 <thead>
                   <tr className="border-b border-bone/20 text-bone/60">
-                    <th className="pb-2 font-semibold">Toy</th>
-                    <th className="pb-2 font-semibold">Material</th>
-                    <th className="pb-2 font-semibold">Ages</th>
+                    <th className="pb-2.5 font-semibold">Toy</th>
+                    <th className="pb-2.5 font-semibold">Material</th>
+                    <th className="pb-2.5 pl-2 font-semibold">Ages</th>
                   </tr>
                 </thead>
                 <tbody>
                   {TOY_CATALOG.map((t) => (
                     <tr key={t.id} className="border-b border-bone/10">
-                      <td className="py-2.5 pr-4 font-display font-bold">{t.character.name}</td>
-                      <td className="py-2.5 pr-4 text-bone/80">{t.material}</td>
-                      <td className="py-2.5 text-bone/80">{t.ageLabel}</td>
+                      <td className="py-3 pr-4 font-display font-bold">{t.character.name}</td>
+                      <td className="py-3 pr-4 text-bone/80">{t.material}</td>
+                      <td className="whitespace-nowrap py-3 pl-2 text-bone/80">{t.ageLabel}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -144,7 +150,7 @@ export function WorldChapter() {
         </div>
       </div>
 
-      <div className="mt-[var(--section-y-sm)] border-y border-ink/10 py-6">
+      <div className="mt-[clamp(5rem,8vw,7.5rem)] border-y border-ink/10 py-6">
         <Marquee
           items={["Open-ended", "Hands-on", "Screen-free", "A first line", "Blank pages", "Floor-sized"]}
           duration={46}

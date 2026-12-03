@@ -187,28 +187,17 @@ export function MenuOverlay() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            {SOCIALS.map((s) =>
-              s.url ? (
-                <a
-                  key={s.id}
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full bg-bone/12 px-3.5 py-1.5 font-semibold transition-colors hover:bg-bone hover:text-ink"
-                >
-                  {s.label}
-                </a>
-              ) : (
-                <span
-                  key={s.id}
-                  aria-disabled="true"
-                  title="Coming soon"
-                  className="rounded-full bg-bone/8 px-3.5 py-1.5 font-semibold text-bone/50"
-                >
-                  {s.label} · soon
-                </span>
-              )
-            )}
+            {SOCIALS.filter((s) => s.url).map((s) => (
+              <a
+                key={s.id}
+                href={s.url ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-bone/12 px-3.5 py-1.5 font-semibold transition-colors hover:bg-bone hover:text-ink"
+              >
+                {s.label}
+              </a>
+            ))}
             <button
               type="button"
               onClick={toggleSound}

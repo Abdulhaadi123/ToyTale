@@ -107,8 +107,8 @@ I deliberately did **not** invent facts about the business or its products.
 - **Prices & the "pack three, save 10%" offer** are prototype/demo values.
 - **Shipping, returns, payments**: the FAQ says these aren't live yet. Update
   `src/data/faq.ts` when they are.
-- **Social links** (`src/data/brand.ts → SOCIALS`): currently empty, so they render as
-  "soon". Paste real profile URLs and they become live links everywhere.
+- **Social links** (`src/data/brand.ts → SOCIALS`): currently empty, so nothing is shown
+  (no placeholder pills). Paste real profile URLs and they appear in the footer and the menu.
 - **Characters and stories** are creative storytelling. The 3D models are procedural
   *sketches* (labelled as such), never presented as the real products — the photographs are.
 

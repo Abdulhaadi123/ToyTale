@@ -23,14 +23,14 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({ className, style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <span
       className={cn(
         "font-display text-[1.45rem] font-extrabold leading-none tracking-tight",
         className
       )}
-      style={{ fontStretch: "88%" }}
+      style={{ fontStretch: "88%", ...style }}
     >
       Toy<span className="text-clay">T</span>ale
     </span>

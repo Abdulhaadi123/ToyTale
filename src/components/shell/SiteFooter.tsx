@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { MARQUEE_WORDS, NAV_PRIMARY, NAV_SECONDARY, SOCIALS } from "@/data/brand";
+import { NAV_PRIMARY, NAV_SECONDARY, SOCIALS } from "@/data/brand";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
-import { useToyBoxStore } from "@/store/useToyBoxStore";
-import { Marquee } from "@/components/ui/Marquee";
-import { Button } from "@/components/ui/Button";
-import { ShapeGlyph } from "@/components/ui/Shapes";
+import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { TLink } from "./Transition";
 
 /** Big wordmark whose letters swell toward the pointer (variable font axes). */
@@ -56,8 +53,8 @@ function FooterWordmark() {
   return (
     <div
       ref={ref}
-      className="select-none overflow-hidden whitespace-nowrap pb-2 text-center font-display font-extrabold leading-[0.8] text-bone"
-      style={{ fontSize: "clamp(5rem, 24.5vw, 26rem)", letterSpacing: "-0.04em" }}
+      className="select-none overflow-x-clip whitespace-nowrap pb-[0.2em] pt-[0.12em] text-center font-display font-extrabold leading-[0.95] text-bone"
+      style={{ fontSize: "clamp(4.5rem, 18vw, 18rem)", letterSpacing: "-0.04em" }}
       aria-hidden="true"
     >
       {word.split("").map((ch, i) => (
@@ -76,118 +73,87 @@ function FooterWordmark() {
   );
 }
 
+const byHref = Object.fromEntries([...NAV_PRIMARY, ...NAV_SECONDARY].map((l) => [l.href, l.label]));
+
+const GROUPS = [
+  { title: "Explore", hrefs: ["/toys", "/characters", "/world", "/gallery"] },
+  { title: "About", hrefs: ["/our-story", "/stories"] },
+  { title: "Help", hrefs: ["/faq", "/contact"] },
+] as const;
+
+/** A quiet, structured footer: who we are, where things are, and one big sign-off. */
 export function SiteFooter() {
-  const setDrawerOpen = useToyBoxStore((s) => s.setDrawerOpen);
+  // Only real profiles are shown. Until URLs are set in src/data/brand.ts there is nothing to list.
+  const socials = SOCIALS.filter((s) => s.url);
 
   return (
-    <footer className="relative overflow-hidden bg-ink-deep pb-28 text-bone">
-      <div className="border-y border-bone/10 py-5">
-        <Marquee
-          items={MARQUEE_WORDS}
-          duration={50}
-          className="font-display text-[clamp(1.6rem,3.2vw,2.8rem)] font-extrabold"
-          itemClassName="text-bone/90"
-          shapeClasses={["text-clay", "text-mustard", "text-sage", "text-sky"]}
-        />
-      </div>
-
-      <div className="page-container grid gap-14 pb-10 pt-16 lg:grid-cols-[1.25fr_1fr] lg:gap-20 lg:pt-24">
-        <div>
-          <p className="eyebrow text-mustard">Last page, first line</p>
-          <h2 className="display-lg mt-5 max-w-[14ch]" data-reveal="lines">
-            Pick one up. Start the story.
-          </h2>
-          <p className="lead mt-7 max-w-md text-sky" data-reveal>
-            A toy is only an opening line. The rest is up to whoever&rsquo;s on the floor.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
-            <Button href="/toys" variant="mustard" size="lg" data-cursor="Go">
-              Explore the shelf
-            </Button>
-            <Button
-              variant="ghost-light"
-              size="lg"
-              onClick={() => setDrawerOpen(true)}
+    <footer className="relative overflow-x-clip bg-ink-deep pb-28 text-bone">
+      <div className="page-container">
+        <div className="grid gap-14 border-t border-bone/12 pt-14 lg:grid-cols-[1.1fr_1.5fr] lg:gap-24 lg:pt-20">
+          <div>
+            <TLink
+              href="/"
+              className="inline-flex items-center gap-3 rounded-full"
+              aria-label="ToyTale — home"
+              data-cursor="Home"
             >
-              Open my Toy Box
-            </Button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:pt-3">
-          <nav aria-label="Explore">
-            <h3 className="eyebrow text-bone/50">Explore</h3>
-            <ul className="mt-5 space-y-3 font-display text-lg font-bold">
-              {NAV_PRIMARY.slice(0, 3).map((l) => (
-                <li key={l.href}>
-                  <TLink href={l.href} className="underline-offset-4 transition-colors hover:text-mustard hover:underline">
-                    {l.label}
-                  </TLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label="Read">
-            <h3 className="eyebrow text-bone/50">Read</h3>
-            <ul className="mt-5 space-y-3 font-display text-lg font-bold">
-              {NAV_PRIMARY.slice(3).map((l) => (
-                <li key={l.href}>
-                  <TLink href={l.href} className="underline-offset-4 transition-colors hover:text-mustard hover:underline">
-                    {l.label}
-                  </TLink>
-                </li>
-              ))}
-              {NAV_SECONDARY.map((l) => (
-                <li key={l.href}>
-                  <TLink href={l.href} className="underline-offset-4 transition-colors hover:text-mustard hover:underline">
-                    {l.label}
-                  </TLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="col-span-2 sm:col-span-1">
-            <h3 className="eyebrow text-bone/50">Follow the story</h3>
-            <ul className="mt-5 flex flex-wrap gap-2 sm:block sm:space-y-3">
-              {SOCIALS.map((s) => (
-                <li key={s.id}>
-                  {s.url ? (
+              <LogoMark className="h-10" />
+              <Wordmark className="text-bone" style={{ fontSize: "2rem" }} />
+            </TLink>
+            <p className="body mt-6 max-w-[25rem] text-pretty text-bone/70">
+              Wooden, tactile, screen-free playthings for ages 0 to 14. Every toy is a first line. The child writes the rest.
+            </p>
+            {socials.length > 0 && (
+              <ul className="mt-7 flex flex-wrap gap-2.5" aria-label="Follow ToyTale">
+                {socials.map((s) => (
+                  <li key={s.id}>
                     <a
-                      href={s.url}
+                      href={s.url ?? undefined}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 font-display text-lg font-bold underline-offset-4 transition-colors hover:text-mustard hover:underline"
+                      className="inline-flex rounded-full bg-bone/10 px-4 py-2 font-display text-sm font-bold transition-colors hover:bg-bone hover:text-ink"
                     >
-                      <ShapeGlyph kind="circle" className="text-xs text-clay" />
                       {s.label}
                     </a>
-                  ) : (
-                    <span
-                      aria-disabled="true"
-                      title="Coming soon"
-                      className="inline-flex items-center gap-2 font-display text-lg font-bold text-bone/40"
-                    >
-                      <ShapeGlyph kind="circle" className="text-xs text-bone/25" />
-                      {s.label}
-                      <span className="rounded-full border border-bone/20 px-2 py-0.5 text-[0.62rem] font-bold uppercase tracking-wider">
-                        soon
-                      </span>
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3">
+            {GROUPS.map((g) => (
+              <nav key={g.title} aria-label={g.title}>
+                <h3 className="eyebrow text-mustard">{g.title}</h3>
+                <ul className="mt-6 space-y-3.5">
+                  {g.hrefs.map((href) => (
+                    <li key={href}>
+                      <TLink
+                        href={href}
+                        className="font-display text-[1.05rem] font-semibold text-bone/85 underline-offset-4 transition-colors hover:text-mustard hover:underline"
+                      >
+                        {byHref[href]}
+                      </TLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </div>
       </div>
 
-      <FooterWordmark />
+      <div className="mt-16 lg:mt-20">
+        <FooterWordmark />
+      </div>
 
-      <div className="page-container mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-sm text-bone/55">
-        <p>
-          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> ToyTale. Prices in PKR and USD.
-        </p>
-        <p>Demo storefront — checkout and delivery aren&rsquo;t live yet.</p>
+      <div className="page-container mt-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-bone/12 pt-6 text-sm text-bone/55">
+          <p>
+            © <span suppressHydrationWarning>{new Date().getFullYear()}</span> ToyTale. Prices in PKR and USD.
+          </p>
+          <p>Demo storefront — checkout and delivery aren&rsquo;t live yet.</p>
+        </div>
       </div>
     </footer>
   );

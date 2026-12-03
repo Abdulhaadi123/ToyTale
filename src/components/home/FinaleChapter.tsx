@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import Image from "next/image";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { NAV_PRIMARY, SOCIALS } from "@/data/brand";
 import { toyById } from "@/data/toys";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { cn } from "@/lib/cn";
@@ -15,19 +14,13 @@ import { AddButton } from "@/components/cart/AddButton";
 import { ChestIcon } from "@/components/cart/ChestIcon";
 import { DraggableToy } from "@/components/cart/DraggableToy";
 import { useDragActions, useDragState } from "@/components/cart/ToyBoxProvider";
-import { TLink } from "@/components/shell/Transition";
 import { Button } from "@/components/ui/Button";
 import { HandNote } from "@/components/ui/HandNote";
-import { ShapeGlyph } from "@/components/ui/Shapes";
 import { SectionEdge } from "@/components/ui/SectionEdge";
 
 const STARTERS = ["rainbow-stacker", "wooden-rocket", "coding-bot"] as const;
-// Three toys that never touch each other or the chest: a top row on tablets, a loose triangle on desktop.
-const POSITIONS = [
-  "sm:left-[6%] sm:top-[4%] lg:left-[10%] lg:top-[12%]",
-  "sm:right-[6%] sm:top-[4%] lg:right-[12%] lg:top-[4%]",
-  "sm:left-1/2 sm:top-[4%] sm:-translate-x-1/2 lg:left-auto lg:right-[7%] lg:top-auto lg:bottom-[6%] lg:translate-x-0",
-];
+// The middle toy sits a little lower on wider screens, so the row feels played with, not lined up.
+const OFFSETS = ["", "sm:mt-12", ""];
 
 /** Final chapter — Your adventure starts here. A big toy box you can feed. */
 export function FinaleChapter() {
@@ -97,36 +90,36 @@ export function FinaleChapter() {
           Drag a toy into the box. Then another. Then see what the floor has to say about it.
         </p>
 
-        {/* the big toy box + starter toys */}
-        <div className="relative mt-14 w-full max-w-4xl sm:h-[34rem]">
-          <div className="flex items-start justify-center gap-3 sm:contents">
-          {STARTERS.map((id, i) => {
-            const toy = toyById(id);
-            if (!toy) return null;
-            return (
-              <div key={id} data-float className={cn("relative z-10 w-[6.4rem] shrink-0 sm:absolute sm:w-[8rem] lg:w-[9.5rem]", POSITIONS[i])}>
-                <DraggableToy toy={toy} label="Drag me">
-                  <div
-                    className={cn("relative aspect-square w-full overflow-hidden border-[5px] border-bone shadow-lift", SHAPE_CLASS[toy.shape])}
-                    style={{ backgroundColor: toy.tintHex }}
-                  >
-                    <Image
-                      src={toy.image}
-                      alt={`${toy.name}, photographed`}
-                      fill
-                      sizes="160px"
-                      draggable={false}
-                      className="pointer-events-none object-cover mix-blend-multiply"
-                    />
+        {/* the big toy box, with three toys to feed it */}
+        <div className="relative mt-16 w-full max-w-3xl">
+          <div className="flex items-start justify-center gap-3 sm:gap-10 lg:gap-16">
+            {STARTERS.map((id, i) => {
+              const toy = toyById(id);
+              if (!toy) return null;
+              return (
+                <div key={id} data-float className={cn("relative z-10 w-[6.4rem] shrink-0 sm:w-[8.5rem] lg:w-[9.5rem]", OFFSETS[i])}>
+                  <DraggableToy toy={toy} label="Drag me">
+                    <div
+                      className={cn("relative aspect-square w-full overflow-hidden border-[5px] border-bone shadow-lift", SHAPE_CLASS[toy.shape])}
+                      style={{ backgroundColor: toy.tintHex }}
+                    >
+                      <Image
+                        src={toy.image}
+                        alt={`${toy.name}, photographed`}
+                        fill
+                        sizes="160px"
+                        draggable={false}
+                        className="pointer-events-none object-cover mix-blend-multiply"
+                      />
+                    </div>
+                  </DraggableToy>
+                  <div className="mt-3 flex items-center justify-center gap-2">
+                    <span className="font-display text-sm font-bold">{toy.character.name}</span>
+                    <AddButton toy={toy} tone="light" className="h-8 w-8 [&_svg]:h-4 [&_svg]:w-4" />
                   </div>
-                </DraggableToy>
-                <div className="mt-2 flex items-center justify-center gap-2">
-                  <span className="font-display text-sm font-bold">{toy.character.name}</span>
-                  <AddButton toy={toy} tone="light" className="h-8 w-8 [&_svg]:h-4 [&_svg]:w-4" />
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
           </div>
 
           <div
@@ -134,7 +127,7 @@ export function FinaleChapter() {
               registerDropZone("finale", el);
               return () => registerDropZone("finale", null);
             }}
-            className="relative mx-auto mt-10 flex w-[min(26rem,86%)] flex-col items-center sm:absolute sm:inset-x-0 sm:bottom-0 sm:mt-0"
+            className="relative mx-auto mt-12 flex w-[min(26rem,86%)] flex-col items-center"
           >
             <div
               aria-hidden="true"
@@ -153,70 +146,25 @@ export function FinaleChapter() {
             >
               <ChestIcon open={over || !!dragging} className="h-[15rem] w-[17rem] sm:h-[17rem] sm:w-[19rem]" />
             </div>
-            <p className="mt-2 font-display text-lg font-extrabold" aria-live="polite">
+            <p className="mt-3 font-display text-lg font-extrabold" aria-live="polite">
               {over ? "Let go!" : dragging ? "Right in here" : count > 0 ? `${count} ${count === 1 ? "toy" : "toys"} packed` : "The Toy Box"}
             </p>
           </div>
 
-          <div className="absolute bottom-[8%] left-[2%] hidden sm:block">
+          <div className="absolute bottom-[16%] left-0 hidden lg:block">
             <HandNote arrow="down-right" className="text-mustard" arrowClassName="ml-6">
               this way, into the box
             </HandNote>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-4" data-reveal>
+        <div className="mt-14 flex flex-wrap items-center justify-center gap-4" data-reveal>
           <Button variant="mustard" size="lg" onClick={() => setDrawerOpen(true)} data-cursor="Open">
             {count > 0 ? `Open my Toy Box (${count})` : "Open my Toy Box"}
           </Button>
           <Button href="/toys" variant="ghost-light" size="lg">
             Explore every toy
           </Button>
-        </div>
-
-        {/* navigation + socials */}
-        <div className="mt-[var(--section-y-sm)] grid w-full gap-10 border-t border-bone/15 pt-12 text-left sm:grid-cols-2" data-reveal>
-          <nav aria-label="Story navigation">
-            <p className="eyebrow text-bone/50">Wander further</p>
-            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-display text-xl font-bold">
-              {NAV_PRIMARY.map((l) => (
-                <li key={l.href}>
-                  <TLink href={l.href} className="underline-offset-4 transition-colors hover:text-mustard hover:underline">
-                    {l.label}
-                  </TLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div>
-            <p className="eyebrow text-bone/50">Follow the story</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {SOCIALS.map((s) => (
-                <li key={s.id}>
-                  {s.url ? (
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-bone px-4 py-2 font-display font-bold text-ink transition-transform hover:scale-105"
-                    >
-                      <ShapeGlyph kind="circle" className="text-clay" />
-                      {s.label}
-                    </a>
-                  ) : (
-                    <span
-                      aria-disabled="true"
-                      title="Coming soon"
-                      className="inline-flex items-center gap-2 rounded-full border border-bone/20 px-4 py-2 font-display font-bold text-bone/55"
-                    >
-                      {s.label}
-                      <span className="text-[0.62rem] uppercase tracking-wider">soon</span>
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </div>
     </section>

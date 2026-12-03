@@ -32,7 +32,7 @@ function ChapterIndicator() {
             Ch. {num}
           </span>
         )}
-        <span className="story-voice truncate text-[1.35rem] leading-none text-ink">
+        <span className="story-voice truncate py-0.5 text-[1.35rem] leading-[1.45] text-ink">
           {label}
         </span>
       </span>
