@@ -10,7 +10,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "emulators": "npx --yes firebase-tools@15 emulators:start --only auth,firestore,storage --project demo-toytale",
+    "test:backend": "npx --yes firebase-tools@15 emulators:exec --only auth,firestore,storage --project demo-toytale \"node scripts/backend/run-tests.mjs\""
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
