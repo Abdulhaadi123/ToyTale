@@ -91,9 +91,9 @@ export function MenuOverlay() {
 
       <div
         data-lenis-prevent
-        className="relative z-10 mx-auto grid h-full max-w-[calc(var(--content-max)+var(--gutter)*2)] grid-rows-[1fr_auto] gap-6 overflow-y-auto overscroll-contain px-[var(--gutter)] pb-6 pt-[calc(var(--safe-top)+3.25rem)] lg:pt-[calc(var(--safe-top)+5rem)] text-bone lg:grid-cols-[1.25fr_1fr] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-14 lg:overflow-hidden lg:pb-8"
+        className="relative z-10 mx-auto grid h-full max-w-[calc(var(--content-max)+var(--gutter)*2)] grid-rows-[1fr_auto] gap-6 overflow-y-auto overscroll-contain px-[var(--gutter)] pb-6 pt-[calc(var(--safe-top)+0.75rem)] lg:pt-[calc(var(--safe-top)+1rem)] text-bone lg:grid-cols-[1.25fr_1fr] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-14 lg:pb-8"
       >
-        <nav aria-label="Primary" className="flex min-h-0 flex-col justify-center">
+        <nav aria-label="Primary" className="flex flex-col justify-center lg:min-h-0">
           <ul className="flex flex-col">
             {MENU_LINKS.map((item, i) => (
               <li key={item.href} className="overflow-hidden">
@@ -108,7 +108,7 @@ export function MenuOverlay() {
                     <span className="eyebrow w-7 shrink-0 text-mustard sm:w-9">{item.num}</span>
                     <span
                       className="relative font-display font-extrabold leading-[1] tracking-tight transition-[transform,color] duration-500 ease-out-expo group-hover:translate-x-3 group-hover:text-mustard group-focus-visible:text-mustard"
-                      style={{ fontSize: "clamp(2.1rem, min(6.4vw, 9.2svh), 5.6rem)", fontStretch: "86%" }}
+                      style={{ fontSize: "clamp(2.1rem, min(6.2vw, 7.3svh), 5.2rem)", fontStretch: "86%" }}
                     >
                       {item.label}
                     </span>
@@ -123,7 +123,7 @@ export function MenuOverlay() {
           </ul>
         </nav>
 
-        <aside className="flex min-h-0 flex-col gap-6 lg:justify-between">
+        <aside className="flex flex-col gap-6 lg:min-h-0 lg:justify-between">
           <div data-extra className="relative mx-auto hidden aspect-[4/5] h-[min(36svh,22rem)] max-w-full lg:block" aria-hidden="true">
             {MENU_LINKS.map((item, i) => {
               const p = PRODUCT_BY_ID[item.previewId];

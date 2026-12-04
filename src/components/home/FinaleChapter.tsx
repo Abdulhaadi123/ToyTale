@@ -25,7 +25,7 @@ const STARTERS = ["rainbow-stacker", "wooden-rocket", "coding-bot"] as const;
 const OFFSETS = ["", "sm:mt-12", ""];
 
 /** Final chapter — Your adventure starts here. A big toy box you can feed. */
-export function FinaleChapter() {
+export function FinaleChapter({ eyebrow = "Final chapter", title = "Your adventure starts here.", lead = "Drag a toy onto the cart chest. Then another. Then see what the floor has to say about it.", label = "Final chapter: Your adventure starts here" }: { eyebrow?: string; title?: string; lead?: string; label?: string } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { registerDropZone } = useDragActions();
@@ -71,7 +71,7 @@ export function FinaleChapter() {
     <section
       ref={sectionRef}
       id="chapter-7"
-      aria-label="Final chapter: Your adventure starts here"
+      aria-label={label}
       className="section-pt relative overflow-hidden bg-ink-deep pb-[var(--section-y-sm)] text-bone"
       style={{
         backgroundImage:
@@ -83,13 +83,13 @@ export function FinaleChapter() {
 
       <div className="page-container relative flex flex-col items-center text-center">
         <p className="eyebrow mb-6 text-mustard" data-reveal>
-          Final chapter
+          {eyebrow}
         </p>
         <h2 className="display-xl max-w-[12ch]" data-reveal="lines">
-          Your adventure starts here.
+          {title}
         </h2>
         <p className="lead mt-8 max-w-lg text-sky" data-reveal>
-          Drag a toy onto the cart chest. Then another. Then see what the floor has to say about it.
+          {lead}
         </p>
 
         {/* the big toy box, with three toys to feed it */}

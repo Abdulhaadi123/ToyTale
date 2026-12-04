@@ -13,7 +13,7 @@ export function ShopFallback({ products, total }: { products: ProductSummary[]; 
       </p>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:gap-x-8">
         {products.map((p, i) => (
-          <li key={p.id} className="min-w-0">
+          <li key={p.id} className="card-in min-w-0">
             <ProductCard product={p} eager={i < 4} />
           </li>
         ))}

@@ -2,8 +2,10 @@
 
 An online toy store for educational, STEM, Montessori, wooden and creative toys (ages 0–14),
 priced in **PKR** and delivered across Pakistan with **cash on delivery** or **bank transfer**.
-The shop comes first. The brand's storytelling lives on its own pages (`/story`, `/about`) and
-never gets in the way of buying.
+It is a real shop (catalogue, cart, checkout, accounts) that keeps the feel of the original ToyTale storybook:
+a floating header, smooth scrolling, a custom cursor, page-turn transitions, a 3D "ToyTale" hero, 3D toy
+characters, a play room, and drag-a-toy-onto-the-cart-chest. The story itself lives on `/story` and `/about`
+(with a tap-through story mode) and never takes over the home page.
 
 > **This is a complete, polished *frontend*.** There is no backend, database, authentication
 > service or payment gateway behind it yet. Everything you can click (cart, checkout, orders,
@@ -11,7 +13,7 @@ never gets in the way of buying.
 > real API can replace it later. See [Demo vs. connected](#demo-vs-connected).
 
 > Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zustand · Framer Motion ·
-> GSAP + Lenis + React Three Fiber (story pages only)
+> GSAP + Lenis + React Three Fiber (all loaded after first paint)
 
 ## Run it
 

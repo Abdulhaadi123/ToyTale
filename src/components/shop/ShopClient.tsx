@@ -158,7 +158,7 @@ export function ShopClient({ lockedCats, restrictIds, emptyHint }: ShopClientPro
           <>
             <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:gap-x-8" aria-label="Products">
               {visible.map((p, i) => (
-                <li key={p.id} className="min-w-0 [content-visibility:auto] [contain-intrinsic-size:auto_26rem]">
+                <li key={p.id} className="card-in min-w-0 [content-visibility:auto] [contain-intrinsic-size:auto_26rem]">
                   <ProductCard product={p} list={listIds} eager={i < 4} sizes="(min-width: 1280px) 290px, (min-width: 1024px) 28vw, (min-width: 768px) 30vw, 46vw" />
                 </li>
               ))}

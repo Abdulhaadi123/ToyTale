@@ -35,7 +35,7 @@ const slide = {
  * Chapter 04: the showroom. One toy at a time, big, on a stage that takes the toy's own
  * colour. The whole section washes to match; flick through with the arrows, the rail or a swipe.
  */
-export function ShowroomChapter() {
+export function ShowroomChapter({ eyebrow = "Chapter 04 · The showroom", title = "Six toys. Pick one up.", intro = "Flick through the six story toys, take a closer look, then drag one onto the cart chest. Or just tap the plus." }: { eyebrow?: string; title?: string; intro?: string } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const [[active, dir], setState] = useState<[number, number]>([0, 0]);
   const reduce = useReducedMotion();
@@ -68,9 +68,9 @@ export function ShowroomChapter() {
 
       <div className="page-container">
         <SectionHeader
-          eyebrow="Chapter 04 · The showroom"
-          title="Six toys. Pick one up."
-          intro="Flick through the six story toys, take a closer look, then drag one onto the cart chest. Or just tap the plus."
+          eyebrow={eyebrow}
+          title={title}
+          intro={intro}
           introClassName="max-w-[46ch]"
         />
 

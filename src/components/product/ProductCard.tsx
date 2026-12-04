@@ -66,10 +66,6 @@ export function ProductCard({
           />
         </div>
 
-        <span className="pointer-events-none absolute bottom-3.5 left-3.5 rounded-full bg-bone/92 px-3 py-1.5 font-display text-xs font-bold text-ink shadow-paper backdrop-blur-sm">
-          Ages {product.ageLabel}
-        </span>
-
         <button
           type="button"
           onClick={() => open(product.id, list)}
@@ -84,21 +80,29 @@ export function ProductCard({
         </button>
       </div>
 
-      <div className="mt-5 flex flex-1 flex-col">
-        <p className="eyebrow text-ink-soft">{brandName(product.brand)}</p>
-        <h3 className="display-sm mt-2 line-clamp-3 min-h-[2.5em]" style={{ ["--fs" as string]: "clamp(0.95rem, 0.6rem + 1.3vw, 1.15rem)" }}>
-          <TLink href={href} className="underline-offset-4 hover:underline">
+      <div className="mt-6 flex flex-1 flex-col">
+        <p className="eyebrow flex flex-wrap items-center gap-x-2.5 gap-y-1 text-ink-soft">
+          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: product.accent }} />
+          {brandName(product.brand)}
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
+          Ages {product.ageLabel}
+        </p>
+        <h3 className="display-sm mt-3 line-clamp-3" style={{ ["--fs" as string]: "clamp(1.05rem, 0.75rem + 1.1vw, 1.3rem)" }}>
+          <TLink href={href} className="underline-offset-4 hover:underline" data-cursor="View">
             {product.name}
           </TLink>
         </h3>
-        <RatingStars value={product.rating} count={product.reviewCount} className="mt-2" />
+        <p className="story-voice mt-2 line-clamp-2 text-[1.05rem] leading-snug text-ink-soft">{product.tagline}</p>
+        <RatingStars value={product.rating} count={product.reviewCount} className="mt-3" />
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+        <div className="mt-auto flex items-center justify-between gap-3 pt-6">
           <div className="min-w-0">
             <PriceBlock product={product} size="md" />
             {!soldOut && product.stock <= 5 && <p className="mt-1 text-xs font-bold text-clay-deep">Only {product.stock} left</p>}
           </div>
-          <AddButton product={product} variant={product.variants ? "pill" : "round"} label="Options" from={() => mediaRef.current} />
+          <AddButton product={product} variant="pill" label={product.variants ? "Options" : "Add"} from={() => mediaRef.current} />
         </div>
       </div>
     </article>

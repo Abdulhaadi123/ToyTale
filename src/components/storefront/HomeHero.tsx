@@ -1,67 +1,170 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowRight, Banknote, RotateCcw, Truck } from "lucide-react";
 import { PRODUCT_BY_ID } from "@/data/catalog";
 import { STORE } from "@/data/store";
+import { SPLIT_QUERY } from "@/lib/layout";
 import { formatPKR } from "@/lib/format";
-import { ProductMedia } from "@/components/product/ProductMedia";
+import { scrollToTarget } from "@/lib/scroll";
+import { useSectionProgress } from "@/hooks/useSectionProgress";
+import { useInView } from "@/hooks/useInView";
+import { useFinePointer, useMediaQuery, useReducedMotion } from "@/hooks/useMediaQuery";
+import { useWebGLSupport } from "@/hooks/useWebGL";
+import { useUIStore } from "@/store/useUIStore";
+import { Boundary3D } from "@/components/three/Boundary3D";
+import { Cloud, PaperHills, TileFallback } from "@/components/home/HeroScenery";
+import { ProductThumb } from "@/components/product/ProductThumb";
 import { TLink } from "@/components/shell/Transition";
-import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/Button";
 
-const HERO_IDS = ["rainbow-stacker", "gear-builder-lab", "solar-puzzle"] as const;
+const HeroScene = dynamic(() => import("@/components/three/HeroScene"), { ssr: false });
 
-/** The first thing a visitor sees: what we sell, a way in, and three real products to look at. */
+const PICKS = ["rainbow-stacker", "gear-builder-lab", "solar-puzzle"] as const;
+
+/** Each layer drifts with the pointer and slides as the page scrolls. Plain CSS variables: `--px/--py` (pointer), `--p` (scroll). */
+const layer = (x: number, scroll: number) => ({
+  transform: `translate3d(calc(var(--px, 0) * ${x}px), calc(var(--py, 0) * ${x * 0.5}px + var(--p, 0) * ${scroll}px), 0)`,
+  transition: "transform 900ms cubic-bezier(0.16, 1, 0.3, 1)",
+});
+
+/**
+ * The home page's opening scene: the storybook sky, the paper hills and the tumbling "ToyTale" blocks, with the
+ * words of a shop. Scroll and the camera flies over the blocks while the copy lifts away; move the pointer and the
+ * layers drift. The 3D loads once the browser is idle, so the headline and buttons are on screen first.
+ */
 export function HomeHero() {
-  const [main, a, b] = HERO_IDS.map((id) => PRODUCT_BY_ID[id]).filter(Boolean);
-  const card = (p: typeof main, className: string, sizes: string, eager = false) => (
-    <TLink href={`/product/${p.slug}`} className={cn("group relative block overflow-hidden rounded-[2rem] shadow-lift ring-1 ring-ink/5", className)} aria-label={`${p.name}, ${formatPKR(p.salePrice ?? p.price)}`}>
-      <ProductMedia product={p} sizes={sizes} eager={eager} hoverZoom />
-      <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-full bg-bone/95 py-2 pl-4 pr-2 shadow-paper backdrop-blur-sm">
-        <span className="min-w-0">
-          <span className="block truncate font-display text-[0.82rem] font-bold leading-tight sm:text-sm">{p.name}</span>
-          <span className="block font-display text-[0.82rem] font-extrabold sm:text-sm">{formatPKR(p.salePrice ?? p.price)}</span>
-        </span>
-        <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-bone transition-transform group-hover:translate-x-0.5">
-          <ArrowRight className="h-4 w-4" />
-        </span>
-      </span>
-    </TLink>
-  );
+  const sectionRef = useRef<HTMLElement>(null);
+  const webgl = useWebGLSupport();
+  const inView = useInView(sectionRef, "0px");
+  const introDone = useUIStore((s) => s.introDone);
+  const reduce = useReducedMotion();
+  const fine = useFinePointer();
+  const split = useMediaQuery(SPLIT_QUERY, false);
+  const roomy = useMediaQuery("(min-width: 640px) and (min-height: 560px)", false);
+  const [armed, setArmed] = useState(false);
+  const progress = useSectionProgress(sectionRef);
+
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const id = w.requestIdleCallback ? w.requestIdleCallback(() => setArmed(true), { timeout: 1200 }) : window.setTimeout(() => setArmed(true), 500);
+    return () => (w.cancelIdleCallback ? w.cancelIdleCallback(id) : window.clearTimeout(id));
+  }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !fine || reduce) return;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        el.style.setProperty("--px", String(e.clientX / window.innerWidth - 0.5));
+        el.style.setProperty("--py", String(e.clientY / window.innerHeight - 0.5));
+      });
+    };
+    el.addEventListener("pointermove", onMove);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("pointermove", onMove);
+    };
+  }, [fine, reduce]);
+
+  const picks = PICKS.map((id) => PRODUCT_BY_ID[id]).filter(Boolean);
 
   return (
-    <section className="relative overflow-hidden bg-paper-deep" aria-labelledby="home-title">
-      <div className="page-container grid items-center gap-12 pb-14 pt-10 sm:pb-20 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:pb-24 lg:pt-16">
-        <div className="min-w-0">
-          <p className="eyebrow inline-flex items-center gap-2.5 rounded-full bg-bone px-4 py-2 text-ink shadow-paper">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-clay" />
-            Educational · STEM · Montessori · Wooden
-          </p>
-          <h1 id="home-title" className="display-xl mt-7 max-w-[14ch]" style={{ ["--fs" as string]: "clamp(2.5rem, 5.4vw, 4.6rem)" }}>
-            Toys that make children curious.
-          </h1>
-          <p className="lead mt-6 max-w-[46ch] text-ink/75">
-            Thoughtfully chosen toys for ages 0 to 14, from a baby&rsquo;s first rattle to a young inventor&rsquo;s first robot. Delivered across Pakistan.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3.5">
-            <TLink href="/shop" className="inline-flex h-14 items-center gap-2.5 rounded-full bg-clay px-8 font-display text-base font-bold text-bone shadow-[0_6px_0_0_var(--color-clay-deep)] transition-all duration-200 hover:translate-y-[3px] hover:shadow-[0_3px_0_0_var(--color-clay-deep)] active:translate-y-[6px] active:shadow-none">
-              Shop all toys <ArrowRight className="h-5 w-5" />
-            </TLink>
-            <TLink href="#shop-by-age" className="inline-flex h-14 items-center rounded-full px-8 font-display text-base font-bold ring-2 ring-ink/25 transition-colors hover:bg-ink hover:text-bone hover:ring-ink">
-              Shop by age
-            </TLink>
+    <section ref={sectionRef} id="top" aria-labelledby="home-title" className={reduce ? "relative h-[100svh]" : "relative h-[140svh] split:h-[165svh]"}>
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden split:block">
+        {/* ---------- sky ---------- */}
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #a9cade 0%, #cfe0e1 38%, #f2e3c6 72%, #f6d9b4 100%)" }} />
+        <div className="absolute inset-0 opacity-0" style={{ background: "linear-gradient(180deg, #8d9fc4 0%, #d9a8a0 60%, #eeb98e 100%)", opacity: "calc(var(--p, 0) * 0.55)" }} />
+        <div className="absolute right-[4%] top-[12%] will-change-transform split:right-[9%] split:top-[17%]" style={layer(-26, -30)}>
+          <div className="relative h-[30vmin] w-[30vmin]">
+            <span className="absolute inset-0 rounded-full bg-mustard/20" />
+            <span className="absolute inset-[11%] rounded-full bg-mustard/35" />
+            <span className="absolute inset-[24%] rounded-full bg-mustard" />
           </div>
-          <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-[0.93rem] font-semibold text-ink/80">
-            <li className="flex items-center gap-2.5"><Banknote className="h-5 w-5 text-sage-deep" /> Cash on delivery</li>
-            <li className="flex items-center gap-2.5"><Truck className="h-5 w-5 text-sage-deep" /> Free delivery over {formatPKR(STORE.freeShippingThreshold)}</li>
-            <li className="flex items-center gap-2.5"><RotateCcw className="h-5 w-5 text-sage-deep" /> {STORE.returnWindowDays}-day returns</li>
-          </ul>
+        </div>
+        <div className="absolute inset-x-0 top-[11%] will-change-transform" style={layer(-40, -50)}>
+          <Cloud className="absolute left-[3%] top-24 h-12 w-auto opacity-80 sm:h-14 split:left-[41%] split:top-6 split:h-16" style={{ animation: "bob 11s ease-in-out infinite 1s" }} />
+          <Cloud className="absolute left-[66%] top-2 hidden h-16 w-auto opacity-90 sm:block sm:h-20 split:hidden" style={{ animation: "bob 9s ease-in-out infinite" }} />
         </div>
 
-        <div className="relative mx-auto grid w-full max-w-[40rem] grid-cols-[1.45fr_1fr] items-center gap-4 sm:gap-5">
-          {card(main, "", "(min-width: 1024px) 24rem, 56vw", true)}
-          <div className="grid gap-4 sm:gap-5">
-            {card(a, "", "(min-width: 1024px) 16rem, 36vw")}
-            {card(b, "", "(min-width: 1024px) 16rem, 36vw")}
+        {/* ---------- paper hills ---------- */}
+        <PaperHills layer={(i) => ({ style: { ...layer([30, 52, 80][i], [20, 55, 95][i]), ...(i === 1 ? { filter: "drop-shadow(0 -8px 12px rgba(27,39,66,0.18))" } : i === 2 ? { filter: "drop-shadow(0 -10px 14px rgba(17,26,48,0.3))" } : {}) } })} />
+
+        {/* ---------- 3D: the letter blocks ---------- */}
+        <div className="relative min-h-0 flex-1 split:absolute split:inset-0">
+          {webgl ? (
+            armed && (
+              <Boundary3D fallback={<TileFallback />}>
+                <HeroScene active={inView} play={introDone} progress={progress} eventSource={sectionRef} host={sectionRef} layout={split ? "split" : "stack"} instant={reduce} />
+              </Boundary3D>
+            )
+          ) : (
+            <TileFallback />
+          )}
+        </div>
+
+        {/* ---------- the shop's words ---------- */}
+        <div className="relative z-10 shrink-0 split:pointer-events-none split:absolute split:inset-0" style={{ opacity: "calc(1 - var(--p, 0) * 2.4)", transform: "translateY(calc(var(--p, 0) * -64px))" }}>
+          <div className="page-container flex flex-col justify-end pb-[calc(clamp(8rem,22svh,15rem)+0.5rem)] split:h-full split:justify-center split:pb-[calc(clamp(8rem,22svh,15rem)*0.62)] split:pt-[calc(var(--safe-top)+0.5rem)]">
+            <div className="max-w-[34rem] text-ink split:max-w-[min(38rem,calc(48vw-var(--gutter)))]">
+              <p className="eyebrow mb-5 hidden text-ink-soft sm:block [@media(max-height:500px)]:hidden" data-reveal data-reveal-start="top 100%" data-reveal-delay="0.1">
+                Educational toys · delivered across Pakistan
+              </p>
+              <h1
+                id="home-title"
+                className="font-display font-extrabold leading-[0.95] tracking-tight"
+                style={{ fontSize: "clamp(2.5rem, min(6vw, 10.5svh), 6.2rem)", fontStretch: "84%" }}
+                data-reveal="lines"
+                data-reveal-start="top 100%"
+                data-reveal-delay="0.15"
+              >
+                Toys that make children curious.
+              </h1>
+              <p className="story-voice mt-6 max-w-[34ch] text-[clamp(1.15rem,1rem+0.45vw,1.5rem)] leading-snug text-ink-soft [@media(max-height:500px)]:hidden" data-reveal data-reveal-start="top 100%" data-reveal-delay="0.45">
+                Educational, STEM, Montessori and wooden toys for ages 0 to 14. Cash on delivery, free delivery over {formatPKR(STORE.freeShippingThreshold)}.
+              </p>
+              <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3 sm:gap-4 [@media(max-height:500px)]:mt-5" data-reveal data-reveal-start="top 100%" data-reveal-delay="0.6">
+                <Button href="/shop" variant="mustard" size={roomy ? "lg" : "md"} icon={roomy ? <ArrowRight className="h-5 w-5" /> : undefined} data-cursor="Shop">
+                  Shop all toys
+                </Button>
+                <span className="inline-flex [@media(max-height:500px)]:hidden">
+                  <Button onClick={() => scrollToTarget("#shop-by-age", { duration: 1.8 })} variant="ghost" size={roomy ? "lg" : "md"}>
+                    Shop by age
+                  </Button>
+                </span>
+              </div>
+              <ul className="pointer-events-auto mt-6 hidden flex-wrap gap-x-6 gap-y-2 text-[0.88rem] font-semibold text-ink/80 sm:flex [@media(max-height:560px)]:hidden" data-reveal data-reveal-start="top 100%" data-reveal-delay="0.75">
+                <li className="flex items-center gap-2"><Banknote className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> Cash on delivery</li>
+                <li className="flex items-center gap-2"><Truck className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> Delivery across Pakistan</li>
+                <li className="flex items-center gap-2"><RotateCcw className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> {STORE.returnWindowDays}-day returns</li>
+              </ul>
+            </div>
           </div>
         </div>
+
+        {/* ---------- three toys, ready to buy (wide screens: they sit on the hills) ---------- */}
+        <ul className="absolute bottom-5 left-[var(--gutter)] z-10 hidden gap-3 split:flex xl:left-[max(var(--gutter),calc((100vw-var(--content-max))/2))]" aria-label="Popular toys" style={{ opacity: "calc(1 - var(--p, 0) * 3)" }}>
+          {picks.map((p) => (
+            <li key={p.id}>
+              <TLink href={`/product/${p.slug}`} data-cursor="View" className="group flex w-[13.5rem] items-center gap-3 rounded-2xl bg-bone/95 p-2 pr-4 shadow-lift ring-1 ring-ink/5 transition-transform duration-300 hover:-translate-y-1" aria-label={`${p.name}, ${formatPKR(p.salePrice ?? p.price)}`}>
+                <span className="block w-14 shrink-0 overflow-hidden rounded-xl">
+                  <ProductThumb product={p} sizes="56px" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-display text-[0.82rem] font-bold leading-tight">{p.name}</span>
+                  <span className="block font-display text-[0.9rem] font-extrabold">{formatPKR(p.salePrice ?? p.price)}</span>
+                </span>
+              </TLink>
+            </li>
+          ))}
+        </ul>
+
+        <p className="absolute inset-x-0 bottom-4 z-10 hidden justify-center eyebrow text-bone/70 sm:flex split:hidden" aria-hidden="true">
+          Scroll
+        </p>
       </div>
     </section>
   );

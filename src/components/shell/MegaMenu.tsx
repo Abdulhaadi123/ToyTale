@@ -63,9 +63,9 @@ export function MegaMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="mega-menu"
-        className={cn("inline-flex h-11 items-center gap-1.5 rounded-full px-4 font-display text-[0.95rem] font-bold transition-colors hover:bg-ink/6", open && "bg-ink/6")}
+        className={cn("inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 font-display text-[0.92rem] font-bold transition-colors hover:bg-ink/6", open && "bg-ink/6")}
       >
-        Shop by category
+        Categories
         <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", open && "rotate-180")} />
       </button>
 
@@ -73,9 +73,9 @@ export function MegaMenu() {
         id="mega-menu"
         hidden={!open}
         onPointerEnter={clear}
-        className="absolute inset-x-0 top-full z-[66] border-t border-ink/8 bg-bone shadow-[0_30px_50px_-30px_rgba(17,26,48,0.35)]"
+        className="absolute inset-x-3 top-full z-[66] mx-auto mt-2 max-w-[calc(var(--content-max)+var(--gutter)*2)] rounded-[2rem] bg-bone shadow-lift ring-1 ring-ink/10 sm:inset-x-5"
       >
-        <div className="page-container grid gap-10 py-9 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="grid gap-10 px-9 py-9 lg:grid-cols-[minmax(0,3.5fr)_minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div>
             <p className="eyebrow mb-5 text-ink-soft">All categories</p>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-1 xl:grid-cols-3">
@@ -86,7 +86,7 @@ export function MegaMenu() {
                       <ProductArt art={c.art} palette={c.palette} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate font-display text-[0.92rem] font-bold leading-tight group-hover:underline">{c.name}</span>
+                      <span className="block line-clamp-2 font-display text-[0.92rem] font-bold leading-tight group-hover:underline">{c.name}</span>
                       <span className="block text-xs text-ink-soft">{counts[c.id]} products</span>
                     </span>
                   </TLink>

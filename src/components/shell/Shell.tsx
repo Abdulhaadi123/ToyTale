@@ -3,15 +3,13 @@ import { CartDock } from "@/components/cart/CartDock";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { ToyBoxProvider } from "@/components/cart/ToyBoxProvider";
 import { QuickLookProvider } from "@/components/product/QuickLook";
-import { AnnouncementBar } from "./AnnouncementBar";
 import { CompareBar } from "./CompareBar";
-import { Cursor } from "./Cursor";
 import { Loader } from "./Loader";
+import { MainFrame } from "./MainFrame";
 import { MenuOverlay } from "./MenuOverlay";
-import { RevealManager } from "./RevealManager";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
-import { SmoothScroll } from "./SmoothScroll";
+import { StoryEffects } from "./StoryEffects";
 import { Toaster } from "./Toaster";
 import { TransitionProvider } from "./Transition";
 import { WhatsAppButton } from "./WhatsAppButton";
@@ -22,20 +20,17 @@ export function Shell({ children }: { children: ReactNode }) {
     <TransitionProvider>
       <ToyBoxProvider>
         <QuickLookProvider>
-          <SmoothScroll />
           <Loader />
-          <AnnouncementBar />
           <SiteHeader />
           <MenuOverlay />
-          <main id="main">{children}</main>
+          <MainFrame>{children}</MainFrame>
           <SiteFooter />
           <CartDock />
           <CartDrawer />
           <CompareBar />
           <WhatsAppButton />
           <Toaster />
-          <Cursor />
-          <RevealManager />
+          <StoryEffects />
         </QuickLookProvider>
       </ToyBoxProvider>
     </TransitionProvider>

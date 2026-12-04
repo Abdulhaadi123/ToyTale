@@ -81,7 +81,7 @@ export const viewport: Viewport = {
  *    never for reduced-motion visitors),
  *  - installs a fail-safe so content can never stay hidden if the app fails to boot.
  */
-const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;d.classList.add('js');var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var s=false;try{s=sessionStorage.getItem('tt-intro')==='1'}catch(e){}if(r)d.classList.add('reduced');d.setAttribute('data-intro',(r||s||location.pathname!=='/story')?'skip':'play');setTimeout(function(){if(!window.__ttReady)d.classList.add('reveal-failsafe')},6000)}catch(e){}})();`;
+const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;d.classList.add('js');var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var s=false;try{s=sessionStorage.getItem('tt-intro')==='1'}catch(e){}if(r)d.classList.add('reduced');d.setAttribute('data-intro',(r||s||location.pathname!=='/')?'skip':'play');setTimeout(function(){if(!window.__ttReady)d.classList.add('reveal-failsafe')},6000)}catch(e){}})();`;
 
 export default function RootLayout({
   children,

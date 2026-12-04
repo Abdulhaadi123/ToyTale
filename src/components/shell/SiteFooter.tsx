@@ -97,7 +97,9 @@ const CARE_LINKS = [
 const COMPANY_LINKS = [
   { href: "/about", label: "About us" },
   { href: "/story", label: "Our story" },
+  { href: "/world", label: "The Play Room" },
   { href: "/characters", label: "The Cast" },
+  { href: "/gallery", label: "Picture Book" },
   { href: "/stories", label: "Play guides" },
   { href: "/account", label: "My account" },
 ] as const;

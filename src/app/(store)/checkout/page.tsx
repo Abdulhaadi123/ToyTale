@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <section className="page-container pb-[var(--section-y-sm)] pt-5 sm:pt-8">
+    <section className="page-container min-h-[75svh] pb-[var(--section-y-sm)] pt-5 sm:pt-8">
       <Breadcrumbs crumbs={[{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }]} />
       <h1 className="display-lg mb-10 mt-6" style={{ ["--fs" as string]: "clamp(2rem, 3.6vw, 3.2rem)" }}>
         Checkout

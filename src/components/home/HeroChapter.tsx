@@ -13,42 +13,9 @@ import { useWebGLSupport } from "@/hooks/useWebGL";
 import { useUIStore } from "@/store/useUIStore";
 import { Boundary3D } from "@/components/three/Boundary3D";
 import { Button } from "@/components/ui/Button";
+import { Cloud, TileFallback } from "./HeroScenery";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), { ssr: false });
-
-const TILE_COLORS = ["bg-clay text-bone", "bg-mustard text-ink", "bg-sage text-bone", "bg-sky-deep text-bone", "bg-blush text-ink", "bg-clay text-bone", "bg-mustard text-ink"];
-
-/** The same word, as flat paper tiles — used when WebGL isn't available. */
-function TileFallback() {
-  return (
-    <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-      <div className="flex flex-wrap items-center justify-center gap-2 px-6 sm:gap-3">
-        {"ToyTale".split("").map((ch, i) => (
-          <span
-            key={i}
-            className={`grid h-16 w-16 place-items-center rounded-2xl font-display text-4xl font-extrabold shadow-paper sm:h-24 sm:w-24 sm:text-6xl ${TILE_COLORS[i]} ${i === 3 ? "ml-4" : ""}`}
-            style={{ transform: `rotate(${[-4, 3, -2, 4, -3, 2, -4][i]}deg)` }}
-          >
-            {ch}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Cloud({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return (
-    <svg viewBox="0 0 200 100" className={className} style={style} aria-hidden="true">
-      <g fill="#fbf7ee">
-        <rect x="6" y="46" width="188" height="44" rx="22" />
-        <circle cx="62" cy="46" r="30" />
-        <circle cx="112" cy="36" r="38" />
-        <circle cx="158" cy="50" r="26" />
-      </g>
-    </svg>
-  );
-}
 
 /** Chapter 01 — Enter the world of imagination. */
 export function HeroChapter() {

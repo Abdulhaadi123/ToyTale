@@ -46,7 +46,7 @@ export function HomeProductTabs({ tabs }: { tabs: ProductTab[] }) {
       </div>
       <ul id="home-tab-panel" role="tabpanel" aria-labelledby={`tab-${tab.id}`} className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
         {live.map((p, i) => (
-          <li key={p.id} className="min-w-0">
+          <li key={p.id} className="card-in min-w-0">
             <ProductCard product={p} list={ids} eager={i < 4} />
           </li>
         ))}

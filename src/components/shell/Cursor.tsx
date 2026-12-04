@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { usePathname } from "next/navigation";
-import { isStoryRoute } from "@/data/nav";
+import { isCalmRoute } from "@/data/nav";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
 
 /**
@@ -15,7 +15,7 @@ export function Cursor() {
   const fine = useFinePointer();
   const reduce = useReducedMotion();
   const pathname = usePathname();
-  const enabled = fine && !reduce && isStoryRoute(pathname);
+  const enabled = fine && !reduce && !isCalmRoute(pathname);
   const rootRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);

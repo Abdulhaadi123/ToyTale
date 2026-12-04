@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Shell } from "@/components/shell/Shell";
-import { Button } from "@/components/ui/Button";
+import { TLink } from "@/components/shell/Transition";
 import { ShapeGlyph } from "@/components/ui/Shapes";
 
 export const metadata: Metadata = { title: "Page not found" };
@@ -23,12 +23,12 @@ export default function NotFound() {
           That page wandered off the floor and hasn&rsquo;t come back. Happens to the best toys.
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <Button href="/" size="lg">
+          <TLink href="/shop" className="inline-flex h-14 items-center rounded-full bg-clay px-8 font-display text-base font-bold text-bone shadow-[0_6px_0_0_var(--color-clay-deep)] transition-all duration-200 hover:translate-y-[3px] hover:shadow-[0_3px_0_0_var(--color-clay-deep)]">
             Back to the shop
-          </Button>
-          <Button href="/story" variant="ghost" size="lg">
-            Read the story
-          </Button>
+          </TLink>
+          <TLink href="/" className="inline-flex h-14 items-center rounded-full px-8 font-display text-base font-bold ring-2 ring-ink/25 transition-colors hover:bg-ink hover:text-bone hover:ring-ink">
+            Go home
+          </TLink>
         </div>
       </div>
     </div>

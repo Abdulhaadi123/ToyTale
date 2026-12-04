@@ -13,9 +13,8 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { gsap } from "@/lib/gsap";
 import { pageNameFor } from "@/data/brand";
-import { isStoryRoute } from "@/data/nav";
+import { isCalmRoute } from "@/data/nav";
 import { useUIStore } from "@/store/useUIStore";
 
 interface TransitionApi {
@@ -25,6 +24,9 @@ interface TransitionApi {
 const TransitionContext = createContext<TransitionApi | null>(null);
 
 const LAYERS = ["bg-mustard", "bg-clay", "bg-ink"] as const;
+
+/** GSAP is only needed for the page-turn on story pages, so it loads the first time one is played. */
+const loadGsap = () => import("@/lib/gsap").then((m) => m.gsap);
 
 /**
  * "Page turn" route transitions for the storytelling pages: paper layers rise over the
@@ -44,25 +46,27 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     const root = rootRef.current;
     if (!root || !busyRef.current) return;
     if (failsafeRef.current) window.clearTimeout(failsafeRef.current);
-    const layers = root.querySelectorAll("[data-layer]");
-    gsap
-      .timeline({
-        onComplete: () => {
-          gsap.set(root, { display: "none" });
-          busyRef.current = false;
-        },
-      })
-      .to(labelRef.current, { opacity: 0, y: -24, duration: 0.3, ease: "power2.in" })
-      .to(
-        layers,
-        {
-          yPercent: -100,
-          duration: 0.75,
-          ease: "power4.inOut",
-          stagger: { each: 0.07, from: "end" },
-        },
-        "-=0.05"
-      );
+    loadGsap().then((gsap) => {
+      const layers = root.querySelectorAll("[data-layer]");
+      gsap
+        .timeline({
+          onComplete: () => {
+            gsap.set(root, { display: "none" });
+            busyRef.current = false;
+          },
+        })
+        .to(labelRef.current, { opacity: 0, y: -24, duration: 0.3, ease: "power2.in" })
+        .to(
+          layers,
+          {
+            yPercent: -100,
+            duration: 0.75,
+            ease: "power4.inOut",
+            stagger: { each: 0.07, from: "end" },
+          },
+          "-=0.05"
+        );
+    });
   }, []);
 
   const go = useCallback(
@@ -71,7 +75,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (busyRef.current) return;
       // The page-turn is part of the storytelling pages. Everywhere else, navigation is instant.
-      const turn = isStoryRoute(target) || isStoryRoute(pathname);
+      const turn = !isCalmRoute(target) && !isCalmRoute(pathname);
       if (reduce || !turn || target === pathname || !rootRef.current) {
         setMenuOpen(false);
         router.push(href);
@@ -83,29 +87,31 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       if (labelRef.current) {
         labelRef.current.textContent = pageNameFor(target);
       }
-      gsap.set(root, { display: "block" });
-      gsap.set(layers, { yPercent: 100 });
-      gsap.set(labelRef.current, { opacity: 0, y: 30 });
-      gsap
-        .timeline({
-          onComplete: () => {
-            setMenuOpen(false);
-            router.push(href);
-            // If the navigation never lands, don't leave the visitor stranded.
-            failsafeRef.current = window.setTimeout(reveal, 3200);
-          },
-        })
-        .to(layers, {
-          yPercent: 0,
-          duration: 0.7,
-          ease: "power4.inOut",
-          stagger: 0.07,
-        })
-        .to(
-          labelRef.current,
-          { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
-          "-=0.3"
-        );
+      loadGsap().then((gsap) => {
+        gsap.set(root, { display: "block" });
+        gsap.set(layers, { yPercent: 100 });
+        gsap.set(labelRef.current, { opacity: 0, y: 30 });
+        gsap
+          .timeline({
+            onComplete: () => {
+              setMenuOpen(false);
+              router.push(href);
+              // If the navigation never lands, don't leave the visitor stranded.
+              failsafeRef.current = window.setTimeout(reveal, 3200);
+            },
+          })
+          .to(layers, {
+            yPercent: 0,
+            duration: 0.7,
+            ease: "power4.inOut",
+            stagger: 0.07,
+          })
+          .to(
+            labelRef.current,
+            { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+            "-=0.3"
+          );
+      });
     },
     [pathname, reveal, router, setMenuOpen]
   );

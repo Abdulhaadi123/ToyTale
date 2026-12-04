@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/gsap";
 import { useUIStore } from "@/store/useUIStore";
 import { LogoMark } from "@/components/ui/Logo";
 import { SectionEdge } from "@/components/ui/SectionEdge";
@@ -28,74 +27,77 @@ export function Loader() {
     }
 
     let cancelled = false;
-    const progress = { value: 0 };
-    const shapes = markRef.current?.querySelectorAll("[data-shape]") ?? [];
+    let revert: (() => void) | null = null;
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
-      tl.fromTo(
-        shapes,
-        { y: -380, rotate: (i: number) => [-35, 28, -18][i] ?? 0, opacity: 0 },
-        {
-          y: 0,
-          rotate: 0,
-          opacity: 1,
-          duration: 0.95,
-          ease: "bounce.out",
-          stagger: 0.26,
-          transformOrigin: "50% 100%",
-        },
-        0.1
-      )
-        .fromTo(
-          noteRef.current,
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
-          0.7
-        )
-        .to(
-          progress,
+    // GSAP only loads for the one visit that plays the intro (the first time /story is opened)
+    import("@/lib/gsap").then(({ gsap }) => {
+      if (cancelled) return;
+      const progress = { value: 0 };
+      const shapes = markRef.current?.querySelectorAll("[data-shape]") ?? [];
+
+      const ctx = gsap.context(() => {
+        const tl = gsap.timeline();
+        tl.fromTo(
+          shapes,
+          { y: -380, rotate: (i: number) => [-35, 28, -18][i] ?? 0, opacity: 0 },
           {
-            value: 100,
-            duration: 1.9,
-            ease: "power2.inOut",
-            onUpdate: () => {
-              if (countRef.current) {
-                countRef.current.textContent = String(Math.round(progress.value));
-              }
-            },
+            y: 0,
+            rotate: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: "bounce.out",
+            stagger: 0.26,
+            transformOrigin: "50% 100%",
           },
-          0
+          0.1
         )
-        .to(barRef.current, { width: "100%", duration: 1.9, ease: "power2.inOut" }, 0);
-
-      const fontsReady = document.fonts?.ready ?? Promise.resolve();
-      Promise.all([tl.then(), fontsReady]).then(() => {
-        if (cancelled) return;
-        gsap
-          .timeline({
-            onComplete: () => {
-              root.style.display = "none";
-              try {
-                sessionStorage.setItem("tt-intro", "1");
-              } catch {
-                /* private mode: fine, the intro just replays next visit */
-              }
-            },
-          })
-          .to(noteRef.current, { opacity: 0, duration: 0.25 })
-          .to(
-            root,
-            { yPercent: -108, duration: 1, ease: "power4.inOut" },
-            "-=0.05"
+          .fromTo(
+            noteRef.current,
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+            0.7
           )
-          .add(() => setIntroDone(true), "-=0.55");
-      });
-    }, root);
+          .to(
+            progress,
+            {
+              value: 100,
+              duration: 1.9,
+              ease: "power2.inOut",
+              onUpdate: () => {
+                if (countRef.current) {
+                  countRef.current.textContent = String(Math.round(progress.value));
+                }
+              },
+            },
+            0
+          )
+          .to(barRef.current, { width: "100%", duration: 1.9, ease: "power2.inOut" }, 0);
+
+        const fontsReady = document.fonts?.ready ?? Promise.resolve();
+        Promise.all([tl.then(), fontsReady]).then(() => {
+          if (cancelled) return;
+          gsap
+            .timeline({
+              onComplete: () => {
+                root.style.display = "none";
+                try {
+                  sessionStorage.setItem("tt-intro", "1");
+                } catch {
+                  /* private mode: fine, the intro just replays next visit */
+                }
+              },
+            })
+            .to(noteRef.current, { opacity: 0, duration: 0.25 })
+            .to(root, { yPercent: -108, duration: 1, ease: "power4.inOut" }, "-=0.05")
+            .add(() => setIntroDone(true), "-=0.55");
+        });
+      }, root);
+      revert = () => ctx.revert();
+    });
 
     return () => {
       cancelled = true;
-      ctx.revert();
+      revert?.();
     };
   }, [setIntroDone]);
 

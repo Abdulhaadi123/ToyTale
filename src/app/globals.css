@@ -545,6 +545,50 @@ html.reveal-failsafe .intro-loader {
   animation: fade-up 0.5s var(--ease-out-expo) both;
 }
 
+/* A slower, taller entrance for page headings (plain CSS, so it works on every route, GSAP or not). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  animation: rise 0.95s var(--ease-out-expo) both;
+  animation-delay: var(--d, 0s);
+}
+
+/* Product cards drift up into place as they scroll into view. Pure CSS (a scroll-driven animation), so it works
+   on filtered and "load more" lists with no JavaScript, and simply does nothing where it isn't supported. */
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(44px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .card-in {
+      animation: card-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .card-in:nth-child(3n + 2) {
+      animation-range: entry 5% entry 50%;
+    }
+    .card-in:nth-child(3n + 3) {
+      animation-range: entry 10% entry 55%;
+    }
+  }
+}
+
 /* Custom cursor bead (see Cursor.tsx) */
 .cursor-bead {
   display: grid;

@@ -24,7 +24,7 @@ const STATIONS = [
 ] as const;
 
 /** Chapter 05 — Play beyond imagination. Vertical scroll becomes a sideways journey. */
-export function PlayStationsChapter() {
+export function PlayStationsChapter({ eyebrow = "Chapter 05 · Play beyond imagination", label = "Chapter 5: Play beyond imagination" }: { eyebrow?: string; label?: string } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -78,7 +78,7 @@ export function PlayStationsChapter() {
     <section
       ref={sectionRef}
       id="chapter-5"
-      aria-label="Chapter 5: Play beyond imagination"
+      aria-label={label}
       className="relative bg-ink text-bone"
       style={{ height: reduce ? "auto" : distance ? `calc(${distance}px + 100svh)` : "420svh" }}
     >
@@ -101,7 +101,7 @@ export function PlayStationsChapter() {
         >
           {/* intro */}
           <div className="flex w-[min(86vw,40rem)] shrink-0 flex-col justify-center">
-            <p className="eyebrow mb-6 text-mustard">Chapter 05 · Play beyond imagination</p>
+            <p className="eyebrow mb-6 text-mustard">{eyebrow}</p>
             <h2 className="display-xl">Four little experiments.</h2>
             <p className="lead mt-8 max-w-md text-sky">
               Every toy has a trick. Here are four of them, small enough to try without leaving your chair.

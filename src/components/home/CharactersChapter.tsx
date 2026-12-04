@@ -37,7 +37,7 @@ const BACKDROP_RADIUS: Record<CardShape, string> = {
 const STEPS = TOY_CATALOG.length;
 
 /** Chapter 03 — Meet the characters. */
-export function CharactersChapter() {
+export function CharactersChapter({ eyebrow = "Chapter 03 · Meet the characters", pace = 100, label = "Chapter 3: Meet the characters" }: { eyebrow?: string; pace?: number; label?: string } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -107,9 +107,9 @@ export function CharactersChapter() {
     <section
       ref={sectionRef}
       id="chapter-3"
-      aria-label="Chapter 3: Meet the characters"
+      aria-label={label}
       className="relative bg-paper"
-      style={{ height: reduce ? "auto" : `${STEPS * 100 + 60}svh` }}
+      style={{ height: reduce ? "auto" : `${STEPS * pace + 60}svh` }}
     >
       <SectionEdge color="var(--color-paper)" />
       <div
@@ -118,7 +118,7 @@ export function CharactersChapter() {
       >
         {/* chapter label */}
         <div className="page-container absolute inset-x-0 top-[5.4rem] z-10 flex items-center justify-between sm:top-24">
-          <p className="eyebrow text-ink-soft">Chapter 03 · Meet the characters</p>
+          <p className="eyebrow text-ink-soft">{eyebrow}</p>
           <p className="eyebrow tabular-nums text-ink-soft">
             {String(active + 1).padStart(2, "0")} / {String(STEPS).padStart(2, "0")}
           </p>

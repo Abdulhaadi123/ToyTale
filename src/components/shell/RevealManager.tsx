@@ -123,6 +123,8 @@ export function RevealManager() {
   useEffect(() => {
     if (!introDone) return;
     window.__ttReady = true;
+    // the page's fail-safe (shown when nothing animates for a few seconds) must not outlive a real start
+    document.documentElement.classList.remove("reveal-failsafe");
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const handled = new WeakSet<Element>();

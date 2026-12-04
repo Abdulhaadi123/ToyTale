@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { isStoryRoute } from "@/data/nav";
+import { isCalmRoute } from "@/data/nav";
 import { getLenis, setLenis } from "@/lib/scroll";
 
 /**
@@ -14,7 +14,7 @@ import { getLenis, setLenis } from "@/lib/scroll";
  */
 export function SmoothScroll() {
   const pathname = usePathname();
-  const smooth = isStoryRoute(pathname);
+  const smooth = !isCalmRoute(pathname);
 
   useEffect(() => {
     if (!smooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

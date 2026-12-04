@@ -106,7 +106,7 @@ export default async function StoryPage({
   return (
     <article>
       <ReadingProgress color={story.accentHex} />
-      <header className="pb-[var(--section-y-sm)] pt-12 sm:pt-16" style={{ backgroundColor: story.tintHex }}>
+      <header className="pb-[var(--section-y-sm)] pt-[calc(var(--safe-top)+3rem)]" style={{ backgroundColor: story.tintHex }}>
         <div className="page-container grid items-center gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
           <div>
             <p className="eyebrow text-ink/65" data-reveal>

@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
-import { PRODUCTS, type ProductSummary } from "@/data/catalog";
+import { PRODUCTS, PRODUCT_BY_ID, type ProductSummary } from "@/data/catalog";
 import { BRAND } from "@/data/brand";
 import { getSiteUrl } from "@/lib/site";
 import { sortProducts } from "@/lib/commerce/filters";
+import { CharactersChapter } from "@/components/home/CharactersChapter";
+import { FinaleChapter } from "@/components/home/FinaleChapter";
+import { PlayStationsChapter } from "@/components/home/PlayStationsChapter";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 import { AgeTiles } from "@/components/storefront/AgeTiles";
 import { CategoryGrid } from "@/components/storefront/CategoryGrid";
 import { CollectionsBlock } from "@/components/storefront/CollectionsBlock";
+import { FeaturedScroller } from "@/components/storefront/FeaturedScroller";
+import { HomeBento } from "@/components/storefront/HomeBento";
 import { HomeHero } from "@/components/storefront/HomeHero";
 import { HomeProductTabs, type ProductTab } from "@/components/storefront/HomeProductTabs";
 import { LearnBlock } from "@/components/storefront/LearnBlock";
 import { OffersBlock } from "@/components/storefront/OffersBlock";
-import { StoryTeaser } from "@/components/storefront/StoryTeaser";
 import { Testimonials } from "@/components/storefront/Testimonials";
 import { TrustBar } from "@/components/storefront/TrustBar";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -35,8 +39,19 @@ function take(primary: ProductSummary[], fallback: ProductSummary[], n = 8): Pro
   return out;
 }
 
+/** Hand-picked for the sideways-scrolling row: one from every corner of the shop, none repeated from the hero or the grid above it. */
+const FAVOURITES = [
+  "coding-floor-robot",
+  "wooden-train-set",
+  "magnetic-tiles-60",
+  "first-microscope-set",
+  "little-chef-kitchen",
+  "rainbow-xylophone",
+];
+
 export default function HomePage() {
   const popular = sortProducts(PRODUCTS, "popular");
+  const favourites = take(FAVOURITES.map((id) => PRODUCT_BY_ID[id]).filter(Boolean), popular, 6);
   const tabs: ProductTab[] = [
     { id: "best", label: "Bestsellers", href: "/shop?sort=popular", products: take(popular.filter((p) => p.isBestseller), popular) },
     { id: "new", label: "New arrivals", href: "/shop?sort=newest", products: take(sortProducts(PRODUCTS.filter((p) => p.isNew), "newest"), sortProducts(PRODUCTS, "newest")) },
@@ -61,6 +76,8 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <HomeHero />
       <TrustBar />
+      <HomeBento />
+      <FeaturedScroller products={favourites} eyebrow="Staff favourites" title="Toys worth the scroll" href="/shop" hrefLabel="Shop everything" />
       <CategoryGrid />
       <section className="bg-bone section-y-sm" aria-labelledby="best-title">
         <div className="page-container">
@@ -68,13 +85,15 @@ export default function HomePage() {
           <HomeProductTabs tabs={tabs} />
         </div>
       </section>
+      <CharactersChapter eyebrow="Meet the toys in 3D" label="Meet the toys in 3D" pace={64} />
       <AgeTiles />
+      <PlayStationsChapter eyebrow="The play room" label="The play room" />
       <LearnBlock />
       <OffersBlock />
       <CollectionsBlock />
-      <StoryTeaser />
       <Testimonials />
       <RecentlyViewed className="bg-paper section-y-sm" />
+      <FinaleChapter eyebrow="Ready when you are" label="Fill the toy box" title="Fill the toy box." lead="Drag a toy onto the cart chest, then another. When it looks right, check out with cash on delivery." />
     </>
   );
 }

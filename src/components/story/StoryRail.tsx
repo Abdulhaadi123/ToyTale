@@ -1,10 +1,11 @@
 "use client";
 
-import { ShoppingBag } from "lucide-react";
+import { Play, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { scrollToTarget } from "@/lib/scroll";
 import { useUIStore } from "@/store/useUIStore";
 import { TLink } from "@/components/shell/Transition";
+import { useStoryModeOptional } from "@/components/about/StoryModeProvider";
 
 export const STORY_CHAPTERS = [
   "Enter the world of imagination",
@@ -20,16 +21,18 @@ export const STORY_CHAPTERS = [
  * Chapter navigation for the story: a rail of dots down the right edge (a pill on small screens)
  * showing where you are, letting you jump to any chapter, and always offering a way back to the shop.
  */
-export function StoryRail() {
+export function StoryRail({ chapters = STORY_CHAPTERS, label = "Story chapters", hideUntilActive = false }: { chapters?: readonly string[]; label?: string; /** show the rail only once the first chapter has come into view */ hideUntilActive?: boolean }) {
   const chapter = useUIStore((s) => s.chapter);
+  const storyMode = useStoryModeOptional();
   const current = chapter?.index ?? 0;
   const go = (n: number) => scrollToTarget(`#chapter-${n}`, { duration: 1.6 });
+  const hidden = hideUntilActive && !chapter;
 
   return (
     <>
-      <nav aria-label="Story chapters" className="fixed right-4 top-1/2 z-[52] hidden -translate-y-1/2 lg:block xl:right-7">
+      <nav aria-label={label} aria-hidden={hidden || undefined} className={cn("fixed right-4 top-1/2 z-[52] hidden -translate-y-1/2 transition-opacity duration-500 lg:block xl:right-7", hidden && "pointer-events-none opacity-0")}>
         <ol className="flex flex-col items-end gap-1.5 rounded-full bg-bone/80 px-2 py-3 shadow-paper ring-1 ring-ink/10 backdrop-blur-md">
-          {STORY_CHAPTERS.map((label, i) => {
+          {chapters.map((label, i) => {
             const n = i + 1;
             const active = current === n;
             return (
@@ -43,7 +46,14 @@ export function StoryRail() {
               </li>
             );
           })}
-          <li className="mt-1 border-t border-ink/10 pt-1.5">
+          {storyMode && (
+            <li className="mt-1 border-t border-ink/10 pt-1.5">
+              <button type="button" onClick={() => storyMode.open(0)} aria-label="Play story mode" className="grid h-7 w-7 place-items-center rounded-full bg-mustard text-ink transition-transform hover:scale-110">
+                <Play className="h-3.5 w-3.5 fill-current" />
+              </button>
+            </li>
+          )}
+          <li className={storyMode ? "mt-1" : "mt-1 border-t border-ink/10 pt-1.5"}>
             <TLink href="/shop" aria-label="Shop the toys" className="grid h-7 w-7 place-items-center rounded-full bg-ink text-bone transition-transform hover:scale-110">
               <ShoppingBag className="h-3.5 w-3.5" />
             </TLink>
@@ -56,6 +66,11 @@ export function StoryRail() {
           <span className="min-w-0 truncate font-display text-xs font-bold">
             {chapter ? `${chapter.index}/${chapter.total} · ${chapter.label}` : "The ToyTale story"}
           </span>
+          {storyMode && (
+            <button type="button" onClick={() => storyMode.open(0)} aria-label="Play story mode" className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-bone/15 px-3 font-display text-xs font-extrabold text-bone">
+              <Play className="h-3.5 w-3.5 fill-current" /> Story
+            </button>
+          )}
           <TLink href="/shop" className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-mustard px-3.5 font-display text-xs font-extrabold text-ink">
             <ShoppingBag className="h-3.5 w-3.5" /> Shop
           </TLink>
