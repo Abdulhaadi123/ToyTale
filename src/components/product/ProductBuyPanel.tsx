@@ -115,8 +115,8 @@ export function ProductBuyPanel({ product: base, extra }: { product: ProductSumm
               <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1 font-display text-[0.7rem] font-extrabold text-bone">{count}</span>
             )}
           </button>
-          <div className="w-[9.5rem] shrink-0">
-            <AddButton product={product} variant="block" variantId={variantId} tone="dark" label={soldOut ? "Sold out" : "Add to cart"} className="!h-12" />
+          <div className="w-[10.5rem] shrink-0">
+            <AddButton product={product} variant="block" variantId={variantId} tone="dark" label={soldOut ? "Sold out" : "Add to cart"} className="!h-12 !gap-2 !px-3 whitespace-nowrap !text-[0.92rem]" />
           </div>
         </div>
       </div>
