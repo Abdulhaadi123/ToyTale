@@ -83,6 +83,12 @@ export function CouponForm({ totals, className }: { totals: Pick<Totals, "coupon
   const apply = useCartStore((s) => s.applyCoupon);
   const remove = useCartStore((s) => s.removeCoupon);
   const [value, setValue] = useState("");
+  const submitCode = () => {
+    if (value.trim()) {
+      apply(value);
+      setValue("");
+    }
+  };
   return (
     <div className={className}>
       {totals.coupon ? (
@@ -97,16 +103,8 @@ export function CouponForm({ totals, className }: { totals: Pick<Totals, "coupon
           </button>
         </div>
       ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (value.trim()) {
-              apply(value);
-              setValue("");
-            }
-          }}
-          className="flex gap-2"
-        >
+        // not a <form>: at checkout this sits inside the checkout form, and nested forms are invalid (Enter would place the order)
+        <div className="flex gap-2" role="group" aria-label="Coupon code">
           <label htmlFor="coupon-code" className="sr-only">
             Coupon code
           </label>
@@ -114,14 +112,20 @@ export function CouponForm({ totals, className }: { totals: Pick<Totals, "coupon
             id="coupon-code"
             value={value}
             onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                submitCode();
+              }
+            }}
             placeholder="Coupon code"
             autoComplete="off"
             className="h-12 min-w-0 flex-1 rounded-full bg-paper px-5 text-sm uppercase outline-none ring-1 ring-ink/15 placeholder:normal-case focus:ring-2 focus:ring-clay"
           />
-          <button type="submit" className="h-12 rounded-full bg-ink px-6 font-display text-sm font-bold text-bone transition-transform hover:scale-105 active:scale-95">
+          <button type="button" onClick={submitCode} className="h-12 rounded-full bg-ink px-6 font-display text-sm font-bold text-bone transition-transform hover:scale-105 active:scale-95">
             Apply
           </button>
-        </form>
+        </div>
       )}
       {code && totals.couponError && <p className="mt-2 text-sm font-semibold text-clay-deep" role="alert">{totals.couponError}</p>}
       {!totals.coupon && !totals.couponError && (

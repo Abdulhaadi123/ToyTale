@@ -11,7 +11,8 @@ import { useCartPricing } from "@/lib/commerce/live";
 import type { Address } from "@/lib/commerce/orders";
 import { orderService } from "@/lib/services";
 import { useHydrated } from "@/hooks/useHydrated";
-import { useAccountStore, type Profile } from "@/store/useAccountStore";
+import { useAccount } from "@/lib/account/useAccount";
+import type { Profile } from "@/lib/account/types";
 import { useCartStore } from "@/store/useCartStore";
 import { BankDetails } from "@/components/orders/OrderParts";
 import { ProductThumb } from "@/components/product/ProductThumb";
@@ -406,7 +407,7 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
 
 export function CheckoutPage() {
   const hydrated = useHydrated();
-  const profile = useAccountStore((s) => (s.sessionEmail ? (s.profiles[s.sessionEmail] ?? null) : null));
-  if (!hydrated) return <div className="h-96 animate-pulse rounded-[2rem] bg-ink/6" aria-busy="true" />;
+  const { profile, ready } = useAccount();
+  if (!hydrated || !ready) return <div className="h-96 animate-pulse rounded-[2rem] bg-ink/6" aria-busy="true" />;
   return <CheckoutForm key={profile?.id ?? "guest"} profile={profile} />;
 }

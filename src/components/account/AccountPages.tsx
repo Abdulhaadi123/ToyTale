@@ -7,7 +7,8 @@ import { CITIES, PROVINCES, isPkMobile, provinceOf } from "@/data/locations";
 import { cn } from "@/lib/cn";
 import { formatDate, formatPKR } from "@/lib/format";
 import { useLiveProducts } from "@/lib/commerce/live";
-import { useAccountStore, type Profile, type SavedAddress } from "@/store/useAccountStore";
+import { useAccount } from "@/lib/account/useAccount";
+import type { Profile, SavedAddress } from "@/lib/account/types";
 import { useOrdersStore } from "@/store/useOrdersStore";
 import { useRecentStore, useWishlistStore } from "@/store/useShopperStore";
 import { OrderDetail } from "@/components/orders/OrderDetail";
@@ -49,6 +50,33 @@ function OrderRow({ order }: { order: Order }) {
   );
 }
 
+function VerifyEmailBanner() {
+  const { live, session, actions } = useAccount();
+  const [state, setState] = useState<"idle" | "busy" | "sent" | "error">("idle");
+  if (!live || !session || session.emailVerified) return null;
+  return (
+    <Notice tone="warning">
+      <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span>
+          <strong>Please verify your email.</strong> We sent a link to {session.email}. It confirms the address is yours.
+        </span>
+        <button
+          type="button"
+          disabled={state === "busy" || state === "sent"}
+          onClick={async () => {
+            setState("busy");
+            const res = await actions.resendVerification();
+            setState(res.ok ? "sent" : "error");
+          }}
+          className="font-display font-bold underline underline-offset-4 disabled:no-underline disabled:opacity-60"
+        >
+          {state === "sent" ? "Link sent. Check your inbox" : state === "busy" ? "Sending…" : state === "error" ? "Try again" : "Send the link again"}
+        </button>
+      </span>
+    </Notice>
+  );
+}
+
 export function AccountOverview({ profile }: { profile: Profile }) {
   const orders = useMyOrders(profile);
   const wishlist = useWishlistStore((s) => s.ids.length);
@@ -63,6 +91,7 @@ export function AccountOverview({ profile }: { profile: Profile }) {
   ];
   return (
     <div className="space-y-10">
+      <VerifyEmailBanner />
       <div>
         <h2 className="display-md">Hello, {profile.name.split(" ")[0]}</h2>
         <p className="mt-2 text-ink-soft">Here is what is happening with your account.</p>
@@ -161,7 +190,7 @@ export function AccountOrderDetail({ profile, id }: { profile: Profile; id: stri
 type Draft = { id?: string; label: string; fullName: string; phone: string; line1: string; line2: string; city: string; province: string; postalCode: string; isDefault: boolean };
 const blank = (p: Profile): Draft => ({ label: "Home", fullName: p.name, phone: p.phone, line1: "", line2: "", city: "", province: "", postalCode: "", isDefault: p.addresses.length === 0 });
 
-function AddressForm({ draft, onCancel, onSave }: { draft: Draft; onCancel: () => void; onSave: (d: Draft) => void }) {
+function AddressForm({ draft, onCancel, onSave }: { draft: Draft; onCancel: () => void; onSave: (d: Draft) => void | Promise<void> }) {
   const [d, setD] = useState(draft);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
@@ -205,10 +234,14 @@ function AddressForm({ draft, onCancel, onSave }: { draft: Draft; onCancel: () =
 }
 
 export function AccountAddresses({ profile }: { profile: Profile }) {
-  const save = useAccountStore((s) => s.saveAddress);
-  const remove = useAccountStore((s) => s.removeAddress);
-  const makeDefault = useAccountStore((s) => s.setDefaultAddress);
+  const { actions } = useAccount();
   const [editing, setEditing] = useState<Draft | null>(null);
+  const [problem, setProblem] = useState("");
+  const run = async (action: Promise<{ ok: boolean; error?: string }>) => {
+    const res = await action;
+    setProblem(res.ok ? "" : (res.error ?? "That didn't work. Please try again."));
+    return res.ok;
+  };
   const edit = (a: SavedAddress) => setEditing({ id: a.id, label: a.label, fullName: a.fullName, phone: a.phone, line1: a.line1, line2: a.line2 ?? "", city: a.city, province: a.province, postalCode: a.postalCode ?? "", isDefault: a.isDefault });
   return (
     <div>
@@ -220,15 +253,16 @@ export function AccountAddresses({ profile }: { profile: Profile }) {
           </button>
         )}
       </div>
+      {problem && <Notice tone="error" className="mb-6">{problem}</Notice>}
       {editing && (
         <div className="mb-8">
           <AddressForm
             key={editing.id ?? "new"}
             draft={editing}
             onCancel={() => setEditing(null)}
-            onSave={(d) => {
-              save({ id: d.id, label: d.label.trim(), fullName: d.fullName.trim(), phone: d.phone.trim(), line1: d.line1.trim(), line2: d.line2.trim() || undefined, city: d.city.trim(), province: d.province, postalCode: d.postalCode.trim() || undefined, isDefault: d.isDefault });
-              setEditing(null);
+            onSave={async (d) => {
+              const saved = await run(actions.saveAddress({ id: d.id, label: d.label.trim(), fullName: d.fullName.trim(), phone: d.phone.trim(), line1: d.line1.trim(), line2: d.line2.trim() || undefined, city: d.city.trim(), province: d.province as SavedAddress["province"], postalCode: d.postalCode.trim() || undefined, isDefault: d.isDefault }));
+              if (saved) setEditing(null);
             }}
           />
         </div>
@@ -249,8 +283,8 @@ export function AccountAddresses({ profile }: { profile: Profile }) {
               </address>
               <div className="mt-5 flex flex-wrap gap-2 border-t border-ink/10 pt-4">
                 <button type="button" onClick={() => edit(a)} className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold ring-1 ring-ink/20 hover:ring-ink"><Pencil className="h-4 w-4" /> Edit</button>
-                {!a.isDefault && <button type="button" onClick={() => makeDefault(a.id)} className="inline-flex h-10 items-center rounded-full px-4 text-sm font-bold ring-1 ring-ink/20 hover:ring-ink">Make default</button>}
-                <button type="button" onClick={() => remove(a.id)} aria-label={`Delete ${a.label}`} className="ml-auto inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold text-clay-deep hover:bg-clay/12"><Trash2 className="h-4 w-4" /> Delete</button>
+                {!a.isDefault && <button type="button" onClick={() => run(actions.setDefaultAddress(a.id))} className="inline-flex h-10 items-center rounded-full px-4 text-sm font-bold ring-1 ring-ink/20 hover:ring-ink">Make default</button>}
+                <button type="button" onClick={() => run(actions.removeAddress(a.id))} aria-label={`Delete ${a.label}`} className="ml-auto inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-bold text-clay-deep hover:bg-clay/12"><Trash2 className="h-4 w-4" /> Delete</button>
               </div>
             </li>
           ))}
@@ -268,27 +302,88 @@ export function AccountAddresses({ profile }: { profile: Profile }) {
 
 /* ----------------------------------------------------------------- settings */
 
+function ChangePasswordForm() {
+  const { actions } = useAccount();
+  const [form, setForm] = useState({ current: "", next: "", again: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const err: Record<string, string> = {};
+    if (!form.current) err.current = "Please enter your current password.";
+    if (form.next.length < 8) err.next = "Use at least 8 characters.";
+    else if (form.next === form.current) err.next = "Choose a password you haven't used here before.";
+    if (form.again !== form.next) err.again = "The two passwords don't match.";
+    setErrors(err);
+    if (Object.keys(err).length) return;
+    setState("busy");
+    const res = await actions.changePassword(form.current, form.next);
+    if (!res.ok) {
+      setState("idle");
+      return setErrors({ ...(res.fields?.currentPassword ? { current: res.fields.currentPassword } : {}), ...(res.fields?.newPassword ? { next: res.fields.newPassword } : {}), ...(res.fields?.currentPassword || res.fields?.newPassword ? {} : { form: res.error }) });
+    }
+    setForm({ current: "", next: "", again: "" });
+    setState("done");
+    window.setTimeout(() => setState("idle"), 4000);
+  };
+
+  return (
+    <form onSubmit={submit} noValidate className="grid gap-5 rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:grid-cols-2 sm:p-8" aria-labelledby="pw-title">
+      <div className="sm:col-span-2">
+        <h3 id="pw-title" className="display-sm">Change your password</h3>
+        <p className="mt-2 max-w-[56ch] text-[0.95rem] text-ink-soft">You will stay signed in here and be signed out on your other devices.</p>
+      </div>
+      <Field label="Current password" type="password" autoComplete="current-password" className="sm:col-span-2" value={form.current} onChange={(e) => set({ current: e.target.value })} error={errors.current} />
+      <Field label="New password" type="password" autoComplete="new-password" value={form.next} onChange={(e) => set({ next: e.target.value })} error={errors.next} hint="At least 8 characters." />
+      <Field label="Repeat the new password" type="password" autoComplete="new-password" value={form.again} onChange={(e) => set({ again: e.target.value })} error={errors.again} />
+      {errors.form && <Notice tone="error" className="sm:col-span-2">{errors.form}</Notice>}
+      <div className="flex items-center gap-4 sm:col-span-2">
+        <PrimaryButton type="submit" busy={state === "busy"}>Update password</PrimaryButton>
+        {state === "done" && <span className="font-semibold text-sage-deep" role="status">Password updated.</span>}
+      </div>
+    </form>
+  );
+}
+
 export function AccountSettings({ profile }: { profile: Profile }) {
   const router = useRouter();
-  const update = useAccountStore((s) => s.updateProfile);
-  const del = useAccountStore((s) => s.deleteAccount);
+  const { live, actions } = useAccount();
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone);
   const [news, setNews] = useState(profile.newsletter);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [delPassword, setDelPassword] = useState("");
+  const [delError, setDelError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const err: Record<string, string> = {};
     if (name.trim().length < 2) err.name = "Please enter your name.";
     if (!isPkMobile(phone)) err.phone = "Enter a Pakistani mobile number, like 0300 1234567.";
     setErrors(err);
     if (Object.keys(err).length) return;
-    update({ name: name.trim(), phone: phone.trim(), newsletter: news });
+    setBusy(true);
+    const res = await actions.updateProfile({ name: name.trim(), phone: phone.trim(), newsletter: news });
+    setBusy(false);
+    if (!res.ok) return setErrors({ ...(res.fields ?? {}), form: res.error });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 3000);
+  };
+
+  const remove = async () => {
+    setDelError("");
+    if (live && !delPassword) return setDelError("Please enter your password to confirm.");
+    setDeleting(true);
+    const res = await actions.deleteAccount(delPassword);
+    setDeleting(false);
+    if (!res.ok) return setDelError(res.fields?.password ?? res.error);
+    router.push("/");
   };
 
   return (
@@ -297,21 +392,29 @@ export function AccountSettings({ profile }: { profile: Profile }) {
       <form onSubmit={submit} noValidate className="grid gap-5 rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:grid-cols-2 sm:p-8">
         <Field label="Full name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
         <Field label="Mobile number" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={errors.phone} />
-        <Field label="Email" className="sm:col-span-2" value={profile.email} readOnly hint="Your email identifies your orders, so it can't be changed in the demo." />
+        <Field label="Email" className="sm:col-span-2" value={profile.email} readOnly hint={live ? "This is how you sign in and how we match your orders. To change it, please contact us." : "Your email identifies your orders, so it can't be changed in the demo."} />
         <CheckField className="sm:col-span-2" checked={news} onChange={(e) => setNews(e.target.checked)} label="Send me new arrivals and offers" />
+        {errors.form && <Notice tone="error" className="sm:col-span-2">{errors.form}</Notice>}
         <div className="flex items-center gap-4 sm:col-span-2">
-          <PrimaryButton type="submit">Save changes</PrimaryButton>
+          <PrimaryButton type="submit" busy={busy}>Save changes</PrimaryButton>
           {saved && <span className="font-semibold text-sage-deep" role="status">Saved.</span>}
         </div>
       </form>
+      {live && <ChangePasswordForm />}
       <section className="rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:p-8" aria-labelledby="del-title">
         <h3 id="del-title" className="display-sm">Delete this account</h3>
-        <p className="mt-3 max-w-[56ch] text-[0.95rem] text-ink-soft">This removes your profile and saved addresses from this browser. Your past orders stay in the demo store.</p>
+        <p className="mt-3 max-w-[56ch] text-[0.95rem] text-ink-soft">
+          {live ? "This removes your login, profile and saved addresses. Orders you have already placed are kept, because we need them for delivery and our records." : "This removes your profile and saved addresses from this browser. Your past orders stay in the demo store."}
+        </p>
         {confirm ? (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
+          <div className="mt-5 grid max-w-md gap-4">
             <p className="font-display font-bold">Delete {profile.email}?</p>
-            <button type="button" onClick={() => { del(); router.push("/"); }} className="inline-flex h-12 items-center rounded-full bg-clay-deep px-6 font-display font-bold text-bone">Yes, delete it</button>
-            <button type="button" onClick={() => setConfirm(false)} className="inline-flex h-12 items-center rounded-full px-6 font-display font-bold ring-2 ring-ink/20 hover:ring-ink">Keep it</button>
+            {live && <Field label="Your password" type="password" autoComplete="current-password" value={delPassword} onChange={(e) => setDelPassword(e.target.value)} error={delError} />}
+            {!live && delError && <Notice tone="error">{delError}</Notice>}
+            <div className="flex flex-wrap items-center gap-3">
+              <button type="button" disabled={deleting} onClick={remove} className="inline-flex h-12 items-center rounded-full bg-clay-deep px-6 font-display font-bold text-bone disabled:opacity-60">{deleting ? "Deleting…" : "Yes, delete it"}</button>
+              <button type="button" onClick={() => { setConfirm(false); setDelPassword(""); setDelError(""); }} className="inline-flex h-12 items-center rounded-full px-6 font-display font-bold ring-2 ring-ink/20 hover:ring-ink">Keep it</button>
+            </div>
           </div>
         ) : (
           <button type="button" onClick={() => setConfirm(true)} className="mt-5 inline-flex h-12 items-center gap-2 rounded-full px-6 font-display font-bold text-clay-deep ring-2 ring-clay-deep/50 hover:bg-clay-deep hover:text-bone">
@@ -319,7 +422,7 @@ export function AccountSettings({ profile }: { profile: Profile }) {
           </button>
         )}
       </section>
-      <Notice tone="warning">Demo accounts are saved in this browser only. Connect a real authentication service to make them permanent and secure.</Notice>
+      {!live && <Notice tone="warning">Demo accounts are saved in this browser only. Connect a real authentication service to make them permanent and secure.</Notice>}
     </div>
   );
 }

@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Product photos are uploaded by the website's server (Admin SDK) and shown through download links, so no one
+// needs direct browser access to the bucket.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

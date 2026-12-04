@@ -8,6 +8,9 @@ import {
 import "./globals.css";
 import { BRAND } from "@/data/brand";
 import { getSiteUrl } from "@/lib/site";
+import { BackendProvider } from "@/components/backend/BackendProvider";
+import { SessionBootstrap } from "@/components/backend/SessionBootstrap";
+import { isBackendConfigured } from "@/server/firebase/config";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -103,7 +106,10 @@ export default function RootLayout({
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        {children}
+        <BackendProvider live={isBackendConfigured()}>
+          <SessionBootstrap />
+          {children}
+        </BackendProvider>
         <div className="grain" aria-hidden="true" />
       </body>
     </html>

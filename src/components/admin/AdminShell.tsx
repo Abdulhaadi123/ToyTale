@@ -2,12 +2,14 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Boxes, ExternalLink, LayoutDashboard, MessageSquareText, Package, RotateCcw, ShoppingCart, Tags, TicketPercent, Users } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Boxes, ExternalLink, LayoutDashboard, LogOut, MessageSquareText, Package, RotateCcw, ShoppingCart, Tags, TicketPercent, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAdminStore } from "@/store/useAdminStore";
 import { useOrdersStore } from "@/store/useOrdersStore";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useAccount } from "@/lib/account/useAccount";
+import { BACKEND_CONNECTED, notConnectedYet } from "@/lib/backend-status";
 import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { Dialog, SmallButton } from "./ui";
 
@@ -25,9 +27,16 @@ const NAV = [
 /** The admin chrome: a sidebar on desktop, a scrolling tab bar on phones, and a clear "demo" banner. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const hydrated = useHydrated();
   const [confirm, setConfirm] = useState(false);
   const resetAdmin = useAdminStore((s) => s.resetDemoData);
+  const { live, session, actions } = useAccount();
+  const pending = live ? notConnectedYet(BACKEND_CONNECTED) : [];
+  const signOut = async () => {
+    await actions.logout();
+    router.push("/login?next=/admin");
+  };
 
   const reset = () => {
     resetAdmin();
@@ -64,7 +73,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <LogoMark className="h-9" />
             <span>
               <Wordmark className="!text-[1.3rem] text-bone" />
-              <span className="mt-1 block text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-mustard">Admin demo</span>
+              <span className="mt-1 block text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-mustard">{live ? "Admin" : "Admin demo"}</span>
             </span>
           </Link>
           <nav aria-label="Admin" className="flex flex-1 flex-col gap-1">
@@ -74,16 +83,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <Link href="/" className="flex h-11 items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
               <ExternalLink className="h-[1.1rem] w-[1.1rem]" /> View the store
             </Link>
-            <button type="button" onClick={() => setConfirm(true)} className="flex h-11 w-full items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
-              <RotateCcw className="h-[1.1rem] w-[1.1rem]" /> Reset demo data
-            </button>
+            {live ? (
+              <>
+                {session && <p className="truncate px-4 text-xs text-bone/60">Signed in as {session.email}</p>}
+                <button type="button" onClick={signOut} className="flex h-11 w-full items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
+                  <LogOut className="h-[1.1rem] w-[1.1rem]" /> Log out
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setConfirm(true)} className="flex h-11 w-full items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
+                <RotateCcw className="h-[1.1rem] w-[1.1rem]" /> Reset demo data
+              </button>
+            )}
           </div>
         </div>
       </aside>
 
       <div className="min-w-0">
         <div className="border-b border-ink/10 bg-mustard/30 px-4 py-2.5 text-center text-[0.82rem] font-semibold sm:px-8" role="note">
-          Demo admin: there is no login and nothing here is connected to a database. Changes are saved in this browser only.
+          {!live
+            ? "Demo admin: there is no login and nothing here is connected to a database. Changes are saved in this browser only."
+            : pending.length
+              ? `Connected to Firebase: login. Still using this browser's demo data: ${pending.join(", ")}.`
+              : "Connected to Firebase."}
         </div>
         <div className="border-b border-ink/10 bg-bone px-4 py-3 lg:hidden">
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -95,9 +117,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <Link href="/" className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold ring-1 ring-ink/20">
                 <ExternalLink className="h-4 w-4" /> Store
               </Link>
-              <button type="button" onClick={() => setConfirm(true)} aria-label="Reset demo data" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-ink/20">
-                <RotateCcw className="h-4 w-4" />
-              </button>
+              {live ? (
+                <button type="button" onClick={signOut} aria-label="Log out" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-ink/20">
+                  <LogOut className="h-4 w-4" />
+                </button>
+              ) : (
+                <button type="button" onClick={() => setConfirm(true)} aria-label="Reset demo data" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-ink/20">
+                  <RotateCcw className="h-4 w-4" />
+                </button>
+              )}
             </div>
           </div>
           <nav aria-label="Admin" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">

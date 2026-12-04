@@ -4,7 +4,11 @@ import { useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Gift, Heart, PackageCheck, ShieldAlert } from "lucide-react";
 import { isPkMobile } from "@/data/locations";
+import { api } from "@/lib/api";
+import type { Profile, SessionInfo } from "@/lib/account/types";
 import { useAccountStore } from "@/store/useAccountStore";
+import { useSessionStore } from "@/store/useSessionStore";
+import { useBackendLive } from "@/components/backend/BackendProvider";
 import { TLink } from "@/components/shell/Transition";
 import { CheckField, Field, Notice, PrimaryButton } from "@/components/ui/Form";
 
@@ -53,6 +57,7 @@ function AuthShell({ title, intro, children, footer }: { title: string; intro: s
 }
 
 function DemoNote() {
+  if (useBackendLive()) return null;
   return (
     <Notice tone="warning" className="mb-6">
       <span className="flex gap-3">
@@ -68,6 +73,7 @@ function DemoNote() {
 export function LoginForm() {
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
+  const live = useBackendLive();
   const login = useAccountStore((s) => s.login);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -82,6 +88,13 @@ export function LoginForm() {
     setErrors(err);
     if (Object.keys(err).length) return;
     setBusy(true);
+    if (live) {
+      const res = await api<{ user: SessionInfo; profile: Profile }>("POST", "/api/auth/login", { email, password });
+      setBusy(false);
+      if (!res.ok) return setErrors({ ...(res.fields ?? {}), form: res.error });
+      useSessionStore.getState().setSession(res.data.user, res.data.profile);
+      return router.push(next);
+    }
     await new Promise((r) => setTimeout(r, 500));
     const res = login(email);
     setBusy(false);
@@ -123,6 +136,7 @@ export function LoginForm() {
 export function RegisterForm() {
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
+  const live = useBackendLive();
   const register = useAccountStore((s) => s.register);
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", newsletter: true });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -139,6 +153,13 @@ export function RegisterForm() {
     setErrors(err);
     if (Object.keys(err).length) return;
     setBusy(true);
+    if (live) {
+      const res = await api<{ user: SessionInfo; profile: Profile }>("POST", "/api/auth/register", form);
+      setBusy(false);
+      if (!res.ok) return setErrors({ ...(res.fields ?? {}), form: res.error });
+      useSessionStore.getState().setSession(res.data.user, res.data.profile);
+      return router.push(next);
+    }
     await new Promise((r) => setTimeout(r, 600));
     const res = register({ name: form.name, email: form.email, phone: form.phone, newsletter: form.newsletter });
     setBusy(false);
@@ -176,6 +197,7 @@ export function RegisterForm() {
 }
 
 export function ForgotPasswordForm() {
+  const live = useBackendLive();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
@@ -185,6 +207,14 @@ export function ForgotPasswordForm() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Please enter a valid email address.");
     setError("");
     setState("busy");
+    if (live) {
+      const res = await api("POST", "/api/auth/forgot", { email });
+      if (!res.ok) {
+        setState("idle");
+        return setError(res.fields?.email ?? res.error);
+      }
+      return setState("done");
+    }
     await new Promise((r) => setTimeout(r, 700));
     setState("done");
   };
@@ -201,8 +231,8 @@ export function ForgotPasswordForm() {
     >
       {state === "done" ? (
         <div className="space-y-4">
-          <Notice tone="success">If there is an account for <strong>{email.trim()}</strong>, a reset link is on its way.</Notice>
-          <Notice tone="warning">Demo store: no email is sent, and there is no password to reset. You can simply log in with your email.</Notice>
+          <Notice tone="success">If there is an account for <strong>{email.trim()}</strong>, a reset link is on its way. Please check your spam folder too.</Notice>
+          {!live && <Notice tone="warning">Demo store: no email is sent, and there is no password to reset. You can simply log in with your email.</Notice>}
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="grid gap-5">

@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
 import { useCartPricing } from "@/lib/commerce/live";
 import { useHydrated } from "@/hooks/useHydrated";
-import { useAccountStore } from "@/store/useAccountStore";
+import { useAccount } from "@/lib/account/useAccount";
 import { useCartStore } from "@/store/useCartStore";
 import { useUIStore } from "@/store/useUIStore";
 import { useWishlistStore } from "@/store/useShopperStore";
@@ -52,8 +52,7 @@ export function SiteHeader() {
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
   const totals = useCartPricing();
   const wishCount = useWishlistStore((s) => s.ids.length);
-  const sessionEmail = useAccountStore((s) => s.sessionEmail);
-  const profile = useAccountStore((s) => (s.sessionEmail ? s.profiles[s.sessionEmail] : undefined));
+  const { ready: accountReady, profile } = useAccount();
 
   // Slide away while reading downward, come back on any upward scroll.
   useEffect(() => {
@@ -84,7 +83,7 @@ export function SiteHeader() {
     setSearchOpen(false);
   }, [pathname, setSearchOpen]);
 
-  const loggedIn = hydrated && !!sessionEmail && !!profile;
+  const loggedIn = accountReady && !!profile;
   const count = hydrated ? totals.itemCount : 0;
   const onCartPage = pathname === "/cart";
 

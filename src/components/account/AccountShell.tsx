@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart, LogOut, MapPin, Package, Settings, UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useHydrated } from "@/hooks/useHydrated";
-import { useAccountStore, type Profile } from "@/store/useAccountStore";
+import { useAccount } from "@/lib/account/useAccount";
+import type { Profile } from "@/lib/account/types";
 import { TLink } from "@/components/shell/Transition";
 import { EmptyState, ghostButton, linkButton } from "@/components/ui/EmptyState";
 
@@ -19,16 +19,14 @@ const NAV = [
 
 /** Account pages need a signed-in (demo) profile; everyone else is invited to log in. */
 export function AccountShell({ children }: { children: (profile: Profile) => ReactNode }) {
-  const hydrated = useHydrated();
-  const profile = useAccountStore((s) => (s.sessionEmail ? (s.profiles[s.sessionEmail] ?? null) : null));
-  const logout = useAccountStore((s) => s.logout);
+  const { ready, profile, actions, live } = useAccount();
   const pathname = usePathname();
   const router = useRouter();
 
-  if (!hydrated) return <div className="h-96 animate-pulse rounded-[2rem] bg-ink/6" aria-busy="true" />;
+  if (!ready) return <div className="h-96 animate-pulse rounded-[2rem] bg-ink/6" aria-busy="true" />;
   if (!profile) {
     return (
-      <EmptyState icon={<UserRound />} title="Log in to see your account" text="Your orders, wishlist and addresses are kept with your account on this device.">
+      <EmptyState icon={<UserRound />} title="Log in to see your account" text={live ? "Your orders, wishlist and addresses are kept with your account." : "Your orders, wishlist and addresses are kept with your account on this device."}>
         <TLink href={`/login?next=${encodeURIComponent(pathname)}`} className={linkButton}>
           Log in
         </TLink>
@@ -63,8 +61,8 @@ export function AccountShell({ children }: { children: (profile: Profile) => Rea
           <li className="shrink-0">
             <button
               type="button"
-              onClick={() => {
-                logout();
+              onClick={async () => {
+                await actions.logout();
                 router.push("/");
               }}
               className="flex h-11 items-center gap-3 rounded-full px-4 font-display text-sm font-bold text-ink-soft transition-colors hover:bg-clay/12 hover:text-clay-deep lg:w-full lg:rounded-2xl"
