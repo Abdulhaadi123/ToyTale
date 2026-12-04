@@ -25,6 +25,14 @@ const nextConfig: NextConfig = {
     imageSizes: [64, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
+  // Old addresses keep working: the shop moved from /toys to /shop and /product, and "Our story" became the About page.
+  async redirects() {
+    return [
+      { source: "/our-story", destination: "/about", permanent: true },
+      { source: "/toys", destination: "/shop", permanent: true },
+      { source: "/toys/:slug", destination: "/product/:slug", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

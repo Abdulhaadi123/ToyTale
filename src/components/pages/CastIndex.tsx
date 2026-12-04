@@ -19,7 +19,7 @@ export function CastIndex() {
         {TOY_CATALOG.map((t, i) => (
           <li key={t.id} onMouseEnter={() => setActive(i)}>
             <TLink
-              href={`/toys/${t.slug}`}
+              href={`/product/${t.slug}`}
               onFocus={() => setActive(i)}
               className="group grid grid-cols-[2.6rem_1fr_auto] items-center gap-x-3 py-5 sm:grid-cols-[4rem_1fr_auto] sm:gap-x-5"
               data-cursor="Meet"

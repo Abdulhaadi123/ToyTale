@@ -6,7 +6,8 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/scroll";
-import { formatToyPrice } from "@/lib/currency";
+import { formatPKR } from "@/lib/format";
+import { productOf } from "@/data/catalog";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { cn } from "@/lib/cn";
 import { TOY_CATALOG, type CardShape } from "@/data/toys";
@@ -14,10 +15,9 @@ import { useChapterMarker } from "@/hooks/useChapterMarker";
 import { useInView } from "@/hooks/useInView";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
 import { useWebGLSupport } from "@/hooks/useWebGL";
-import { useCurrency } from "@/store/useToyBoxStore";
 import { Boundary3D } from "@/components/three/Boundary3D";
 import { AddButton } from "@/components/cart/AddButton";
-import { DraggableToy } from "@/components/cart/DraggableToy";
+import { DraggableProduct } from "@/components/cart/DraggableProduct";
 import { TLink } from "@/components/shell/Transition";
 import { HandNote } from "@/components/ui/HandNote";
 import { SectionEdge } from "@/components/ui/SectionEdge";
@@ -49,7 +49,6 @@ export function CharactersChapter() {
   const fine = useFinePointer();
   const webgl = useWebGLSupport();
   const inView = useInView(stickyRef, "100px");
-  const currency = useCurrency();
   const toy = TOY_CATALOG[active];
   const c = toy.character;
   useChapterMarker(sectionRef, 3, 7, "Meet the characters");
@@ -213,8 +212,8 @@ export function CharactersChapter() {
               <div className="mt-1 flex items-center gap-4 sm:mt-2">
                 <div className="relative -rotate-2">
                   <span className="absolute -top-2 left-1/2 z-10 h-4 w-12 -translate-x-1/2 rotate-2 bg-mustard/70" aria-hidden="true" />
-                  <DraggableToy
-                    toy={toy}
+                  <DraggableProduct
+                    product={productOf(toy)}
                     label="Drag me"
                     className="rounded-2xl bg-bone p-2 shadow-lift"
                   >
@@ -231,16 +230,16 @@ export function CharactersChapter() {
                         className="pointer-events-none object-cover mix-blend-multiply"
                       />
                     </div>
-                  </DraggableToy>
+                  </DraggableProduct>
                 </div>
                 <div className="min-w-0">
                   <p className="eyebrow text-ink-soft">The real toy</p>
                   <p className="font-display text-lg font-extrabold leading-tight">{toy.name}</p>
-                  <p className="text-sm text-ink-soft">{formatToyPrice(toy, currency)}</p>
+                  <p className="text-sm text-ink-soft">{formatPKR(productOf(toy).salePrice ?? productOf(toy).price)}</p>
                   <div className="mt-2 flex items-center gap-3">
-                    <AddButton toy={toy} />
+                    <AddButton product={productOf(toy)} />
                     <TLink
-                      href={`/toys/${toy.slug}`}
+                      href={`/product/${toy.slug}`}
                       className="group inline-flex items-center gap-1.5 font-display text-sm font-bold underline-offset-4 hover:underline"
                     >
                       Meet {c.name}

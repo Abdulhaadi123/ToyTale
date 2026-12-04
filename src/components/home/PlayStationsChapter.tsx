@@ -145,7 +145,7 @@ export function PlayStationsChapter() {
                 <footer className="mt-3 flex items-center justify-between gap-3 border-t border-ink/10 pt-3 text-sm">
                   <span className="text-ink/70">The real toy: {toy.name}</span>
                   <TLink
-                    href={`/toys/${toy.slug}`}
+                    href={`/product/${toy.slug}`}
                     className="group inline-flex items-center gap-1.5 font-display font-bold underline-offset-4 hover:underline"
                   >
                     Meet {toy.character.name}

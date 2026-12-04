@@ -10,7 +10,6 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import Image from "next/image";
 import confetti from "canvas-confetti";
 import {
   AnimatePresence,
@@ -19,10 +18,12 @@ import {
   useMotionValue,
   useSpring,
 } from "framer-motion";
-import type { ToyProduct } from "@/data/toys";
+import type { ProductSummary } from "@/data/catalog";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { playToyBoxDropSound, playWoodTapSound } from "@/lib/audio";
-import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { useCartStore } from "@/store/useCartStore";
+import { useUIStore } from "@/store/useUIStore";
+import { ProductThumb } from "@/components/product/ProductThumb";
 
 /* -------------------------------------------------------------------------- */
 /*  Contexts: stable actions vs. fast-changing drag state (kept separate so    */
@@ -32,15 +33,19 @@ import { useToyBoxStore } from "@/store/useToyBoxStore";
 interface DragActions {
   registerDropZone: (id: string, el: HTMLElement | null) => void;
   beginDrag: (
-    toy: ToyProduct,
+    toy: ProductSummary,
     e: ReactPointerEvent<HTMLElement>,
     source?: HTMLElement | null
   ) => void;
-  quickAdd: (toy: ToyProduct, from?: HTMLElement | null) => void;
+  quickAdd: (
+    toy: ProductSummary,
+    from?: HTMLElement | null,
+    opts?: { variantId?: string; quantity?: number }
+  ) => void;
 }
 
 interface DragState {
-  dragging: ToyProduct | null;
+  dragging: ProductSummary | null;
   overZone: string | null;
 }
 
@@ -57,7 +62,7 @@ export const useDragState = (): DragState => useContext(StateContext);
 /* -------------------------------------------------------------------------- */
 
 interface Pending {
-  toy: ToyProduct;
+  toy: ProductSummary;
   pointerId: number;
   pointerType: string;
   startX: number;
@@ -70,13 +75,14 @@ interface Pending {
 }
 
 interface Ghost {
-  toy: ToyProduct;
+  toy: ProductSummary;
   phase: "drag" | "drop" | "back";
 }
 
 interface Flight {
   key: number;
-  toy: ToyProduct;
+  toy: ProductSummary;
+  opts?: { variantId?: string; quantity?: number };
   from: { x: number; y: number; size: number };
   to: { x: number; y: number };
 }
@@ -133,15 +139,22 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
     return { x: window.innerWidth / 2, y: window.innerHeight - 56 };
   }, []);
 
-  /** Add to the box and celebrate. */
+  /** Add to the cart and celebrate. Returns false when the product could not be added. */
   const commit = useCallback(
-    (toy: ToyProduct, at: { x: number; y: number }) => {
-      const store = useToyBoxStore.getState();
-      store.addToBox(toy.id);
+    (toy: ProductSummary, at: { x: number; y: number }, opts?: { variantId?: string; quantity?: number }) => {
+      const store = useCartStore.getState();
+      const result = store.addItem(toy.id, opts);
+      if (!result.ok) {
+        useUIStore
+          .getState()
+          .pushToast(result.reason === "sold-out" ? `${toy.name} is sold out right now.` : "That product is not available.", { tone: "error" });
+        return false;
+      }
+      if (result.capped) {
+        useUIStore.getState().pushToast(`That is all we have of ${toy.name} for one order.`, { tone: "info" });
+      }
       playToyBoxDropSound(store.soundEnabled);
-      setAnnouncement(
-        `${toy.character.name} the ${toy.name} was added to your Toy Box.`
-      );
+      setAnnouncement(`${toy.name} was added to your cart.`);
       confetti({
         particleCount: 46,
         spread: 78,
@@ -153,11 +166,12 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
           x: clamp(at.x / window.innerWidth, 0.05, 0.95),
           y: clamp(at.y / window.innerHeight, 0.1, 0.95),
         },
-        colors: [toy.accentHex, ...CONFETTI_COLORS],
+        colors: [toy.accent, ...CONFETTI_COLORS],
         shapes: ["circle", "square"],
         disableForReducedMotion: true,
         zIndex: 130,
       });
+      return true;
     },
     []
   );
@@ -225,7 +239,7 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
         gy.set(y - GHOST / 2);
         tiltTarget.set(0);
         setGhost({ toy, phase: "drag" });
-        playWoodTapSound(useToyBoxStore.getState().soundEnabled);
+        playWoodTapSound(useCartStore.getState().soundEnabled);
         if (typeof navigator !== "undefined" && "vibrate" in navigator) {
           navigator.vibrate?.(8);
         }
@@ -315,11 +329,11 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
   /* ------------------------------ tap-to-add ------------------------------ */
 
   const quickAdd = useCallback<DragActions["quickAdd"]>(
-    (toy, from) => {
+    (toy, from, opts) => {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const to = zoneCenter("dock");
       if (reduce) {
-        commit(toy, to);
+        commit(toy, to, opts);
         return;
       }
       const r = from?.getBoundingClientRect();
@@ -328,7 +342,7 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
         ? { x: r.left + r.width / 2, y: r.top + r.height / 2, size }
         : { x: window.innerWidth / 2, y: window.innerHeight * 0.6, size };
       flightKey.current += 1;
-      setFlights((f) => [...f, { key: flightKey.current, toy, from: fromPt, to }]);
+      setFlights((f) => [...f, { key: flightKey.current, toy, opts, from: fromPt, to }]);
     },
     [commit, zoneCenter]
   );
@@ -336,7 +350,7 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
   const finishFlight = useCallback(
     (flight: Flight) => {
       setFlights((f) => f.filter((x) => x.key !== flight.key));
-      commit(flight.toy, flight.to);
+      commit(flight.toy, flight.to, flight.opts);
     },
     [commit]
   );
@@ -379,16 +393,9 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
             >
               <div
                 className={`relative h-full w-full overflow-hidden border-[5px] border-bone shadow-[0_30px_50px_-18px_rgba(17,26,48,0.6)] ${SHAPE_CLASS[ghost.toy.shape]}`}
-                style={{ backgroundColor: ghost.toy.tintHex }}
+                style={{ backgroundColor: ghost.toy.tint }}
               >
-                <Image
-                  src={ghost.toy.image}
-                  alt=""
-                  fill
-                  sizes="150px"
-                  draggable={false}
-                  className="object-cover mix-blend-multiply"
-                />
+                <ProductThumb product={ghost.toy} sizes="150px" />
               </div>
               <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-3 py-1 font-display text-[0.7rem] font-bold text-bone">
                 {overZone ? "Let go!" : "Into the box →"}
@@ -408,7 +415,7 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
               height: f.from.size,
               marginLeft: -f.from.size / 2,
               marginTop: -f.from.size / 2,
-              backgroundColor: f.toy.tintHex,
+              backgroundColor: f.toy.tint,
             }}
             initial={{ x: f.from.x, y: f.from.y, scale: 1, rotate: 0, opacity: 1 }}
             animate={{
@@ -421,13 +428,7 @@ export function ToyBoxProvider({ children }: { children: ReactNode }) {
             transition={{ duration: 0.85, times: [0, 0.45, 1], ease: "easeInOut" }}
             onAnimationComplete={() => finishFlight(f)}
           >
-            <Image
-              src={f.toy.image}
-              alt=""
-              fill
-              sizes="150px"
-              className="object-cover mix-blend-multiply"
-            />
+            <ProductThumb product={f.toy} sizes="150px" />
           </motion.div>
         ))}
       </StateContext.Provider>

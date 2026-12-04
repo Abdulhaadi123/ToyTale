@@ -1,19 +1,38 @@
 import type { MetadataRoute } from "next";
+import { CATEGORIES, COLLECTIONS, PRODUCTS } from "@/data/catalog";
 import { STORIES } from "@/data/stories";
-import { TOY_CATALOG } from "@/data/toys";
 import { getSiteUrl } from "@/lib/site";
 
+type Entry = MetadataRoute.Sitemap[number];
+
+/**
+ * Only pages worth indexing. The cart, checkout, order, account and admin pages are private or
+ * personal, so they are left out here and disallowed in robots.txt.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = getSiteUrl();
-  const staticRoutes = ["", "/toys", "/characters", "/world", "/our-story", "/stories", "/gallery", "/faq", "/contact"];
-  const urls = [
-    ...staticRoutes,
-    ...TOY_CATALOG.map((t) => `/toys/${t.slug}`),
-    ...STORIES.map((s) => `/stories/${s.slug}`),
+  const entry = (path: string, changeFrequency: Entry["changeFrequency"], priority: number): Entry => ({ url: `${origin}${path}`, changeFrequency, priority });
+
+  return [
+    entry("", "daily", 1),
+    entry("/shop", "daily", 0.9),
+    ...CATEGORIES.map((c) => entry(`/category/${c.id}`, "weekly", 0.8)),
+    ...COLLECTIONS.map((c) => entry(`/collections/${c.id}`, "weekly", 0.7)),
+    entry("/collections", "weekly", 0.7),
+    ...PRODUCTS.map((p) => entry(`/product/${p.slug}`, "weekly", 0.7)),
+    entry("/about", "monthly", 0.6),
+    entry("/story", "monthly", 0.6),
+    entry("/characters", "monthly", 0.4),
+    entry("/world", "monthly", 0.4),
+    entry("/gallery", "monthly", 0.4),
+    entry("/stories", "monthly", 0.4),
+    ...STORIES.map((s) => entry(`/stories/${s.slug}`, "monthly", 0.4)),
+    entry("/faq", "monthly", 0.5),
+    entry("/contact", "monthly", 0.5),
+    entry("/shipping", "monthly", 0.4),
+    entry("/returns", "monthly", 0.4),
+    entry("/privacy", "yearly", 0.2),
+    entry("/terms", "yearly", 0.2),
+    entry("/track-order", "yearly", 0.3),
   ];
-  return urls.map((path) => ({
-    url: `${origin}${path}`,
-    changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : path.split("/").length > 2 ? 0.6 : 0.8,
-  }));
 }

@@ -1,3 +1,5 @@
+import { DELIVERY_OPTIONS, EXPRESS_CITIES, STORE } from "./store";
+
 export interface FaqItem {
   q: string;
   a: string;
@@ -7,84 +9,105 @@ export interface FaqGroup {
   items: FaqItem[];
 }
 
+const rs = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
+const standard = DELIVERY_OPTIONS[0];
+const express = DELIVERY_OPTIONS[1];
+
 /**
- * Answers only say what is true of this site today. Shipping, returns and
- * payments are marked as not live rather than guessed at.
+ * Answers describe how the store is set up today (prices and policies come from src/data/store.ts, so
+ * they never drift apart). The shop owner should review the policy wording before real orders are taken.
  */
 export const FAQ_GROUPS: FaqGroup[] = [
+  {
+    title: "Ordering & payment",
+    items: [
+      {
+        q: "How do I place an order?",
+        a: "Add toys to your cart, open the cart and press “Go to checkout”. Fill in your contact and delivery details, choose a payment method and place the order. You can check out as a guest, or log in to use saved addresses.",
+      },
+      {
+        q: "Which payment methods can I use?",
+        a: "Cash on delivery and bank transfer. We do not take card payments or use an online payment gateway at the moment.",
+      },
+      {
+        q: "How does bank transfer work?",
+        a: "Choose “Bank transfer” at checkout. You will see our account details and your order number to use as the reference. We confirm and pack the order once the transfer is received.",
+      },
+      {
+        q: "Can I use a coupon?",
+        a: "Yes. Enter the code in your cart or at checkout. Each coupon has its own conditions, such as a minimum order, and the cart tells you straight away if a code cannot be used.",
+      },
+      {
+        q: "Can I cancel or change an order?",
+        a: "You can cancel an order online until it has been packed, from your account or the order tracking page. After that, please contact us and we will do our best to help.",
+      },
+      {
+        q: "How do I track my order?",
+        a: "Open Track order, then enter your order number with the email or mobile number you used at checkout. Logged-in customers can also see every order in their account.",
+      },
+    ],
+  },
+  {
+    title: "Delivery",
+    items: [
+      {
+        q: "Where do you deliver?",
+        a: "Across Pakistan. Express delivery is available in " + EXPRESS_CITIES.join(", ") + ".",
+      },
+      {
+        q: "How long does delivery take?",
+        a: `${standard.label} takes ${standard.eta}. ${express.label} takes ${express.eta} in the cities listed above.`,
+      },
+      {
+        q: "How much is delivery?",
+        a: `${standard.label} is ${rs(standard.fee)}, and free on orders of ${rs(STORE.freeShippingThreshold)} or more. ${express.label} is ${rs(express.fee)}.`,
+      },
+    ],
+  },
+  {
+    title: "Returns & refunds",
+    items: [
+      {
+        q: "What is the returns policy?",
+        a: `Unused toys in their original box can be returned within ${STORE.returnWindowDays} days of delivery. Contact us first and we will explain the next steps. Read the full returns policy for details.`,
+      },
+      {
+        q: "What if my toy arrives damaged or wrong?",
+        a: "Please tell us as soon as possible, ideally with a photo of the parcel and the toy. We will replace it or refund it.",
+      },
+    ],
+  },
   {
     title: "The toys",
     items: [
       {
         q: "What do the age ranges mean?",
-        a: "We group toys into three chapters: The Littles (0–3), The Builders (3–8) and The Inventors (8+). Each toy page shows its own range. Ages are guidance, and you know your child best. Stay close to the youngest players, whatever the toy.",
-      },
-      {
-        q: "Are the 3D toys on this site the real products?",
-        a: "No. The 3D models are storybook sketches we built so you can spin and pull apart a toy on screen. The photographs are the real toys. Anything labelled “Storybook sketch” is a drawing.",
+        a: "Every toy shows the age range it is meant for. Ages are guidance, and you know your child best. Always supervise play, especially with small parts, and keep packaging away from babies.",
       },
       {
         q: "How do you talk about materials and safety?",
-        a: "Each toy page lists the materials plainly. We don't print certifications, test results or safety marks unless we hold the paperwork. When we do, they'll appear on that toy's page, and not before.",
+        a: "Each toy page lists its materials plainly. We do not print certifications, test results or safety marks unless we hold the paperwork. When we do, they will appear on that toy's page.",
       },
       {
-        q: "Where can I see more photos?",
-        a: "The Picture Book has every toy up close, plus a tap-through story mode. Each toy page also has a “Look closer” photograph with numbered notes.",
-      },
-    ],
-  },
-  {
-    title: "The Toy Box",
-    items: [
-      {
-        q: "How do I add a toy to my Toy Box?",
-        a: "Drag the toy's photo onto the chest at the bottom of the screen, or press the plus button on any toy (the toy flies in by itself). On a phone, press and hold a photo for a moment, then drag. The plus button works everywhere, including with a keyboard.",
-      },
-      {
-        q: "Is checkout live?",
-        a: "Not yet. Your Toy Box is saved on your device and “Reserve my Toy Box” is a demo: nothing is charged, nothing is sent. Real checkout will be connected before launch.",
-      },
-      {
-        q: "Which currencies do you show?",
-        a: "Pakistani rupees (PKR) and US dollars (USD). Use the switch in the header. The two prices are listed separately for each toy; one isn't converted live from the other.",
-      },
-      {
-        q: "What is “pack three, save 10%”?",
-        a: "A demo offer carried over from the prototype so the Toy Box has something to calculate. Real pricing and offers will be confirmed at launch.",
+        q: "What does “makes room for” mean on a toy page?",
+        a: "It lists the skills a toy invites a child to practise, such as fine motor skills or problem solving. These are ideas about play, not promises about what any child will learn.",
       },
     ],
   },
   {
-    title: "Shipping & returns",
+    title: "About this demo",
     items: [
       {
-        q: "Where do you deliver, and how long does it take?",
-        a: "We're still finalising delivery areas and times, so we'd rather say nothing than guess. Write to us and we'll tell you the moment it's live.",
+        q: "Is this a live store?",
+        a: "This is a demonstration storefront. Products, prices, reviews and orders are sample data. Your cart, wishlist, account and orders are saved only in your browser, and nobody receives them. No payment is taken.",
       },
       {
-        q: "What is the returns policy?",
-        a: "It isn't published yet. We'll put it here, in plain words, before we take a single real order.",
-      },
-    ],
-  },
-  {
-    title: "This website",
-    items: [
-      {
-        q: "Does it work without a mouse?",
-        a: "Yes. Everything can be reached with a keyboard, there's a skip link at the top of every page, and every drag-and-drop has a plain button alternative.",
+        q: "Are the pictures real?",
+        a: "A few toys are photographed. Most products in the demo catalogue use drawn illustrations as placeholders until real photographs are added.",
       },
       {
-        q: "Can I turn the motion down?",
-        a: "If your device is set to “reduce motion” the site switches off the smooth scrolling, intro, page-turn transitions and scroll-driven animation, and shows the content plainly.",
-      },
-      {
-        q: "Why does it make little sounds?",
-        a: "Soft wooden taps and notes play only when you touch something: dropping a toy in the box, a block, the xylophone. There's a speaker button in the header to switch them off.",
-      },
-      {
-        q: "Can I follow ToyTale somewhere?",
-        a: "Our social accounts are coming soon. For now, say hello through the contact page.",
+        q: "Are the reviews and testimonials real?",
+        a: "No. They are sample reviews written to show how the layout works, and each one is labelled as a sample.",
       },
     ],
   },

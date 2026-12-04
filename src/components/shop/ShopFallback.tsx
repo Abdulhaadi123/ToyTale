@@ -1,0 +1,23 @@
+import type { ProductSummary } from "@/data/catalog";
+import { ProductCard } from "@/components/product/ProductCard";
+
+/**
+ * What the server sends before the interactive listing takes over, so search engines (and slow
+ * connections) get real products in the HTML. It matches the listing's grid.
+ */
+export function ShopFallback({ products, total }: { products: ProductSummary[]; total: number }) {
+  return (
+    <div className="lg:pl-[calc(17.5rem+2.5rem)] xl:pl-[calc(19rem+3.5rem)]">
+      <p className="pb-6 text-[0.95rem] text-ink-soft">
+        <strong className="font-display text-lg font-extrabold text-ink">{total}</strong> toys
+      </p>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:gap-x-8">
+        {products.map((p, i) => (
+          <li key={p.id} className="min-w-0">
+            <ProductCard product={p} eager={i < 4} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

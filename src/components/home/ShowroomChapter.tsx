@@ -10,8 +10,10 @@ import { wash } from "@/lib/color";
 import { fitTransform } from "@/lib/product";
 import { useChapterMarker } from "@/hooks/useChapterMarker";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
-import { DraggableToy } from "@/components/cart/DraggableToy";
-import { PriceAndAdd } from "@/components/product/PriceAndAdd";
+import { productOf } from "@/data/catalog";
+import { DraggableProduct } from "@/components/cart/DraggableProduct";
+import { AddButton } from "@/components/cart/AddButton";
+import { PriceBlock } from "@/components/product/PriceBlock";
 import { ProductMedia } from "@/components/product/ProductMedia";
 import { StageShape } from "@/components/product/StageShape";
 import { useQuickLook } from "@/components/product/QuickLook";
@@ -68,7 +70,7 @@ export function ShowroomChapter() {
         <SectionHeader
           eyebrow="Chapter 04 · The showroom"
           title="Six toys. Pick one up."
-          intro="Flick through the shelf, take a closer look, then drag a toy into the Toy Box. Or just tap the plus."
+          intro="Flick through the six story toys, take a closer look, then drag one onto the cart chest. Or just tap the plus."
           introClassName="max-w-[46ch]"
         />
 
@@ -95,7 +97,7 @@ export function ShowroomChapter() {
               }}
             >
               {/* the backdrop shape morphs from one toy's silhouette to the next */}
-              <StageShape toy={toy} strength={36} />
+              <StageShape shape={toy.shape} tint={toy.tintHex} strength={36} />
 
               <AnimatePresence initial={false} custom={dir} mode="popLayout">
                 <motion.div
@@ -108,7 +110,7 @@ export function ShowroomChapter() {
                   transition={{ type: "spring", stiffness: 190, damping: 26, mass: 0.9 }}
                   className="absolute inset-0 mix-blend-multiply"
                 >
-                  <DraggableToy toy={toy} label="Drag" className="absolute inset-0">
+                  <DraggableProduct product={productOf(toy)} label="Drag" className="absolute inset-0">
                     <Image
                       src={toy.image}
                       alt={`${toy.name}, a wooden toy for ages ${toy.ageLabel}`}
@@ -119,7 +121,7 @@ export function ShowroomChapter() {
                       className="pointer-events-none object-cover"
                       style={{ transform: fitTransform(toy.focus, 1.04) }}
                     />
-                  </DraggableToy>
+                  </DraggableProduct>
                 </motion.div>
               </AnimatePresence>
 
@@ -196,10 +198,13 @@ export function ShowroomChapter() {
             </div>
 
             <div className="mt-9">
-              <PriceAndAdd toy={toy} hint={false} />
+              <div className="flex flex-wrap items-center justify-between gap-5">
+                <PriceBlock product={productOf(toy)} size="lg" />
+                <AddButton product={productOf(toy)} variant="pill" label="Add to cart" tone="dark" />
+              </div>
             </div>
             <TLink
-              href={`/toys/${toy.slug}`}
+              href={`/product/${toy.slug}`}
               className="group mt-9 inline-flex items-center gap-2 font-display font-bold underline-offset-4 hover:underline"
             >
               See {toy.character.name}&rsquo;s full page
@@ -238,7 +243,7 @@ export function ShowroomChapter() {
                         on ? "shadow-lift ring-ink" : "ring-transparent group-hover/rail:ring-ink/25"
                       )}
                     >
-                      <ProductMedia toy={t} sizes="(min-width: 1024px) 190px, 160px" shapeScale={0.92} />
+                      <ProductMedia product={productOf(t)} sizes="(min-width: 1024px) 190px, 160px" shapeScale={0.92} />
                     </span>
                     <span className="mt-4 block font-display text-[0.95rem] font-extrabold leading-tight">
                       {t.character.name}
@@ -256,8 +261,8 @@ export function ShowroomChapter() {
             Three chapters of childhood: {AGE_CHAPTERS.map((c) => c.collection).join(", ").replace(/, ([^,]*)$/, " and $1")}.
           </p>
           <div data-reveal data-reveal-delay="0.1">
-            <Button href="/toys" size="lg" variant="ink" data-cursor="Go">
-              See the whole shelf
+            <Button href="/collections" size="lg" variant="ink" data-cursor="Go">
+              Shop the collections
             </Button>
           </div>
         </div>

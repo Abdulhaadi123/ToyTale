@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Dices } from "lucide-react";
 import { playDiceRoll } from "@/lib/audio";
 import { cn } from "@/lib/cn";
-import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { useCartStore } from "@/store/useCartStore";
 
 const DICE = [
   {
@@ -57,7 +57,7 @@ export function StoryDice({ className }: { className?: string }) {
   }, []);
 
   const roll = (which: number[]) => {
-    playDiceRoll(useToyBoxStore.getState().soundEnabled);
+    playDiceRoll(useCartStore.getState().soundEnabled);
     setRolled(true);
     setRolling((r) => r.map((v, i) => (which.includes(i) ? true : v)));
     which.forEach((d, k) => {

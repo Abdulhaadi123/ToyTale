@@ -26,7 +26,7 @@ export function PageHero({
   return (
     <header
       className={cn(
-        "relative pb-[var(--section-y-sm)] pt-[calc(var(--safe-top)+3.25rem)] sm:pt-[calc(var(--safe-top)+5.5rem)]",
+        "relative pb-[var(--section-y-sm)] pt-10 sm:pt-16 lg:pt-20",
         className
       )}
     >

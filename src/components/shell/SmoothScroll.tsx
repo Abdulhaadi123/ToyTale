@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { isStoryRoute } from "@/data/nav";
 import { getLenis, setLenis } from "@/lib/scroll";
 
 /**
@@ -13,9 +14,10 @@ import { getLenis, setLenis } from "@/lib/scroll";
  */
 export function SmoothScroll() {
   const pathname = usePathname();
+  const smooth = isStoryRoute(pathname);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!smooth || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({
       lerp: 0.1,
@@ -35,7 +37,7 @@ export function SmoothScroll() {
       lenis.destroy();
       setLenis(null);
     };
-  }, []);
+  }, [smooth]);
 
   // New route: jump to the top (under the page-turn curtain) and re-measure.
   useEffect(() => {

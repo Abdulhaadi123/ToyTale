@@ -404,7 +404,10 @@ body.is-dragging * {
   cursor: grabbing !important;
 }
 
+/* A scroller must also be the containing block of anything absolutely positioned inside it (the visually-hidden
+   text in cards, for example). Otherwise those pieces escape the clip and stretch the whole page sideways. */
 .no-scrollbar {
+  position: relative;
   scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {

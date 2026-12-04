@@ -2,19 +2,22 @@
 
 import { useRef } from "react";
 import { Expand } from "lucide-react";
-import { chapterById, type ToyProduct } from "@/data/toys";
+import { brandName, type ProductSummary } from "@/data/catalog";
 import { cn } from "@/lib/cn";
-import { formatToyPrice } from "@/lib/currency";
-import { useCurrency } from "@/store/useToyBoxStore";
 import { AddButton } from "@/components/cart/AddButton";
-import { DraggableToy } from "@/components/cart/DraggableToy";
+import { DraggableProduct } from "@/components/cart/DraggableProduct";
 import { TLink } from "@/components/shell/Transition";
+import { RatingStars } from "@/components/ui/RatingStars";
+import { CompareButton } from "./CompareButton";
+import { PriceBlock } from "./PriceBlock";
+import { ProductBadges } from "./ProductBadges";
 import { ProductMedia } from "./ProductMedia";
 import { useQuickLook } from "./QuickLook";
+import { WishlistButton } from "./WishlistButton";
 
 interface ProductCardProps {
-  toy: ToyProduct;
-  /** the toys Quick Look should step through (defaults to the whole shelf) */
+  product: ProductSummary;
+  /** the products Quick Look should step through */
   list?: string[];
   eager?: boolean;
   className?: string;
@@ -22,47 +25,57 @@ interface ProductCardProps {
 }
 
 /**
- * The shop's product card. A calm square stage, then name, a line of story, price and
- * an add button, with plenty of air between them. Pick the photo up and drop it in the
- * Toy Box, tap + to fly it in, or open a Quick Look without leaving the page.
+ * The shop's product card: a calm square stage, then brand, name, rating, price and an
+ * add button, with plenty of air between them. Pick the picture up and drop it on the cart
+ * chest, tap + to fly it in, save it for later, compare it or open a Quick Look.
  */
 export function ProductCard({
-  toy,
+  product,
   list,
   eager = false,
   className,
-  sizes = "(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw",
+  sizes = "(min-width: 1280px) 290px, (min-width: 1024px) 30vw, (min-width: 640px) 44vw, 90vw",
 }: ProductCardProps) {
-  const currency = useCurrency();
   const { open } = useQuickLook();
   const mediaRef = useRef<HTMLDivElement>(null);
-  const chapter = chapterById(toy.ageGroup);
+  const soldOut = product.stock <= 0;
+  const href = `/product/${product.slug}`;
 
   return (
-    <article className={cn("group/card flex h-full flex-col", className)} aria-label={toy.name}>
+    <article className={cn("group/card flex h-full flex-col", className)} aria-label={product.name}>
       <div ref={mediaRef} className="group/media relative">
-        <DraggableToy toy={toy} label="Drag" className="rounded-[2rem]">
+        <DraggableProduct product={product} label="Drag" className="rounded-[1.75rem]">
           <TLink
-            href={`/toys/${toy.slug}`}
+            href={href}
             draggable={false}
-            aria-label={`${toy.name}: see the toy`}
-            className="block overflow-hidden rounded-[2rem] shadow-paper ring-1 ring-ink/5 transition-shadow duration-500 group-hover/card:shadow-lift"
+            aria-label={`${product.name}: view product`}
+            className="block overflow-hidden rounded-[1.75rem] shadow-paper ring-1 ring-ink/5 transition-shadow duration-500 group-hover/card:shadow-lift"
           >
-            <ProductMedia toy={toy} sizes={sizes} eager={eager} hoverZoom />
+            <ProductMedia product={product} sizes={sizes} eager={eager} hoverZoom className={soldOut ? "opacity-70 saturate-50" : undefined} />
           </TLink>
-        </DraggableToy>
+        </DraggableProduct>
 
-        <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-bone/90 px-3.5 py-1.5 font-display text-xs font-extrabold tracking-wide shadow-paper backdrop-blur-sm">
-          No. {toy.no}
+        <ProductBadges product={product} className="absolute left-3.5 top-3.5" />
+
+        <div className="absolute right-3.5 top-3.5 flex flex-col items-center gap-2">
+          <WishlistButton productId={product.id} name={product.name} />
+          <CompareButton
+            productId={product.id}
+            name={product.name}
+            className="[@media(hover:hover)]:translate-y-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:transition-all [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-hover/card:opacity-100 [@media(hover:hover)]:focus-visible:translate-y-0 [@media(hover:hover)]:focus-visible:opacity-100 max-sm:hidden"
+          />
+        </div>
+
+        <span className="pointer-events-none absolute bottom-3.5 left-3.5 rounded-full bg-bone/92 px-3 py-1.5 font-display text-xs font-bold text-ink shadow-paper backdrop-blur-sm">
+          Ages {product.ageLabel}
         </span>
 
         <button
           type="button"
-          onClick={() => open(toy.id, list)}
-          aria-label={`Quick look: ${toy.name}`}
+          onClick={() => open(product.id, list)}
+          aria-label={`Quick look: ${product.name}`}
           className={cn(
-            "absolute bottom-4 right-4 inline-flex h-11 items-center gap-2 rounded-full bg-bone/95 px-4 font-display text-sm font-bold text-ink shadow-paper backdrop-blur-sm transition-all duration-300 hover:bg-ink hover:text-bone",
-            // touch screens can't hover, so the button is simply there; with a mouse it appears on hover or focus
+            "absolute bottom-3.5 right-3.5 inline-flex h-10 items-center gap-2 rounded-full bg-bone/95 px-3.5 font-display text-sm font-bold text-ink shadow-paper backdrop-blur-sm transition-all duration-300 hover:bg-ink hover:text-bone",
             "[@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:translate-y-0 [@media(hover:hover)]:group-hover/card:opacity-100 [@media(hover:hover)]:focus-visible:translate-y-0 [@media(hover:hover)]:focus-visible:opacity-100"
           )}
         >
@@ -71,29 +84,21 @@ export function ProductCard({
         </button>
       </div>
 
-      <div className="mt-7 flex flex-1 flex-col">
-        <p className="flex items-center gap-2.5 eyebrow text-ink-soft">
-          <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: toy.accentHex }} />
-          {chapter.collection}
-          <span aria-hidden="true" className="opacity-40">
-            ·
-          </span>
-          Ages {toy.ageLabel}
-        </p>
-        <h3 className="display-sm mt-3.5">
-          <TLink href={`/toys/${toy.slug}`} className="underline-offset-4 hover:underline">
-            {toy.name}
+      <div className="mt-5 flex flex-1 flex-col">
+        <p className="eyebrow text-ink-soft">{brandName(product.brand)}</p>
+        <h3 className="display-sm mt-2 line-clamp-3 min-h-[2.5em]" style={{ ["--fs" as string]: "clamp(0.95rem, 0.6rem + 1.3vw, 1.15rem)" }}>
+          <TLink href={href} className="underline-offset-4 hover:underline">
+            {product.name}
           </TLink>
         </h3>
-        <p className="story-voice mt-2.5 text-[1.12rem] leading-snug text-ink-soft">
-          {toy.character.name}: {toy.tagline}
-        </p>
+        <RatingStars value={product.rating} count={product.reviewCount} className="mt-2" />
 
-        <div className="mt-auto flex items-center justify-between gap-4 pt-7">
-          <p className="font-display text-[1.3rem] font-extrabold tracking-tight">
-            {formatToyPrice(toy, currency)}
-          </p>
-          <AddButton toy={toy} variant="pill" label="Add" from={() => mediaRef.current} />
+        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+          <div className="min-w-0">
+            <PriceBlock product={product} size="md" />
+            {!soldOut && product.stock <= 5 && <p className="mt-1 text-xs font-bold text-clay-deep">Only {product.stock} left</p>}
+          </div>
+          <AddButton product={product} variant={product.variants ? "pill" : "round"} label="Options" from={() => mediaRef.current} />
         </div>
       </div>
     </article>

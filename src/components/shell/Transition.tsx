@@ -15,6 +15,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap } from "@/lib/gsap";
 import { pageNameFor } from "@/data/brand";
+import { isStoryRoute } from "@/data/nav";
 import { useUIStore } from "@/store/useUIStore";
 
 interface TransitionApi {
@@ -26,9 +27,9 @@ const TransitionContext = createContext<TransitionApi | null>(null);
 const LAYERS = ["bg-mustard", "bg-clay", "bg-ink"] as const;
 
 /**
- * "Page turn" route transitions. Paper layers rise over the screen, the router
- * navigates underneath, then the layers lift away to reveal the new page.
- * Falls back to a plain push for reduced-motion visitors.
+ * "Page turn" route transitions for the storytelling pages: paper layers rise over the
+ * screen, the router navigates underneath, then the layers lift away. Shopping pages skip
+ * it entirely so navigation there is instant. Reduced-motion visitors never see it.
  */
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -69,7 +70,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       const target = href.split("#")[0].split("?")[0] || "/";
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (busyRef.current) return;
-      if (reduce || target === pathname || !rootRef.current) {
+      // The page-turn is part of the storytelling pages. Everywhere else, navigation is instant.
+      const turn = isStoryRoute(target) || isStoryRoute(pathname);
+      if (reduce || !turn || target === pathname || !rootRef.current) {
+        setMenuOpen(false);
         router.push(href);
         return;
       }
@@ -145,9 +149,24 @@ export function useTransition(): TransitionApi {
   return ctx;
 }
 
-/** Drop-in replacement for next/link that plays the page-turn transition. */
+/** Drop-in replacement for next/link that plays the page-turn transition. Outside the store shell (the admin) it is a plain link. */
 export function TLink({ href, onClick, children, ...rest }: ComponentProps<typeof Link>) {
-  const { go } = useTransition();
+  const ctx = useContext(TransitionContext);
+  if (!ctx) {
+    return (
+      <Link href={href} onClick={onClick} {...rest}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <TransitionLink go={ctx.go} href={href} onClick={onClick} {...rest}>
+      {children}
+    </TransitionLink>
+  );
+}
+
+function TransitionLink({ go, href, onClick, children, ...rest }: ComponentProps<typeof Link> & { go: TransitionApi["go"] }) {
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);

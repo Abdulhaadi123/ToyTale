@@ -13,6 +13,7 @@ import {
   type AgeGroupId,
   type ToyProduct,
 } from "@/data/toys";
+import { productOf } from "@/data/catalog";
 import { AddButton } from "@/components/cart/AddButton";
 import { ProductMedia } from "@/components/product/ProductMedia";
 import { Button } from "@/components/ui/Button";
@@ -117,7 +118,7 @@ function StoryPromo({ onPlay }: { onPlay: (frame: number) => void }) {
                       }}
                     >
                       <span className="block rounded-full bg-ink p-[3px]">
-                        <ProductMedia toy={toy} sizes="104px" className="rounded-full" shapeScale={0.9} />
+                        <ProductMedia product={productOf(toy)} sizes="104px" className="rounded-full" shapeScale={0.9} />
                       </span>
                     </span>
                     <span className="font-display text-[0.95rem] font-bold leading-tight">
@@ -159,7 +160,7 @@ function TileButton({
       )}
     >
       <ProductMedia
-        toy={tile.toy}
+        product={productOf(tile.toy)}
         sizes={sizes}
         closeUp={tile.closeUp}
         alt={altFor(tile)}
@@ -196,7 +197,7 @@ function SpreadBlock({
           <h3 className="display-md mt-4">{toy.character.name}</h3>
         </div>
         <TLink
-          href={`/toys/${toy.slug}`}
+          href={`/product/${toy.slug}`}
           className="group inline-flex items-center gap-2 font-display text-[0.95rem] font-bold underline-offset-[6px] hover:underline"
         >
           Meet {toy.character.name}
@@ -407,7 +408,7 @@ export function GalleryClient() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <ProductMedia
-                  toy={current.toy}
+                  product={productOf(current.toy)}
                   sizes="(min-width: 1024px) 1000px, 100vw"
                   closeUp={current.closeUp}
                   alt={altFor(current)}
@@ -436,13 +437,13 @@ export function GalleryClient() {
             <p className="story-voice text-[clamp(1.2rem,2.4vw,1.55rem)] leading-snug">{current.caption}</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <TLink
-                href={`/toys/${current.toy.slug}`}
+                href={`/product/${current.toy.slug}`}
                 onClick={close}
                 className="inline-flex h-12 items-center rounded-full px-6 font-display text-sm font-bold ring-2 ring-bone/30 transition-colors hover:bg-bone hover:text-ink"
               >
                 Meet {current.toy.character.name}
               </TLink>
-              <AddButton toy={current.toy} variant="pill" tone="light" className="h-12 px-6" />
+              <AddButton product={productOf(current.toy)} variant="pill" tone="light" className="h-12 px-6" />
             </div>
           </div>
         </div>

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { playLaunch, playTick } from "@/lib/audio";
 import { cn } from "@/lib/cn";
-import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { useCartStore } from "@/store/useCartStore";
 
 type Phase = "idle" | "counting" | "launched";
 
@@ -18,7 +18,7 @@ export function Countdown({ className }: { className?: string }) {
 
   const launch = contextSafe(() => {
     if (phase === "counting") return;
-    const sound = () => useToyBoxStore.getState().soundEnabled;
+    const sound = () => useCartStore.getState().soundEnabled;
     setPhase("counting");
     const tl = gsap.timeline();
     gsap.set("[data-rkt]", { y: 0, x: 0, rotate: 0 });

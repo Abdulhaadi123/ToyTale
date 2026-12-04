@@ -4,12 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { TOY_CATALOG, chapterById } from "@/data/toys";
-import { formatToyPrice } from "@/lib/currency";
+import { formatPKR } from "@/lib/format";
 import { trapFocus } from "@/lib/focus";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
-import { useCurrency } from "@/store/useToyBoxStore";
+import { productOf } from "@/data/catalog";
 import { AddButton } from "@/components/cart/AddButton";
 import { ProductMedia } from "@/components/product/ProductMedia";
 import { LogoMark } from "@/components/ui/Logo";
@@ -27,7 +27,6 @@ const TOTAL = COUNT + 2; // cover + one frame per toy + outro
  */
 export function StoryViewer({ onClose, startAt = 0 }: { onClose: () => void; startAt?: number }) {
   const reduce = useReducedMotion();
-  const currency = useCurrency();
   const [index, setIndex] = useState(Math.min(Math.max(startAt, 0), TOTAL - 1));
   const [holdPaused, setHoldPaused] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
@@ -255,7 +254,7 @@ export function StoryViewer({ onClose, startAt = 0 }: { onClose: () => void; sta
               <ul className="grid w-[74cqw] grid-cols-3 gap-[3cqw]" aria-hidden="true">
                 {TOY_CATALOG.map((t) => (
                   <li key={t.id}>
-                    <ProductMedia toy={t} sizes="120px" className="rounded-[4.5cqw]" shapeScale={0.92} />
+                    <ProductMedia product={productOf(t)} sizes="120px" className="rounded-[4.5cqw]" shapeScale={0.92} />
                   </li>
                 ))}
               </ul>
@@ -279,7 +278,7 @@ export function StoryViewer({ onClose, startAt = 0 }: { onClose: () => void; sta
                 style={{ animation: reduce ? undefined : `story-zoom ${FRAME_MS}ms ease-out forwards`, animationPlayState: paused ? "paused" : "running" }}
               >
                 <ProductMedia
-                  toy={toy}
+                  product={productOf(toy)}
                   sizes="(min-width: 640px) 320px, 70vw"
                   eager
                   className="rounded-[6cqw] shadow-lift"
@@ -305,7 +304,7 @@ export function StoryViewer({ onClose, startAt = 0 }: { onClose: () => void; sta
               <ul className="mb-[5cqh] flex justify-center gap-[2.2cqw]" aria-hidden="true">
                 {TOY_CATALOG.map((t) => (
                   <li key={t.id} className="w-[11cqw]">
-                    <ProductMedia toy={t} sizes="80px" className="rounded-full" shapeScale={0.9} />
+                    <ProductMedia product={productOf(t)} sizes="80px" className="rounded-full" shapeScale={0.9} />
                   </li>
                 ))}
               </ul>
@@ -327,16 +326,16 @@ export function StoryViewer({ onClose, startAt = 0 }: { onClose: () => void; sta
           {toy && (
             <div className="grid grid-cols-2 gap-3">
               <TLink
-                href={`/toys/${toy.slug}`}
+                href={`/product/${toy.slug}`}
                 onClick={onClose}
                 className="inline-flex h-12 items-center justify-center rounded-full px-3 text-center font-display text-sm font-bold text-ink ring-2 ring-inset ring-ink/25 transition-colors hover:bg-ink hover:text-bone"
               >
                 Meet {toy.character.name}
               </TLink>
               <AddButton
-                toy={toy}
+                product={productOf(toy)}
                 variant="pill"
-                label={`Add · ${formatToyPrice(toy, currency)}`}
+                label={`Add · ${formatPKR(productOf(toy).salePrice ?? productOf(toy).price)}`}
                 className="h-12 w-full justify-center px-3"
               />
             </div>
@@ -349,7 +348,7 @@ export function StoryViewer({ onClose, startAt = 0 }: { onClose: () => void; sta
           {index === TOTAL - 1 && (
             <div className="flex flex-col gap-3">
               <TLink
-                href="/toys"
+                href="/shop"
                 onClick={onClose}
                 className="inline-flex h-12 items-center justify-center rounded-full bg-mustard font-display text-sm font-extrabold text-ink"
               >
@@ -369,7 +368,7 @@ export function StoryViewer({ onClose, startAt = 0 }: { onClose: () => void; sta
         {/* warm up the next picture so the tap never waits */}
         {upcoming && index + 1 <= COUNT && (
           <div className="sr-only" aria-hidden="true">
-            <ProductMedia toy={TOY_CATALOG[Math.min(index, COUNT - 1)]} sizes="320px" eager />
+            <ProductMedia product={productOf(TOY_CATALOG[Math.min(index, COUNT - 1)])} sizes="320px" eager />
           </div>
         )}
       </motion.div>

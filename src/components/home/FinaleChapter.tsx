@@ -1,18 +1,20 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { PRODUCT_BY_ID } from "@/data/catalog";
 import { toyById } from "@/data/toys";
+import { ProductThumb } from "@/components/product/ProductThumb";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { cn } from "@/lib/cn";
 import { useChapterMarker } from "@/hooks/useChapterMarker";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
-import { useBoxSummary, useToyBoxStore } from "@/store/useToyBoxStore";
+import { useCartCount } from "@/lib/commerce/live";
+import { useCartStore } from "@/store/useCartStore";
 import { useUIStore } from "@/store/useUIStore";
 import { AddButton } from "@/components/cart/AddButton";
 import { ChestIcon } from "@/components/cart/ChestIcon";
-import { DraggableToy } from "@/components/cart/DraggableToy";
+import { DraggableProduct } from "@/components/cart/DraggableProduct";
 import { useDragActions, useDragState } from "@/components/cart/ToyBoxProvider";
 import { Button } from "@/components/ui/Button";
 import { HandNote } from "@/components/ui/HandNote";
@@ -28,8 +30,8 @@ export function FinaleChapter() {
   const reduce = useReducedMotion();
   const { registerDropZone } = useDragActions();
   const { overZone, dragging } = useDragState();
-  const { count } = useBoxSummary();
-  const setDrawerOpen = useToyBoxStore((s) => s.setDrawerOpen);
+  const count = useCartCount();
+  const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
   const over = overZone === "finale";
   useChapterMarker(sectionRef, 7, 7, "Your adventure starts here");
 
@@ -87,35 +89,28 @@ export function FinaleChapter() {
           Your adventure starts here.
         </h2>
         <p className="lead mt-8 max-w-lg text-sky" data-reveal>
-          Drag a toy into the box. Then another. Then see what the floor has to say about it.
+          Drag a toy onto the cart chest. Then another. Then see what the floor has to say about it.
         </p>
 
         {/* the big toy box, with three toys to feed it */}
         <div className="relative mt-16 w-full max-w-3xl">
           <div className="flex items-start justify-center gap-3 sm:gap-10 lg:gap-16">
             {STARTERS.map((id, i) => {
-              const toy = toyById(id);
+              const toy = PRODUCT_BY_ID[id];
               if (!toy) return null;
               return (
                 <div key={id} data-float className={cn("relative z-10 w-[6.4rem] shrink-0 sm:w-[8.5rem] lg:w-[9.5rem]", OFFSETS[i])}>
-                  <DraggableToy toy={toy} label="Drag me">
+                  <DraggableProduct product={toy} label="Drag me">
                     <div
                       className={cn("relative aspect-square w-full overflow-hidden border-[5px] border-bone shadow-lift", SHAPE_CLASS[toy.shape])}
-                      style={{ backgroundColor: toy.tintHex }}
+                      style={{ backgroundColor: toy.tint }}
                     >
-                      <Image
-                        src={toy.image}
-                        alt={`${toy.name}, photographed`}
-                        fill
-                        sizes="160px"
-                        draggable={false}
-                        className="pointer-events-none object-cover mix-blend-multiply"
-                      />
+                      <ProductThumb product={toy} sizes="160px" />
                     </div>
-                  </DraggableToy>
+                  </DraggableProduct>
                   <div className="mt-3 flex items-center justify-center gap-2">
-                    <span className="font-display text-sm font-bold">{toy.character.name}</span>
-                    <AddButton toy={toy} tone="light" className="h-8 w-8 [&_svg]:h-4 [&_svg]:w-4" />
+                    <span className="font-display text-sm font-bold">{toyById(id)?.character.name ?? toy.name}</span>
+                    <AddButton product={toy} tone="light" className="h-8 w-8 [&_svg]:h-4 [&_svg]:w-4" />
                   </div>
                 </div>
               );
@@ -147,7 +142,7 @@ export function FinaleChapter() {
               <ChestIcon open={over || !!dragging} className="h-[15rem] w-[17rem] sm:h-[17rem] sm:w-[19rem]" />
             </div>
             <p className="mt-3 font-display text-lg font-extrabold" aria-live="polite">
-              {over ? "Let go!" : dragging ? "Right in here" : count > 0 ? `${count} ${count === 1 ? "toy" : "toys"} packed` : "The Toy Box"}
+              {over ? "Let go!" : dragging ? "Right in here" : count > 0 ? `${count} ${count === 1 ? "item" : "items"} in your cart` : "Your cart"}
             </p>
           </div>
 
@@ -160,10 +155,10 @@ export function FinaleChapter() {
 
         <div className="mt-14 flex flex-wrap items-center justify-center gap-4" data-reveal>
           <Button variant="mustard" size="lg" onClick={() => setDrawerOpen(true)} data-cursor="Open">
-            {count > 0 ? `Open my Toy Box (${count})` : "Open my Toy Box"}
+            {count > 0 ? `Open my cart (${count})` : "Open my cart"}
           </Button>
-          <Button href="/toys" variant="ghost-light" size="lg">
-            Explore every toy
+          <Button href="/shop" variant="ghost-light" size="lg">
+            Shop all toys
           </Button>
         </div>
       </div>

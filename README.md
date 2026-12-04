@@ -1,12 +1,17 @@
-# ToyTale — toys that start the story
+# ToyTale — premium educational toys, with a storybook of their own
 
-An interactive storybook shop for wooden, tactile, screen-free toys (ages 0–14).
-The site is built as a **pop-up storybook that lives on your floor**: scroll through
-seven story chapters, meet each toy as a character, play with little experiments,
-and drag your favourites into the Toy Box.
+An online toy store for educational, STEM, Montessori, wooden and creative toys (ages 0–14),
+priced in **PKR** and delivered across Pakistan with **cash on delivery** or **bank transfer**.
+The shop comes first. The brand's storytelling lives on its own pages (`/story`, `/about`) and
+never gets in the way of buying.
 
-> Next.js (App Router) · TypeScript · Tailwind CSS v4 · GSAP + ScrollTrigger + SplitText ·
-> Lenis · React Three Fiber / three.js · Framer Motion · Zustand
+> **This is a complete, polished *frontend*.** There is no backend, database, authentication
+> service or payment gateway behind it yet. Everything you can click (cart, checkout, orders,
+> accounts, the admin) works on realistic mock data and browser storage, and is structured so a
+> real API can replace it later. See [Demo vs. connected](#demo-vs-connected).
+
+> Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zustand · Framer Motion ·
+> GSAP + Lenis + React Three Fiber (story pages only)
 
 ## Run it
 
@@ -18,107 +23,134 @@ npm run lint
 npm run typecheck
 ```
 
-Requires Node 22 (see `engines` in `package.json`). No environment variables are
-needed to run or deploy; see `.env.example` for the two optional ones.
-
-## Deploy to Vercel
-
-1. In Vercel choose **Add New → Project**, import this GitHub repository and accept the
-   defaults. Everything is auto-detected: framework **Next.js**, build command
-   `next build`, Node **22.x** (pinned in `package.json`).
-2. Under **Settings → Git**, make sure the **Production Branch** is `main`. Pushes to `main`
-   deploy to production; every other branch and pull request gets its own preview URL.
-3. Deploy. There is nothing else to configure.
-
-**Optional environment variables** (Settings → Environment Variables):
-
-| Variable | When to set it |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Once you attach a custom domain, e.g. `https://www.your-domain.com` (with protocol, no trailing slash). Until then leave it **unset**: the sitemap, canonical links and share image automatically use Vercel's own domain for production and each preview's own URL for previews. |
-| `CONTACT_WEBHOOK_URL` | To make the contact form deliver somewhere (Slack, Zapier, Formspree, your own relay). Without it the form still works but honestly tells visitors it isn't delivered yet. |
-
-What gets deployed: every page statically generated, one serverless route (`/api/contact`),
-optimised AVIF/WebP images (Vercel's image optimiser), and a conservative set of security
-headers (`next.config.ts`). A Content-Security-Policy is intentionally left for when you add
-a payment provider.
+Requires Node 22 (see `engines` in `package.json`). No environment variables are needed to run
+or deploy; see [Configuration](#configuration) for the optional ones.
 
 ## What's in it
 
-| Route | What it is |
+| Area | Routes |
 | --- | --- |
-| `/` | The story: 7 chapters (hero with 3D letter blocks → pinned pop-up-book panorama → 3D character stepper → the Showroom (one toy at a time, with Quick Look) → horizontal play stations → the world behind the toys → finale with a big drop-in Toy Box) |
-| `/toys` | The Shelf: filter by age chapter, sort, Quick Look on every card, drag any toy into the box |
-| `/toys/[slug]` | One page per toy: a gallery of the photo, close-ups and a 3D sketch you can pull apart, character sheet, "look closer" photo hotspots, play ideas, plain facts |
-| `/characters` | The Cast: hover index, collections, a "which character are you?" quiz |
-| `/world` | The Play Room: a 3D diorama plus five experiments (xylophone, rocket countdown, circuit, code-the-bot, story dice) |
-| `/gallery` | The Picture Book: photo spreads, close-ups, lightbox, and an Instagram-style **story mode** (tap to step, hold to pause, swipe, Space to pause) |
-| `/stories`, `/stories/[slug]` | Six play guides and essays |
-| `/our-story`, `/faq`, `/contact` | Brand story, honest FAQ, contact form (`/api/contact`) |
+| **Shop** | `/` (home) · `/shop` · `/category/[slug]` (20 categories) · `/collections`, `/collections/[slug]` · `/product/[slug]` (97 products) · `/search` |
+| **Buying** | `/cart` · `/checkout` · `/order-confirmation` · `/track-order` · `/wishlist` · `/compare` |
+| **Account** | `/login` · `/register` · `/forgot-password` · `/account` (+ `/orders`, `/orders/[id]`, `/addresses`, `/settings`) |
+| **Information** | `/faq` · `/contact` · `/shipping` · `/returns` · `/privacy` · `/terms` |
+| **Brand & story** | `/about` · `/story` (the 7-chapter storybook) · `/characters` · `/world` · `/gallery` · `/stories` |
+| **Admin demo** | `/admin` · `/admin/orders` (+ detail) · `/admin/products` · `/admin/inventory` · `/admin/categories` · `/admin/customers` · `/admin/coupons` · `/admin/reviews` |
 
-Also: page-turn route transitions, intro loader (first visit only), custom cursor,
-smooth scrolling, `sitemap.xml`, `robots.txt`, share image, custom 404.
+Shop features: powerful filtering (category, age group, price range, brand, learning goal, skill,
+availability, rating, on sale), 7 sort orders, load-more pagination with the filters kept in the URL,
+search with autocomplete, Quick Look, product comparison (up to 4), a wishlist, recently viewed,
+related products, product variants (colour or pack size), stock levels, reviews with a rating
+breakdown, free-delivery progress, coupons, express/standard delivery, gift notes, and drag-a-toy-onto-the-cart-chest.
 
-### The Toy Box
+Old addresses keep working: `/toys` → `/shop`, `/toys/[slug]` → `/product/[slug]`, `/our-story` → `/about`.
 
-Drag a toy's photo onto the chest (mouse/pen: drag; touch: press-and-hold, then drag so
-page scrolling still works), or press the **+** button, which flies the toy in. It is also
-the keyboard/screen-reader path. State is persisted in `localStorage` (`toytale-toybox-v2`).
-PKR/USD is switchable in the header. Checkout is a **demo** — nothing is charged or sent.
+## Demo vs. connected
+
+**Everything below is a frontend demonstration. Nothing is connected to a backend service.**
+
+| Feature | Status |
+| --- | --- |
+| Product catalogue, categories, collections, filters, sorting, search | **Frontend demo.** 97 sample products in `src/data/catalog`. 9 are photographed; the rest use drawn illustrations as placeholders. |
+| Cart, wishlist, comparison, recently viewed | **Frontend demo.** Saved in the browser (`localStorage`). |
+| Coupons (`WELCOME10`, `FREESHIP`, `SAVE500`, `STEM15`) | **Frontend demo.** Validated in the browser against sample coupons. |
+| Checkout, cash on delivery, bank transfer | **Frontend demo.** Orders are created in the browser. **No payment is taken and no gateway exists.** Bank details are placeholders. |
+| Orders, order history, tracking, cancellation | **Frontend demo.** Stored in the browser; the admin sees the same data because it is the same browser. |
+| Customer accounts (register, login, forgot password, addresses, settings) | **Frontend demo.** Profiles live in the browser. **Passwords are not stored or checked.** No email is sent. |
+| Admin dashboard (products, inventory, orders, customers, coupons, reviews, categories) | **Frontend demo.** Open (no login), `noindex`, and saves to the browser only. |
+| Reviews and testimonials | **Sample content**, clearly labelled. Reviews written in the store wait for approval in the admin demo. |
+| Newsletter sign-up | **Frontend demo.** The address is kept in the browser; nothing is sent. |
+| WhatsApp button | **Optional.** Appears only when `NEXT_PUBLIC_WHATSAPP_NUMBER` is set. |
+| Contact form → `/api/contact` | **The only server code.** It validates input and, if `CONTACT_WEBHOOK_URL` is set, forwards it. Without that variable it honestly says it is not delivered. It was not changed in this phase. |
+| Payment gateways (cards, JazzCash, Easypaisa…) | **Not integrated.** Intentionally absent: no credentials exist, and fake gateways are not pretended. |
+
+## Connecting a real backend later
+
+The UI never talks to storage directly for writes; it goes through a small service layer, so the
+swap is mostly mechanical:
+
+1. **`src/lib/services/index.ts`** — `orderService` (place, cancel, track, set status/payment),
+   `reviewService`, `newsletterService`. Today they update Zustand stores after a short delay.
+   Keep the signatures and replace the bodies with `fetch()` calls.
+2. **`src/store/*`** — the browser-saved state: cart, orders, account, admin changes, wishlist.
+   Replace the orders/account/admin stores with server data (React Query, server components or
+   route handlers). The cart can stay local until you want carts to follow a user between devices.
+3. **`src/data/catalog`** — the product data. `build.ts` turns definitions into the `ProductSummary`
+   (lists, cards, cart) and `ProductDetail` (product page) shapes; point those at your catalogue API.
+4. **`src/lib/commerce/pricing.ts`** — the pure pricing, coupon and delivery rules. Re-run the same
+   rules on the server when you take real orders; never trust totals sent by the browser.
+5. **`src/data/store.ts`** — store settings: free-delivery threshold, return window, delivery options,
+   payment methods, contact email, bank details.
+
+## Configuration
+
+Set these in your host (Vercel: Settings → Environment Variables). All are optional.
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Your custom domain (with protocol, no trailing slash). Until then leave it unset: the sitemap, canonical links and share image use Vercel's own URLs. |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Digits only with country code, e.g. `923001234567`. Shows the WhatsApp chat button and the "send your receipt" link for bank transfers. |
+| `CONTACT_WEBHOOK_URL` | Makes the contact form deliver somewhere (Slack, Zapier, Formspree, your own relay). |
+
+**Before you take real orders you must provide or replace:**
+
+- the **bank account details** and **contact email** in `src/data/store.ts` (currently placeholders);
+- the **shipping, returns, privacy and terms** text (pages are marked as sample policies);
+- **real product photographs** and descriptions, and real **certifications** only where you hold the paperwork;
+- a real **backend, database and authentication**, and your chosen **payment providers**;
+- social profile URLs in `src/data/brand.ts` (empty on purpose, so nothing points at a wrong account).
+
+## Deploy to Vercel
+
+1. In Vercel choose **Add New → Project**, import this GitHub repository and accept the defaults
+   (framework **Next.js**, Node **22.x**).
+2. Make sure **Settings → Git → Production Branch** is `main`. Other branches get preview URLs.
+3. Deploy. Nothing else is required.
 
 ## Where things live
 
 ```
 src/
-  app/                 routes, metadata, sitemap, robots, OG image, API route
+  app/
+    (store)/           storefront routes (header, footer, cart drawer, transitions)
+    (admin)/admin/     the demo admin (its own shell, noindex)
+    api/contact/       the one server route
   components/
-    shell/             header, menu, footer, loader, cursor, smooth scroll, transitions, reveal system
-    cart/              drag-and-drop provider, dock, drawer (the Toy Box), add button
-    product/           the product system: ProductMedia (the one photo frame), ProductCard, ProductGallery, QuickLook, PriceAndAdd
-    three/             procedural toys, hero scene, viewer, diorama, canvas shell
-    home/              the seven story chapters
-    experiences/       the interactive experiments
-    pages/             page-specific client components
-    ui/                shared primitives (Button, Marquee, SectionHeader, SectionEdge, Accordion, …)
-  data/                catalog + characters, brand copy, stories, FAQ
-  lib/, hooks/, store/ GSAP setup, audio, scroll, media queries, Zustand stores
+    shell/  storefront chrome: header, search, mega menu, footer, toasts, story transitions
+    product/ cards, gallery, buy box, reviews, Quick Look, procedural product art (art/)
+    shop/   filters, listing, wishlist, compare, page intros, policy pages
+    cart/ checkout/ orders/ account/ storefront/ (home sections) story/ admin/
+    home/   the seven story chapters (used by /story)
+    three/ experiences/ pages/ ui/
+  data/     catalog (products, categories, collections, taxonomy), store settings, coupons, reviews, FAQ, brand copy
+  lib/      commerce (pricing, filters, search, orders), services (mock API), admin stats, format (PKR)
+  store/    Zustand stores (cart, orders, account, admin, wishlist/compare/recent, UI)
 ```
 
 ### Layout system
 
 One container, one gutter and one vertical rhythm live in `src/app/globals.css`: the tokens
-`--gutter`, `--content-max`, `--section-y`, the utilities `page-container` / `section-y`, the type scale
-(`.display-xxl … .display-sm`, `.lead`, `.body`, `.eyebrow`) and a `split:` variant (two columns on wide or
-landscape screens). Use them instead of per-component spacing so sections keep the same breathing room.
+`--gutter`, `--content-max`, `--section-y`, the utilities `page-container` / `section-y`, and the type scale
+(`.display-xxl … .display-sm`, `.lead`, `.body`, `.eyebrow`). Use them instead of per-component spacing.
+Shopping sections use the plain `SectionTitle`; only the story pages use the animated `SectionHeader`.
 
-Reveal animations are declarative: add `data-reveal="up | fade | scale | clip | lines | words | chars | stagger"`
-(and optionally `data-reveal-delay`) to any element in a page.
+### Performance notes
 
-## Content you should check before launch
+- The story's GSAP, Lenis, custom cursor, page-turn transitions and 3D load only on story routes
+  (`isStoryRoute` in `src/data/nav.ts`); the shop navigates like a normal fast app.
+- Catalog pages are statically generated. Filtering runs on small `ProductSummary` objects in the browser;
+  long copy (`ProductDetail`) is loaded only by product pages.
+- Product art is procedural SVG, so 88 products add no image weight. Photos use `next/image` (AVIF/WebP).
 
-I deliberately did **not** invent facts about the business or its products.
+## Accessibility & motion
 
-- **Catalog data** (`src/data/toys.ts`): names, ages, prices, materials and piece
-  descriptions were carried over from the original prototype. I removed claims with no
-  source (FSC certification, "non-toxic finishes", "enclosed magnets", exact piece counts
-  the photos can't show). Please confirm what is left.
-- **Certifications / safety**: each toy has `verified: { certifications: [] }`. Add real,
-  documented certifications there and they appear on the toy's page. Until then the site
-  says plainly that none are listed.
-- **Prices & the "pack three, save 10%" offer** are prototype/demo values.
-- **Shipping, returns, payments**: the FAQ says these aren't live yet. Update
-  `src/data/faq.ts` when they are.
-- **Social links** (`src/data/brand.ts → SOCIALS`): currently empty, so nothing is shown
-  (no placeholder pills). Paste real profile URLs and they appear in the footer and the menu.
-- **Characters and stories** are creative storytelling. The 3D models are procedural
-  *sketches* (labelled as such), never presented as the real products — the photographs are.
+Skip link, visible focus, focus traps in the menu, cart and dialogs, labelled forms with inline errors,
+keyboard alternatives for every drag interaction, `aria-live` for cart and toast updates, and
+`prefers-reduced-motion` support (no smooth scrolling, page turns or scroll animation).
 
-## Accessibility, motion & performance
+## A note on honesty
 
-- Skip link, focus-visible rings, focus traps in the menu/drawer/lightbox, `aria-live` for
-  Toy Box updates, keyboard alternatives for every drag interaction.
-- `prefers-reduced-motion`: no loader, no smooth scrolling, no transitions or scroll-driven
-  animation; pinned sections collapse into plain, readable layouts.
-- 3D is lazy-loaded (`next/dynamic`, `ssr: false`), pauses off-screen, and falls back to
-  photographs/CSS if WebGL is unavailable. No external HDRs, fonts or textures are fetched
-  at runtime — materials are drawn procedurally on canvases.
-- Images go through `next/image` (AVIF/WebP, responsive sizes).
+Names, prices, stock, ratings, reviews and testimonials are **sample data**. Brands in the catalogue are
+fictional. No certification, safety standard or company history is claimed anywhere. Structured data (JSON-LD)
+for products leaves out ratings and reviews on purpose, because sample reviews must not be presented to search
+engines as real ones.

@@ -6,6 +6,7 @@ import confetti from "canvas-confetti";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { cn } from "@/lib/cn";
 import { TOY_CATALOG, toyById } from "@/data/toys";
+import { productOf } from "@/data/catalog";
 import { AddButton } from "@/components/cart/AddButton";
 import { TLink } from "@/components/shell/Transition";
 
@@ -127,9 +128,9 @@ export function CharacterQuiz() {
                 “{winner.character.catchphrase}”
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <AddButton toy={winner} variant="pill" />
+                <AddButton product={productOf(winner)} variant="pill" />
                 <TLink
-                  href={`/toys/${winner.slug}`}
+                  href={`/product/${winner.slug}`}
                   className="rounded-full px-5 py-3 font-display font-bold ring-2 ring-ink/25 transition-colors hover:bg-ink hover:text-bone"
                 >
                   Meet {winner.character.name}

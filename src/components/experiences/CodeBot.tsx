@@ -5,7 +5,7 @@ import confetti from "canvas-confetti";
 import { ArrowUp, RotateCcw, RotateCw, Play, Trash2 } from "lucide-react";
 import { playSuccess, playWoodTapSound } from "@/lib/audio";
 import { cn } from "@/lib/cn";
-import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { useCartStore } from "@/store/useCartStore";
 
 type Cmd = "F" | "L" | "R";
 interface Level {
@@ -92,7 +92,7 @@ export function CodeBot({ className }: { className?: string }) {
     if (timer.current) window.clearTimeout(timer.current);
   }, []);
 
-  const sound = () => useToyBoxStore.getState().soundEnabled;
+  const sound = () => useCartStore.getState().soundEnabled;
 
   const reset = (lvl = level) => {
     if (timer.current) window.clearTimeout(timer.current);

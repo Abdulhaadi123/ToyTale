@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { playXylophoneNote } from "@/lib/audio";
 import { cn } from "@/lib/cn";
-import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { useCartStore } from "@/store/useCartStore";
 
 const KEYS = [
   { r: 188, c: "#8fae9a", note: "C" },
@@ -24,7 +24,7 @@ export function Xylophone({ className }: { className?: string }) {
   const strike = (i: number) => {
     counter.current += 1;
     setHit({ i, n: counter.current });
-    playXylophoneNote(i, useToyBoxStore.getState().soundEnabled);
+    playXylophoneNote(i, useCartStore.getState().soundEnabled);
   };
 
   const playTune = () => {

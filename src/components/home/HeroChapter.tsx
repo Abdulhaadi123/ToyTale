@@ -260,12 +260,12 @@ export function HeroChapter() {
                 </Button>
                 {/* only on phones do the buttons sit on the dark hills and need the light outline */}
                 <span className="hidden max-sm:inline-flex split:hidden">
-                  <Button href="/toys" variant="ghost-light" size="md">
+                  <Button href="/shop" variant="ghost-light" size="md">
                     Browse the toys
                   </Button>
                 </span>
                 <span className="hidden sm:inline-flex max-sm:split:inline-flex [@media(max-height:500px)]:hidden">
-                  <Button href="/toys" variant="ghost" size={roomy ? "lg" : "md"}>
+                  <Button href="/shop" variant="ghost" size={roomy ? "lg" : "md"}>
                     Browse the toys
                   </Button>
                 </span>

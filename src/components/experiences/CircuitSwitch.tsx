@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { playSwitchClick } from "@/lib/audio";
 import { cn } from "@/lib/cn";
-import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { useCartStore } from "@/store/useCartStore";
 
 /**
  * Volt's loop: battery, switch, bulb and fan in one circle. Open the loop
@@ -14,7 +14,7 @@ export function CircuitSwitch({ className }: { className?: string }) {
   const [fanIn, setFanIn] = useState(true);
   const closed = switchOn && fanIn;
 
-  const sound = () => useToyBoxStore.getState().soundEnabled;
+  const sound = () => useCartStore.getState().soundEnabled;
   const flip = () => {
     playSwitchClick(sound());
     setSwitchOn((v) => !v);

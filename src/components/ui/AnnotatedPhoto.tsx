@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import type { ToyProduct } from "@/data/toys";
 import { mapPoint } from "@/lib/product";
+import { productOf } from "@/data/catalog";
 import { ProductMedia } from "@/components/product/ProductMedia";
 
 const clampPct = (v: number) => Math.min(93, Math.max(7, v));
@@ -28,7 +29,7 @@ export function AnnotatedPhoto({
     <div className={cn("grid gap-8", className)}>
       <div className="relative">
         <ProductMedia
-          toy={toy}
+          product={productOf(toy)}
           sizes={sizes}
           className="rounded-[2.4rem] shadow-paper ring-1 ring-ink/5"
         />

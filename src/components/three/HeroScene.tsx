@@ -5,7 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Float, Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { playKnock } from "@/lib/audio";
-import { useToyBoxStore } from "@/store/useToyBoxStore";
+import { useCartStore } from "@/store/useCartStore";
 import { HandNote } from "@/components/ui/HandNote";
 import { StageCanvas } from "./StageCanvas";
 import { getMats, type Mats } from "./materials";
@@ -151,7 +151,7 @@ function Letters({
     s.vx = (i - 3) * 0.25;
     s.vrz += (i % 2 ? -1 : 1) * 3 * strength;
     s.vrx += 1.5 * strength;
-    playKnock(useToyBoxStore.getState().soundEnabled, 0.75 + i * 0.09);
+    playKnock(useCartStore.getState().soundEnabled, 0.75 + i * 0.09);
   };
 
   useFrame((state, delta) => {

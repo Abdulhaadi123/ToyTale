@@ -1,4 +1,4 @@
-import type { ToyProduct } from "@/data/toys";
+import type { CardShape } from "@/data/toys";
 import { cn } from "@/lib/cn";
 import { wash } from "@/lib/color";
 import { SHAPE_BOX, SHAPE_RADIUS } from "@/lib/shapes";
@@ -8,19 +8,21 @@ import { SHAPE_BOX, SHAPE_RADIUS } from "@/lib/shapes";
  * transition, so a stage can morph from one toy's shape to the next.
  */
 export function StageShape({
-  toy,
+  shape,
+  tint,
   className,
   scale = 1,
   strength = 38,
 }: {
-  toy: ToyProduct;
+  shape: CardShape;
+  tint: string;
   className?: string;
   /** multiply the box (1 = default) */
   scale?: number;
   /** how much of the toy's colour is kept (the rest is paper) */
   strength?: number;
 }) {
-  const box = SHAPE_BOX[toy.shape];
+  const box = SHAPE_BOX[shape];
   return (
     <span
       aria-hidden="true"
@@ -31,8 +33,8 @@ export function StageShape({
       style={{
         width: `${box.w * scale}%`,
         height: `${box.h * scale}%`,
-        background: wash(toy.tintHex, strength),
-        borderRadius: SHAPE_RADIUS[toy.shape],
+        background: wash(tint, strength),
+        borderRadius: SHAPE_RADIUS[shape],
       }}
     />
   );

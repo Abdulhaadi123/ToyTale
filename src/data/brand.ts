@@ -1,16 +1,18 @@
+import { PAGE_LABELS } from "./nav";
+
 /**
- * Brand-level content: navigation, principles, social links.
+ * Brand-level content: story principles and social links.
  *
- * Social links are deliberately EMPTY. Paste your real profile URLs here and the
- * chips in the footer / finale turn into live links. Until then they render as
- * "soon" so the site never points visitors at a wrong account.
+ * Social links are deliberately EMPTY. Paste your real profile URLs here and they appear
+ * in the footer and the menu. Until then nothing is shown, so the site never points
+ * visitors at a wrong account.
  */
 
 export const BRAND = {
   name: "ToyTale",
   tagline: "Toys that start the story.",
   description:
-    "ToyTale is an interactive storybook shop for wooden, tactile, screen-free toys — from a baby's first grasp to a ten-year-old's first circuit. Meet the characters, play with the toys, then drag your favourites into the Toy Box.",
+    "ToyTale is an online toy store in Pakistan for educational, STEM, Montessori and wooden toys, from a baby's first rattle to a teenager's first robot. Cash on delivery across Pakistan.",
   ageRange: "Ages 0–14",
 } as const;
 
@@ -27,81 +29,10 @@ export const SOCIALS: SocialLink[] = [
   { id: "pinterest", label: "Pinterest", url: null },
 ];
 
-export interface NavItem {
-  href: string;
-  label: string;
-  blurb: string;
-  num: string;
-  toyId: string;
-}
-
-export const NAV_PRIMARY: NavItem[] = [
-  {
-    href: "/toys",
-    label: "The Shelf",
-    blurb: "Every toy, laid out on the floor.",
-    num: "01",
-    toyId: "rainbow-stacker",
-  },
-  {
-    href: "/characters",
-    label: "The Cast",
-    blurb: "Six toys, six personalities.",
-    num: "02",
-    toyId: "coding-bot",
-  },
-  {
-    href: "/world",
-    label: "Play Room",
-    blurb: "Touch everything. Nothing breaks.",
-    num: "03",
-    toyId: "wooden-rocket",
-  },
-  {
-    href: "/our-story",
-    label: "Our Story",
-    blurb: "Why every toy needs a first line.",
-    num: "04",
-    toyId: "sensory-cube",
-  },
-  {
-    href: "/stories",
-    label: "Stories",
-    blurb: "Play ideas and tall tales.",
-    num: "05",
-    toyId: "solar-puzzle",
-  },
-  {
-    href: "/gallery",
-    label: "Picture Book",
-    blurb: "Tap through the toys, story-style.",
-    num: "06",
-    toyId: "circuit-lab",
-  },
-];
-
-export const NAV_SECONDARY: { href: string; label: string }[] = [
-  { href: "/faq", label: "Questions" },
-  { href: "/contact", label: "Say hello" },
-];
-
-/** Human page names, used by the header and the page-turn transition. */
-export const PAGE_NAMES: Record<string, string> = {
-  "/": "The Story",
-  "/toys": "The Shelf",
-  "/characters": "The Cast",
-  "/world": "Play Room",
-  "/our-story": "Our Story",
-  "/stories": "Stories",
-  "/gallery": "Picture Book",
-  "/faq": "Questions",
-  "/contact": "Say hello",
-};
-
 export function pageNameFor(pathname: string): string {
-  if (PAGE_NAMES[pathname]) return PAGE_NAMES[pathname];
-  if (pathname.startsWith("/toys/")) return "The Shelf";
+  if (PAGE_LABELS[pathname]) return PAGE_LABELS[pathname];
   if (pathname.startsWith("/stories/")) return "Stories";
+  if (pathname.startsWith("/product/")) return "The Shop";
   return "ToyTale";
 }
 

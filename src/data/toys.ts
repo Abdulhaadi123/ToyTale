@@ -11,7 +11,6 @@
  */
 
 export type AgeGroupId = "0-3" | "3-8" | "8+";
-export type CurrencyCode = "USD" | "PKR";
 export type ToyVariant =
   | "rainbow"
   | "cube"
@@ -53,8 +52,6 @@ export interface ToyProduct {
   tagline: string;
   ageGroup: AgeGroupId;
   ageLabel: string;
-  priceUSD: number;
-  pricePKR: number;
   image: string;
   material: string;
   piecesLabel: string;
@@ -139,8 +136,6 @@ export const TOY_CATALOG: ToyProduct[] = [
     tagline: "A rainbow you can pick up.",
     ageGroup: "0-3",
     ageLabel: "6m – 3 yrs",
-    priceUSD: 34,
-    pricePKR: 9500,
     image: "/images/rainbow-stacker.jpg",
     material: "Beechwood, painted",
     piecesLabel: "5 nested arches",
@@ -212,8 +207,6 @@ export const TOY_CATALOG: ToyProduct[] = [
     tagline: "Something to turn on every side.",
     ageGroup: "0-3",
     ageLabel: "9m – 3 yrs",
-    priceUSD: 42,
-    pricePKR: 11800,
     image: "/images/sensory-cube.jpg",
     material: "Beechwood & cotton fabric",
     piecesLabel: "Gears, beads, loops & a mirror",
@@ -291,8 +284,6 @@ export const TOY_CATALOG: ToyProduct[] = [
     tagline: "T-minus five.",
     ageGroup: "3-8",
     ageLabel: "3 – 8 yrs",
-    priceUSD: 48,
-    pricePKR: 13500,
     image: "/images/wooden-rocket.jpg",
     material: "Beechwood, painted",
     piecesLabel: "5 stacking stages + a peg astronaut",
@@ -370,8 +361,6 @@ export const TOY_CATALOG: ToyProduct[] = [
     tagline: "A solar system with a handle.",
     ageGroup: "3-8",
     ageLabel: "3 – 8 yrs",
-    priceUSD: 39,
-    pricePKR: 10900,
     image: "/images/solar-puzzle.jpg",
     material: "Hardwood, painted",
     piecesLabel: "9 painted spheres + carved tray",
@@ -449,8 +438,6 @@ export const TOY_CATALOG: ToyProduct[] = [
     tagline: "Close the loop. Light the bulb.",
     ageGroup: "8+",
     ageLabel: "8 – 14 yrs",
-    priceUSD: 54,
-    pricePKR: 15100,
     image: "/images/circuit-lab.jpg",
     material: "Beechwood base, brass nuts",
     piecesLabel: "Snap-together modules on wooden bases",
@@ -528,8 +515,6 @@ export const TOY_CATALOG: ToyProduct[] = [
     tagline: "Program it with your hands.",
     ageGroup: "8+",
     ageLabel: "8 – 12 yrs",
-    priceUSD: 79,
-    pricePKR: 22100,
     image: "/images/coding-bot.jpg",
     material: "Beechwood shell, wooden command tiles",
     piecesLabel: "Bot + wooden command tiles",

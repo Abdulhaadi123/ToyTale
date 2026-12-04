@@ -23,7 +23,7 @@ export function WorldStage() {
 
   const select = (id: string) => {
     const toy = toyById(id);
-    if (toy) go(`/toys/${toy.slug}`);
+    if (toy) go(`/product/${toy.slug}`);
   };
 
   const fallback = (
@@ -31,7 +31,7 @@ export function WorldStage() {
       <div>
         <p className="story-voice text-3xl">The playroom needs WebGL.</p>
         <p className="mt-3 text-ink-soft">Everything below still works, and the toys have their own pages.</p>
-        <TLink href="/toys" className="mt-5 inline-block rounded-full bg-ink px-6 py-3 font-display font-bold text-bone">
+        <TLink href="/shop" className="mt-5 inline-block rounded-full bg-ink px-6 py-3 font-display font-bold text-bone">
           Browse the shelf
         </TLink>
       </div>
