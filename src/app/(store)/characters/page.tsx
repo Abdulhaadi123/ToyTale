@@ -42,7 +42,7 @@ export default function CharactersPage() {
                 className="flex flex-col rounded-[2.6rem] p-8 shadow-lift"
                 style={{ backgroundColor: c.tintHex }}
               >
-                <p className="eyebrow text-ink/65">
+                <p className="eyebrow text-ink/85">
                   Collection {c.number} · Ages {c.id}
                 </p>
                 <h3 className="display-lg mt-3" style={{ fontSize: "clamp(2.4rem, 4vw, 3.6rem)" }}>

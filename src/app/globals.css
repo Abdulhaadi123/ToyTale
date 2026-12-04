@@ -13,7 +13,7 @@
   --color-ink: #1b2742;
   --color-ink-deep: #111a30;
   --color-ink-soft: #46536f;
-  --color-clay: #c8553d;
+  --color-clay: #bc5039;
   --color-clay-deep: #98382a;
   --color-mustard: #e3a53b;
   --color-sage: #8aab94;
@@ -567,15 +567,13 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
   animation-play-state: paused;
 }
 
-/* Product cards drift up into place as they scroll into view. Pure CSS (a scroll-driven animation), so it works
+/* Product cards drift up into place as they scroll into view (movement only, so text is never see-through). Pure CSS (a scroll-driven animation), so it works
    on filtered and "load more" lists with no JavaScript, and simply does nothing where it isn't supported. */
 @keyframes card-in {
   from {
-    opacity: 0;
     transform: translateY(44px) scale(0.965);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }

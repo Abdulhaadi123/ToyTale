@@ -92,6 +92,7 @@ export function ProductBuyPanel({ product: base, extra }: { product: ProductSumm
 
       {/* phones: a slim bar so you never have to scroll back up to buy */}
       <div
+        inert={!past || undefined}
         aria-hidden={!past || undefined}
         className={cn(
           "fixed inset-x-0 bottom-0 z-[56] border-t border-ink/10 bg-bone/96 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_30px_-12px_rgba(27,39,66,0.25)] backdrop-blur-md transition-transform duration-500 ease-out-expo lg:hidden",

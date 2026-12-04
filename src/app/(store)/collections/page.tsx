@@ -33,7 +33,7 @@ export default function CollectionsPage() {
                 >
                   <div className="flex items-start justify-between gap-6">
                     <div className="min-w-0">
-                      <p className="eyebrow text-ink/65">{c.kicker}</p>
+                      <p className="eyebrow text-ink/85">{c.kicker}</p>
                       <h2 className="display-md mt-3 group-hover:underline group-hover:underline-offset-4">{c.name}</h2>
                     </div>
                     <div className="h-24 w-24 shrink-0 rounded-[1.6rem] bg-bone/55 p-2 transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-105 sm:h-28 sm:w-28">
@@ -41,7 +41,7 @@ export default function CollectionsPage() {
                     </div>
                   </div>
                   <p className="body mt-5 max-w-[46ch] text-ink/80">{c.blurb}</p>
-                  <p className="story-voice mt-3 text-[1.1rem] leading-snug text-ink/65">{c.storyLine}</p>
+                  <p className="story-voice mt-3 text-[1.1rem] leading-snug text-ink/85">{c.storyLine}</p>
                   <div className="mt-auto flex items-end justify-between gap-4 pt-8">
                     <ul className="flex -space-x-3" aria-label="A few toys in this collection">
                       {items.slice(0, 4).map((p) => (

@@ -20,7 +20,7 @@ export function LearnBlock() {
     <section className="bg-bone section-y-sm" aria-labelledby="learn-title">
       <div className="page-container grid items-start gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-16">
         <div className="rounded-[2.4rem] bg-sage/35 p-8 sm:p-10 lg:sticky lg:top-[calc(var(--chrome-offset)+0.75rem)]">
-          <p className="eyebrow text-ink/70">Educational toys</p>
+          <p className="eyebrow text-ink/85">Educational toys</p>
           <h2 id="learn-title" className="display-md mt-5">Learning that feels like play.</h2>
           <p className="body mt-5 text-ink/80">
             The best learning toys never feel like homework. Browse {total} toys by what they help a child practise, then pick the one that matches what they are curious about today.

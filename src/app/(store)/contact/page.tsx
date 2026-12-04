@@ -26,7 +26,7 @@ export default function ContactPage() {
         <div className="min-w-0">
           <ContactForm />
         </div>
-        <aside className="space-y-6">
+        <div className="space-y-6">
           <div className="rounded-[2rem] bg-bone p-7 shadow-paper ring-1 ring-ink/5">
             <h2 className="display-sm">Reach us directly</h2>
             <ul className="mt-5 space-y-4 text-[0.97rem]">
@@ -70,7 +70,7 @@ export default function ContactPage() {
               </li>
             </ul>
           </div>
-        </aside>
+        </div>
       </section>
     </>
   );

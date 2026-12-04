@@ -67,7 +67,7 @@ const PILLARS = [
 
 function Tag({ n, children, light }: { n: number; children: React.ReactNode; light?: boolean }) {
   return (
-    <p className={cn("eyebrow flex items-center gap-3", light ? "text-bone/70" : "text-ink/70")} data-reveal>
+    <p className={cn("eyebrow flex items-center gap-3", light ? "text-bone/80" : "text-ink/85")} data-reveal>
       <span className={cn("grid h-8 min-w-8 place-items-center rounded-full px-2 font-display text-[0.8rem] font-extrabold tracking-normal", light ? "bg-mustard text-ink" : "bg-ink text-bone")}>{String(n).padStart(2, "0")}</span>
       {children}
     </p>
@@ -98,7 +98,7 @@ function ShopStrip({ eyebrow, title, href, cta, products, dark }: { eyebrow: str
     <div className="page-container pb-[var(--section-y)]">
       <div className={cn("flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-t pt-10", dark ? "border-bone/20" : "border-ink/15")}>
         <div>
-          <p className={cn("eyebrow", dark ? "text-bone/70" : "text-ink/70")}>{eyebrow}</p>
+          <p className={cn("eyebrow", dark ? "text-bone/80" : "text-ink/85")}>{eyebrow}</p>
           <h3 className="display-sm mt-2" style={{ ["--fs" as string]: "clamp(1.4rem, 2.2vw, 1.9rem)" }}>{title}</h3>
         </div>
         <TLink href={href} className="group inline-flex items-center gap-2 font-display font-bold underline-offset-4 hover:underline">
@@ -260,7 +260,7 @@ export default function AboutPage() {
                 <div key={c.id} className="grid gap-10 rounded-[3rem] p-8 shadow-lift sm:p-12 lg:grid-cols-[1.2fr_1fr] lg:gap-14" style={{ backgroundColor: c.tintHex }} data-reveal>
                   <div className="flex flex-col justify-between gap-8">
                     <div>
-                      <p className="eyebrow text-ink/65">
+                      <p className="eyebrow text-ink/85">
                         Chapter {c.number} · {c.kicker}
                       </p>
                       <h3 className="display-xl mt-3" style={{ fontSize: "clamp(2.6rem, 6vw, 5.4rem)" }}>
@@ -283,7 +283,7 @@ export default function AboutPage() {
                             <Image src={t.image} alt="" fill sizes="150px" className="object-cover mix-blend-multiply" />
                           </span>
                           <span className="mt-3 block font-display text-xl font-extrabold">{t.character.name}</span>
-                          <span className="story-voice block text-lg leading-tight text-ink/70">{t.character.role}</span>
+                          <span className="story-voice block text-lg leading-tight text-ink/85">{t.character.role}</span>
                         </TLink>
                       </li>
                     ))}

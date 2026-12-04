@@ -118,7 +118,7 @@ export function CharacterQuiz() {
               <Image src={winner.image} alt={`${winner.name}, photographed`} fill sizes="300px" className="object-cover mix-blend-multiply" />
             </div>
             <div>
-              <p className="eyebrow text-ink/65">You&rsquo;re most like…</p>
+              <p className="eyebrow text-ink/85">You&rsquo;re most like…</p>
               <h3 className="display-xl" style={{ fontSize: "clamp(3.6rem, 9vw, 7rem)" }}>
                 {winner.character.name}
               </h3>

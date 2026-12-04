@@ -24,10 +24,10 @@ export function AgeTiles() {
             return (
               <li key={a.id}>
                 <TLink href={`/shop?age=${a.id}`} className="group flex h-full flex-col rounded-[1.75rem] p-5 shadow-paper ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-6" style={{ backgroundColor: a.tint }}>
-                  <span className="font-display text-[2.4rem] font-extrabold leading-none tracking-tight sm:text-[2.8rem]" style={{ color: a.accent }}>
+                  <span className="font-display text-[2.4rem] font-extrabold leading-none tracking-tight sm:text-[2.8rem]" style={{ color: `color-mix(in srgb, ${a.accent} 72%, #1b2742)` }}>
                     {a.short.replace(" yrs", "").replace(" yr", "")}
                   </span>
-                  <span className="mt-1.5 font-display text-sm font-bold uppercase tracking-wider text-ink/70">{a.id === "0-1" ? "year" : "years"}</span>
+                  <span className="mt-1.5 font-display text-sm font-bold uppercase tracking-wider text-ink/85">{a.id === "0-1" ? "year" : "years"}</span>
                   <span className="mt-4 flex-1 text-[0.92rem] leading-snug text-ink/80">{COPY[a.id]}</span>
                   <span className="mt-4 text-sm font-bold">{n} toys →</span>
                 </TLink>

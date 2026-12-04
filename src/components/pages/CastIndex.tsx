@@ -72,7 +72,7 @@ export function CastIndex() {
               <p className="font-display text-xl font-extrabold">{toy.name}</p>
               <p className="story-voice text-xl text-ink-soft">{toy.tagline}</p>
             </div>
-            <span className="rounded-full px-3 py-1 text-xs font-bold text-bone" style={{ backgroundColor: toy.accentHex }}>
+            <span className="rounded-full px-3 py-1 text-xs font-bold text-bone" style={{ backgroundColor: `color-mix(in srgb, ${toy.accentHex} 84%, #1b2742)` }}>
               Ages {toy.ageLabel}
             </span>
           </div>

@@ -68,7 +68,7 @@ export function AnnotatedPhoto({
           Look closer · {open + 1} of {toy.hotspots.length}
         </p>
         <div key={spot.label} className="fade-up">
-          <h4 className="mt-3 font-display text-2xl font-extrabold leading-tight">{spot.label}</h4>
+          <h3 className="mt-3 font-display text-2xl font-extrabold leading-tight">{spot.label}</h3>
           <p className="mt-3 max-w-[44ch] leading-relaxed text-ink-soft">{spot.note}</p>
         </div>
       </div>

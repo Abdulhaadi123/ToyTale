@@ -34,7 +34,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
         title={c.name}
         intro={
           <>
-            {c.blurb} <span className="story-voice text-ink/60">{c.storyLine}</span>
+            {c.blurb} <span className="story-voice text-ink/80">{c.storyLine}</span>
           </>
         }
         tint={c.tint}

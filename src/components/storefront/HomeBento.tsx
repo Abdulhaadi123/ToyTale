@@ -65,7 +65,7 @@ export function HomeBento() {
           {/* new arrivals */}
           <Tile href="/shop?sort=newest" label="New arrivals" className="min-h-[11rem] bg-sage/60 lg:col-span-2 lg:row-span-2 lg:min-h-0">
             <span className="relative z-10 flex flex-col p-5">
-              <span className="eyebrow text-ink/70">Just in</span>
+              <span className="eyebrow text-ink/85">Just in</span>
               <span className="display-sm mt-1.5" style={{ ["--fs" as string]: "clamp(1.2rem, 1.7vw, 1.55rem)" }}>New arrivals</span>
             </span>
             <span aria-hidden="true" className="absolute bottom-4 left-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-ink text-bone transition-transform duration-300 group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" /></span>
@@ -75,7 +75,7 @@ export function HomeBento() {
           {/* the offer */}
           <Tile href="/shop?sale=1" label="Offers: 10% off your first order with code WELCOME10" className="min-h-[11rem] bg-mustard lg:col-span-2 lg:row-span-2 lg:min-h-0">
             <span className="relative z-10 flex w-full flex-col p-5">
-              <span className="eyebrow text-ink/70">Welcome offer</span>
+              <span className="eyebrow text-ink">Welcome offer</span>
               <span className="mt-2 flex items-baseline gap-1.5">
                 <span className="font-display text-[clamp(2.8rem,4.4vw,3.9rem)] font-extrabold leading-none tracking-tight">10%</span>
                 <span className="font-display text-xl font-extrabold">off</span>

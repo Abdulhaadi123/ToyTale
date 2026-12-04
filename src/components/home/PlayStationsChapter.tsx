@@ -126,24 +126,24 @@ export function PlayStationsChapter({ eyebrow = "Chapter 05 · Play beyond imagi
               >
                 <header className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="eyebrow text-ink/60">
+                    <p className="eyebrow text-ink/85">
                       Station {i + 1} · Ages {toy.ageLabel}
                     </p>
                     <h3 className="display-md mt-1.5">{s.title}</h3>
                   </div>
                   <span
                     className="grid h-12 w-12 shrink-0 place-items-center rounded-full font-display text-lg font-extrabold text-bone"
-                    style={{ backgroundColor: toy.accentHex }}
+                    style={{ backgroundColor: `color-mix(in srgb, ${toy.accentHex} 84%, #1b2742)` }}
                   >
                     {i + 1}
                   </span>
                 </header>
-                <p className="story-voice mt-1 text-[1.25rem] leading-snug text-ink/70">{s.tip}</p>
+                <p className="story-voice mt-1 text-[1.25rem] leading-snug text-ink/85">{s.tip}</p>
                 <div className="mt-3 min-h-0 flex-1">
                   <Body />
                 </div>
                 <footer className="mt-3 flex items-center justify-between gap-3 border-t border-ink/10 pt-3 text-sm">
-                  <span className="text-ink/70">The real toy: {toy.name}</span>
+                  <span className="text-ink/85">The real toy: {toy.name}</span>
                   <TLink
                     href={`/product/${toy.slug}`}
                     className="group inline-flex items-center gap-1.5 font-display font-bold underline-offset-4 hover:underline"

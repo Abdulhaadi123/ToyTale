@@ -168,7 +168,7 @@ export function CharactersChapter({ eyebrow = "Chapter 03 · Meet the characters
               <div className="flex items-center gap-3">
                 <span
                   className="eyebrow rounded-full px-3 py-1.5 text-bone"
-                  style={{ backgroundColor: toy.accentHex }}
+                  style={{ backgroundColor: `color-mix(in srgb, ${toy.accentHex} 84%, #1b2742)` }}
                 >
                   Ages {toy.ageLabel}
                 </span>

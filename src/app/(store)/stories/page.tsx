@@ -37,10 +37,10 @@ export default function StoriesPage() {
           data-reveal
         >
           <div>
-            <p className="eyebrow text-ink/65">Story No. {lead.no} · {lead.readMins} min read</p>
+            <p className="eyebrow text-ink/85">Story No. {lead.no} · {lead.readMins} min read</p>
             <h2 className="display-lg mt-4">{lead.title}</h2>
             <p className="story-voice mt-5 text-[1.7rem] leading-snug">{lead.dek}</p>
-            <p className="eyebrow mt-6 text-ink/65">{lead.kicker}</p>
+            <p className="eyebrow mt-6 text-ink/85">{lead.kicker}</p>
             <div className="mt-8">
               <Button href={`/stories/${lead.slug}`} variant="ink" data-cursor="Read">
                 Read this story

@@ -27,7 +27,7 @@ export function CollectionsBlock() {
             return (
               <li key={c.id}>
                 <TLink href={`/collections/${c.id}`} className="group flex h-full flex-col overflow-hidden rounded-[2.2rem] p-7 shadow-paper ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-8" style={{ backgroundColor: c.tint }}>
-                  <p className="eyebrow text-ink/70">{c.kicker}</p>
+                  <p className="eyebrow text-ink/85">{c.kicker}</p>
                   <h3 className="display-md mt-3">{c.name}</h3>
                   <p className="mt-3 line-clamp-3 text-[0.95rem] leading-relaxed text-ink/80">{c.blurb}</p>
                   <div className="mt-7 flex -space-x-5 pt-1">

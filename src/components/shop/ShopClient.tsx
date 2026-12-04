@@ -156,6 +156,7 @@ export function ShopClient({ lockedCats, restrictIds, emptyHint }: ShopClientPro
           </div>
         ) : (
           <>
+            <h2 className="sr-only">Products</h2>
             <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:gap-x-8" aria-label="Products">
               {visible.map((p, i) => (
                 <li key={p.id} className="card-in min-w-0 [content-visibility:auto] [contain-intrinsic-size:auto_26rem]">

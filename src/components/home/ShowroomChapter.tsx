@@ -171,7 +171,7 @@ export function ShowroomChapter({ eyebrow = "Chapter 04 · The showroom", title 
                 <span
                   aria-hidden="true"
                   className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: toy.accentHex }}
+                  style={{ backgroundColor: `color-mix(in srgb, ${toy.accentHex} 84%, #1b2742)` }}
                 />
                 No. {toy.no} · {chapter.kicker}
               </p>

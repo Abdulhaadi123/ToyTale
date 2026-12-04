@@ -82,7 +82,7 @@ function renderBlock(b: Block, i: number, accent: string, tint: string) {
     case "try":
       return (
         <aside key={i} className="my-12 rounded-[2rem] p-7" style={{ backgroundColor: tint }} data-reveal>
-          <p className="eyebrow text-ink/65">{b.title}</p>
+          <p className="eyebrow text-ink/85">{b.title}</p>
           <p className="mt-2 text-[1.15rem] leading-relaxed">{b.text}</p>
         </aside>
       );
@@ -109,7 +109,7 @@ export default async function StoryPage({
       <header className="pb-[var(--section-y-sm)] pt-[calc(var(--safe-top)+3rem)]" style={{ backgroundColor: story.tintHex }}>
         <div className="page-container grid items-center gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
           <div>
-            <p className="eyebrow text-ink/65" data-reveal>
+            <p className="eyebrow text-ink/85" data-reveal>
               <TLink href="/stories" className="underline-offset-4 hover:underline">
                 Stories
               </TLink>{" "}
@@ -121,7 +121,7 @@ export default async function StoryPage({
             <p className="story-voice mt-6 max-w-2xl text-[clamp(1.6rem,2.6vw,2.2rem)] leading-snug" data-reveal>
               {story.dek}
             </p>
-            <p className="eyebrow mt-6 text-ink/65" data-reveal>
+            <p className="eyebrow mt-6 text-ink/85" data-reveal>
               {story.kicker}
             </p>
           </div>

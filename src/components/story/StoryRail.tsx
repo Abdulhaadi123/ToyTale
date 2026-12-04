@@ -30,7 +30,7 @@ export function StoryRail({ chapters = STORY_CHAPTERS, label = "Story chapters",
 
   return (
     <>
-      <nav aria-label={label} aria-hidden={hidden || undefined} className={cn("fixed right-4 top-1/2 z-[52] hidden -translate-y-1/2 transition-opacity duration-500 lg:block xl:right-7", hidden && "pointer-events-none opacity-0")}>
+      <nav aria-label={label} inert={hidden || undefined} aria-hidden={hidden || undefined} className={cn("fixed right-4 top-1/2 z-[52] hidden -translate-y-1/2 transition-opacity duration-500 lg:block xl:right-7", hidden && "pointer-events-none opacity-0")}>
         <ol className="flex flex-col items-end gap-1.5 rounded-full bg-bone/80 px-2 py-3 shadow-paper ring-1 ring-ink/10 backdrop-blur-md">
           {chapters.map((label, i) => {
             const n = i + 1;
