@@ -73,7 +73,14 @@ export function HomeHero() {
   const picks = PICKS.map((id) => PRODUCT_BY_ID[id]).filter(Boolean);
 
   return (
-    <section ref={sectionRef} id="top" aria-labelledby="home-title" className={reduce ? "relative h-[100svh]" : "relative h-[140svh] split:h-[165svh]"}>
+    <section
+      ref={sectionRef}
+      id="top"
+      data-hero
+      data-go={introDone ? "" : undefined}
+      aria-labelledby="home-title"
+      className={reduce ? "relative h-[100svh]" : "relative h-[140svh] split:h-[165svh]"}
+    >
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden split:block">
         {/* ---------- sky ---------- */}
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #a9cade 0%, #cfe0e1 38%, #f2e3c6 72%, #f6d9b4 100%)" }} />
@@ -110,23 +117,21 @@ export function HomeHero() {
         <div className="relative z-10 shrink-0 split:pointer-events-none split:absolute split:inset-0" style={{ opacity: "calc(1 - var(--p, 0) * 2.4)", transform: "translateY(calc(var(--p, 0) * -64px))" }}>
           <div className="page-container flex flex-col justify-end pb-[calc(clamp(8rem,22svh,15rem)+0.5rem)] split:h-full split:justify-center split:pb-[calc(clamp(8rem,22svh,15rem)*0.62)] split:pt-[calc(var(--safe-top)+0.5rem)]">
             <div className="max-w-[34rem] text-ink split:max-w-[min(38rem,calc(48vw-var(--gutter)))]">
-              <p className="eyebrow mb-5 hidden text-ink-soft sm:block [@media(max-height:500px)]:hidden" data-reveal data-reveal-start="top 100%" data-reveal-delay="0.1">
+              {/* The opening words use a plain CSS entrance (not the GSAP reveals), so the headline paints with the first frame. */}
+              <p className="eyebrow rise mb-5 hidden text-ink-soft sm:block [@media(max-height:500px)]:hidden" style={{ ["--d" as string]: "0.1s" }}>
                 Educational toys · delivered across Pakistan
               </p>
               <h1
                 id="home-title"
-                className="font-display font-extrabold leading-[0.95] tracking-tight"
-                style={{ fontSize: "clamp(2.5rem, min(6vw, 10.5svh), 6.2rem)", fontStretch: "84%" }}
-                data-reveal="lines"
-                data-reveal-start="top 100%"
-                data-reveal-delay="0.15"
+                className="rise font-display font-extrabold leading-[0.95] tracking-tight"
+                style={{ fontSize: "clamp(2.5rem, min(6vw, 10.5svh), 6.2rem)", fontStretch: "84%", ["--d" as string]: "0.15s" }}
               >
                 Toys that make children curious.
               </h1>
-              <p className="story-voice mt-6 max-w-[34ch] text-[clamp(1.15rem,1rem+0.45vw,1.5rem)] leading-snug text-ink-soft [@media(max-height:500px)]:hidden" data-reveal data-reveal-start="top 100%" data-reveal-delay="0.45">
+              <p className="rise story-voice mt-6 max-w-[34ch] text-[clamp(1.15rem,1rem+0.45vw,1.5rem)] leading-snug text-ink-soft [@media(max-height:500px)]:hidden" style={{ ["--d" as string]: "0.35s" }}>
                 Educational, STEM, Montessori and wooden toys for ages 0 to 14. Cash on delivery, free delivery over {formatPKR(STORE.freeShippingThreshold)}.
               </p>
-              <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-3 sm:gap-4 [@media(max-height:500px)]:mt-5" data-reveal data-reveal-start="top 100%" data-reveal-delay="0.6">
+              <div className="rise pointer-events-auto mt-8 flex flex-wrap items-center gap-3 sm:gap-4 [@media(max-height:500px)]:mt-5" style={{ ["--d" as string]: "0.5s" }}>
                 <Button href="/shop" variant="mustard" size={roomy ? "lg" : "md"} icon={roomy ? <ArrowRight className="h-5 w-5" /> : undefined} data-cursor="Shop">
                   Shop all toys
                 </Button>
@@ -136,7 +141,7 @@ export function HomeHero() {
                   </Button>
                 </span>
               </div>
-              <ul className="pointer-events-auto mt-6 hidden flex-wrap gap-x-6 gap-y-2 text-[0.88rem] font-semibold text-ink/80 sm:flex [@media(max-height:560px)]:hidden" data-reveal data-reveal-start="top 100%" data-reveal-delay="0.75">
+              <ul className="rise pointer-events-auto mt-6 hidden flex-wrap gap-x-6 gap-y-2 text-[0.88rem] font-semibold text-ink/80 sm:flex [@media(max-height:560px)]:hidden" style={{ ["--d" as string]: "0.65s" }}>
                 <li className="flex items-center gap-2"><Banknote className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> Cash on delivery</li>
                 <li className="flex items-center gap-2"><Truck className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> Delivery across Pakistan</li>
                 <li className="flex items-center gap-2"><RotateCcw className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> {STORE.returnWindowDays}-day returns</li>

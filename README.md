@@ -138,11 +138,26 @@ Shopping sections use the plain `SectionTitle`; only the story pages use the ani
 
 ### Performance notes
 
-- The story's GSAP, Lenis, custom cursor, page-turn transitions and 3D load only on story routes
-  (`isStoryRoute` in `src/data/nav.ts`); the shop navigates like a normal fast app.
+Measured on the production build (desktop, no throttling). Home LCP went from about 3.5 s to under 0.3 s and the
+shop/product pages ship about 70 KB less JavaScript than before.
+
+- **The headline paints with the first frame.** The home hero's words use a plain CSS entrance (`.rise`), not the GSAP
+  reveals, so they never wait for JavaScript. Page intros do the same.
+- **GSAP, Lenis, the custom cursor and the scroll reveals are separate chunks** (`StoryEffects`) that load after the
+  page is interactive. The full-screen menu and the buttons' magnetic pull fetch GSAP only when used. Cart, checkout,
+  account, sign-in and order tracking ("calm" pages, `CALM_ROUTES` in `src/data/nav.ts`) skip all of it.
+- **3D loads late and only where it pays off.** three.js (about 270 KB gzipped) is requested once the browser is idle,
+  only on pages with 3D, and the characters' viewer starts only when scrolled near. It is skipped entirely (flat
+  pictures instead) on data-saver, 2G, or very low-memory / low-core devices (`src/hooks/useWebGL.ts`).
+- **Links are fetched when someone is about to use them** (hover, focus, touch), not all at once when they scroll into
+  view. The shop page used to prefetch about 260 KB of page data on load.
+- **Light markup.** Star ratings are one CSS-masked element instead of five inline SVGs (about 190 KB less HTML and
+  about 1,300 fewer DOM nodes on the home page). Below-the-fold images are lazy; only above-the-fold ones are eager.
 - Catalog pages are statically generated. Filtering runs on small `ProductSummary` objects in the browser;
   long copy (`ProductDetail`) is loaded only by product pages.
 - Product art is procedural SVG, so 88 products add no image weight. Photos use `next/image` (AVIF/WebP).
+- Product cards ease in as they scroll into view with a CSS scroll-driven animation (no JavaScript, and ignored where
+  unsupported or when reduced motion is on).
 
 ## Accessibility & motion
 

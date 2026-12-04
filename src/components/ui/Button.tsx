@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap } from "@/lib/gsap";
 import { cn } from "@/lib/cn";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
 import { TLink } from "@/components/shell/Transition";
@@ -60,21 +59,30 @@ export function Button(props: ButtonProps) {
     children,
   } = props;
   const wrapRef = useRef<HTMLSpanElement>(null);
+  const gsapRef = useRef<typeof import("gsap").gsap | null>(null);
   const fine = useFinePointer();
   const reduce = useReducedMotion();
   const canPull = magnetic && fine && !reduce;
 
+  // GSAP is only fetched once a mouse actually comes near a button (it is usually cached by then).
+  const onEnter = () => {
+    if (!canPull || gsapRef.current) return;
+    void import("@/lib/gsap").then((m) => {
+      gsapRef.current = m.gsap;
+    });
+  };
   const onMove = (e: React.PointerEvent) => {
     const el = wrapRef.current;
-    if (!el || !canPull) return;
+    const gsap = gsapRef.current;
+    if (!el || !canPull || !gsap) return;
     const r = el.getBoundingClientRect();
     const x = (e.clientX - (r.left + r.width / 2)) * 0.22;
     const y = (e.clientY - (r.top + r.height / 2)) * 0.28;
     gsap.to(el, { x, y, duration: 0.4, ease: "power3.out", overwrite: "auto" });
   };
   const onLeave = () => {
-    if (!canPull) return;
-    gsap.to(wrapRef.current, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)" });
+    if (!canPull || !gsapRef.current) return;
+    gsapRef.current.to(wrapRef.current, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)" });
   };
 
   const classes = cn(
@@ -109,6 +117,7 @@ export function Button(props: ButtonProps) {
     <span
       ref={wrapRef}
       className="inline-block"
+      onPointerEnter={onEnter}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
     >

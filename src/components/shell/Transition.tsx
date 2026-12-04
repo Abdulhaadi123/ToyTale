@@ -172,28 +172,57 @@ export function TLink({ href, onClick, children, ...rest }: ComponentProps<typeo
   );
 }
 
-function TransitionLink({ go, href, onClick, children, ...rest }: ComponentProps<typeof Link> & { go: TransitionApi["go"] }) {
+/** Links are fetched when someone is about to use them (hover, focus or touch), not all at once when they scroll into view. */
+const warmed = new Set<string>();
+
+function TransitionLink({
+  go,
+  href,
+  onClick,
+  onPointerEnter,
+  onFocus,
+  onTouchStart,
+  children,
+  ...rest
+}: ComponentProps<typeof Link> & { go: TransitionApi["go"] }) {
+  const router = useRouter();
+  const url = typeof href === "string" ? href : (href.pathname ?? "/");
+  const external = /^(https?:)?\/\//.test(url) || url.startsWith("mailto:") || url.startsWith("tel:") || url.startsWith("#") || rest.target === "_blank";
+
+  const warm = () => {
+    if (external || warmed.has(url)) return;
+    warmed.add(url);
+    router.prefetch(url);
+  };
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
     if (e.defaultPrevented) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    const url = typeof href === "string" ? href : (href.pathname ?? "/");
-    if (
-      /^(https?:)?\/\//.test(url) ||
-      url.startsWith("mailto:") ||
-      url.startsWith("tel:") ||
-      url.startsWith("#") ||
-      rest.target === "_blank"
-    ) {
-      return;
-    }
+    if (external) return;
     e.preventDefault();
     go(url);
   };
 
   return (
-    <Link href={href} onClick={handleClick} {...rest}>
+    <Link
+      href={href}
+      prefetch={false}
+      onClick={handleClick}
+      onPointerEnter={(e) => {
+        onPointerEnter?.(e);
+        warm();
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        warm();
+      }}
+      onTouchStart={(e) => {
+        onTouchStart?.(e);
+        warm();
+      }}
+      {...rest}
+    >
       {children}
     </Link>
   );

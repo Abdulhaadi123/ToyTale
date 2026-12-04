@@ -45,7 +45,7 @@ export function HomeBento() {
           {/* the featured toy */}
           <Tile href={`/product/${featured.slug}`} label={`${featured.name}, ${formatPKR(price)}. Bestseller.`} className="col-span-2 aspect-[1/0.9] lg:col-span-4 lg:row-span-3 lg:aspect-auto">
             <span className="absolute inset-0">
-              <ProductMedia product={featured} sizes="(min-width: 1024px) 28rem, 92vw" eager className="!aspect-auto h-full w-full" />
+              <ProductMedia product={featured} sizes="(min-width: 1024px) 52rem, 92vw" className="!aspect-auto h-full w-full" />
             </span>
             <span className="absolute left-4 top-4 rounded-full bg-bone px-3.5 py-1.5 font-display text-[0.72rem] font-extrabold tracking-wide text-ink shadow-paper">Bestseller</span>
             <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-3 rounded-[1.4rem] bg-bone/95 py-3 pl-5 pr-3 shadow-lift backdrop-blur-sm">

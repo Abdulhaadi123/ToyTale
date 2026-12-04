@@ -5,8 +5,8 @@ import { ToyBoxProvider } from "@/components/cart/ToyBoxProvider";
 import { QuickLookProvider } from "@/components/product/QuickLook";
 import { CompareBar } from "./CompareBar";
 import { Loader } from "./Loader";
+import { LazyMenuOverlay } from "./LazyMenuOverlay";
 import { MainFrame } from "./MainFrame";
-import { MenuOverlay } from "./MenuOverlay";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { StoryEffects } from "./StoryEffects";
@@ -22,7 +22,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <QuickLookProvider>
           <Loader />
           <SiteHeader />
-          <MenuOverlay />
+          <LazyMenuOverlay />
           <MainFrame>{children}</MainFrame>
           <SiteFooter />
           <CartDock />

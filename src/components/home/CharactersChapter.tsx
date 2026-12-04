@@ -49,6 +49,10 @@ export function CharactersChapter({ eyebrow = "Chapter 03 · Meet the characters
   const fine = useFinePointer();
   const webgl = useWebGLSupport();
   const inView = useInView(stickyRef, "100px");
+  // The 3D viewer (its own WebGL context and chunk) only starts once the section is about a screen away.
+  const near = useInView(sectionRef, "900px");
+  const [armed, setArmed] = useState(false);
+  if (near && !armed) setArmed(true);
   const toy = TOY_CATALOG[active];
   const c = toy.character;
   useChapterMarker(sectionRef, 3, 7, "Meet the characters");
@@ -138,7 +142,7 @@ export function CharactersChapter({ eyebrow = "Chapter 03 · Meet the characters
               style={{ borderRadius: BACKDROP_RADIUS[toy.shape], backgroundColor: toy.tintHex }}
             />
             <div className="absolute inset-0" data-cursor={fine ? "Turn" : undefined}>
-              {webgl ? (
+              {webgl && armed ? (
                 <Boundary3D fallback={fallback}>
                   <ToyViewer
                     active={inView}
