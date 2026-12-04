@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, EyeOff } from "lucide-react";
-import { PRODUCTS } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { reviewsFor, type Review, type ReviewStatus } from "@/data/reviews";
 import { formatDate } from "@/lib/format";
 import { useAdminStore } from "@/store/useAdminStore";
@@ -10,10 +10,10 @@ import { RatingStars } from "@/components/ui/RatingStars";
 import { AdminPage, Card, Pager, Pill, SmallButton } from "./ui";
 
 const PER = 10;
-const NAME_BY_ID = Object.fromEntries(PRODUCTS.map((p) => [p.id, p.name]));
-const SAMPLE: Review[] = PRODUCTS.flatMap((p) => reviewsFor(p, 10));
-
 export function AdminReviews() {
+  const { products } = useCatalog();
+  const NAME_BY_ID = useMemo(() => Object.fromEntries(products.map((p) => [p.id, p.name])), [products]);
+  const SAMPLE: Review[] = useMemo(() => products.flatMap((p) => reviewsFor(p, 10)), [products]);
   const local = useAdminStore((s) => s.localReviews);
   const decisions = useAdminStore((s) => s.reviewStatus);
   const setStatus = useAdminStore((s) => s.setReviewStatus);
@@ -21,7 +21,7 @@ export function AdminReviews() {
   const [view, setView] = useState<"pending" | ReviewStatus | "all">("pending");
   const [page, setPage] = useState(1);
 
-  const all = useMemo(() => [...local, ...SAMPLE].map((r) => ({ ...r, status: decisions[r.id] ?? r.status })), [local, decisions]);
+  const all = useMemo(() => [...local, ...SAMPLE].map((r) => ({ ...r, status: decisions[r.id] ?? r.status })), [local, SAMPLE, decisions]);
   const count = (s: ReviewStatus) => all.filter((r) => r.status === s).length;
   const shown = useMemo(() => all.filter((r) => view === "all" || r.status === view).sort((a, b) => b.date.localeCompare(a.date)), [all, view]);
   const pages = Math.max(1, Math.ceil(shown.length / PER));

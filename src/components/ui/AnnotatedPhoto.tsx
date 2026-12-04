@@ -4,7 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import type { ToyProduct } from "@/data/toys";
 import { mapPoint } from "@/lib/product";
-import { productOf } from "@/data/catalog";
+import { useProductOf } from "@/components/backend/CatalogProvider";
 import { ProductMedia } from "@/components/product/ProductMedia";
 
 const clampPct = (v: number) => Math.min(93, Math.max(7, v));
@@ -22,6 +22,7 @@ export function AnnotatedPhoto({
   className?: string;
   sizes?: string;
 }) {
+  const productOf = useProductOf();
   const [open, setOpen] = useState(0);
   const spot = toy.hotspots[open] ?? toy.hotspots[0];
 

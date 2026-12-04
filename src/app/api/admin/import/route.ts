@@ -1,0 +1,18 @@
+import * as z from "zod";
+import { adminHandle } from "@/server/admin-route";
+import { revalidateCatalog } from "@/server/catalog";
+import { ok, readBody } from "@/server/http";
+import { importStarterData } from "@/server/seed";
+import { SETTINGS_TAG } from "@/server/settings";
+import { revalidateTag } from "next/cache";
+
+const schema = z.object({ samples: z.boolean().default(true), overwrite: z.boolean().default(false) });
+
+/** One-time import of the starter products, coupons and settings into Firestore. Running it again never undoes edits unless "overwrite" is on. */
+export const POST = adminHandle(async (req, _ctx, admin) => {
+  const options = await readBody(req, schema);
+  const result = await importStarterData(options, admin.email);
+  revalidateCatalog();
+  revalidateTag(SETTINGS_TAG, { expire: 0 });
+  return ok({ result });
+});

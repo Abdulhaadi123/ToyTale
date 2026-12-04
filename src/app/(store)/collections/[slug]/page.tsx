@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { COLLECTIONS, collectionById, productsInCollection } from "@/data/catalog";
+import { COLLECTIONS, collectionById } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
 import { ProductArt } from "@/components/product/art";
 import { PageIntro } from "@/components/shop/PageIntro";
 import { ShopClient } from "@/components/shop/ShopClient";
@@ -25,7 +26,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const c = collectionById(slug);
   if (!c) notFound();
-  const items = productsInCollection(c.id);
+  const items = (await getCatalog()).inCollection(c.id);
 
   return (
     <>

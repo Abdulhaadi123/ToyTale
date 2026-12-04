@@ -9,7 +9,7 @@ import { trapFocus } from "@/lib/focus";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
-import { productOf } from "@/data/catalog";
+import { useProductOf } from "@/components/backend/CatalogProvider";
 import { AddButton } from "@/components/cart/AddButton";
 import { ProductMedia } from "@/components/product/ProductMedia";
 import { LogoMark } from "@/components/ui/Logo";
@@ -26,6 +26,7 @@ const TOTAL = COUNT + 2; // cover + one frame per toy + outro
  * phone, a laptop and a tall monitor.
  */
 export function StoryViewer({ onClose, startAt = 0 }: { onClose: () => void; startAt?: number }) {
+  const productOf = useProductOf();
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(Math.min(Math.max(startAt, 0), TOTAL - 1));
   const [holdPaused, setHoldPaused] = useState(false);

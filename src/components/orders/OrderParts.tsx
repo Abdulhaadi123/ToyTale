@@ -2,7 +2,8 @@
 
 import { useMemo } from "react";
 import { Ban, Check, CircleDot, Landmark, MessageCircle } from "lucide-react";
-import { STORE, whatsappLink } from "@/data/store";
+import { useSettings } from "@/components/backend/CatalogProvider";
+import { isSampleBank, whatsappLinkFor } from "@/data/settings";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime, formatPKR } from "@/lib/format";
 import {
@@ -158,9 +159,10 @@ export function AddressBlock({ title, address, className }: { title: string; add
   );
 }
 
-/** The sample bank details shown when someone chooses bank transfer. Replace them in src/data/store.ts. */
+/** The shop's bank details, shown when someone chooses bank transfer. They are set in the admin under Store settings. */
 export function BankDetails({ reference, amount, className }: { reference?: string; amount?: number; className?: string }) {
-  const b = STORE.bank;
+  const settings = useSettings();
+  const b = settings.bank;
   const rows: [string, string][] = [
     ["Bank", b.bankName],
     ["Account title", b.accountTitle],
@@ -182,15 +184,16 @@ export function BankDetails({ reference, amount, className }: { reference?: stri
           </div>
         ))}
       </dl>
-      <p className="mt-4 rounded-xl bg-mustard/25 px-4 py-3 text-sm leading-relaxed">
-        These are sample details for the demo store. Replace them with the real account in <code className="rounded bg-ink/8 px-1.5 py-0.5 text-[0.82rem]">src/data/store.ts</code> before launch.
-      </p>
+      {isSampleBank(b) && (
+        <p className="mt-4 rounded-xl bg-mustard/25 px-4 py-3 text-sm leading-relaxed">These are sample details for the demo store. Do not send any money to this account.</p>
+      )}
     </div>
   );
 }
 
 export function WhatsAppReceiptLink({ orderNumber, className }: { orderNumber: string; className?: string }) {
-  const href = whatsappLink(`Hello ToyTale, I have paid for order ${orderNumber}. Here is my transfer receipt.`);
+  const settings = useSettings();
+  const href = whatsappLinkFor(settings, `Hello ${settings.name}, I have paid for order ${orderNumber}. Here is my transfer receipt.`);
   if (!href) return null;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={cn("inline-flex h-12 items-center gap-2.5 rounded-full bg-[#25d366] px-6 font-display font-bold text-white", className)}>

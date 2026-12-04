@@ -6,7 +6,7 @@ import confetti from "canvas-confetti";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { cn } from "@/lib/cn";
 import { TOY_CATALOG, toyById } from "@/data/toys";
-import { productOf } from "@/data/catalog";
+import { useProductOf } from "@/components/backend/CatalogProvider";
 import { AddButton } from "@/components/cart/AddButton";
 import { TLink } from "@/components/shell/Transition";
 
@@ -48,6 +48,7 @@ const QUESTIONS: { q: string; options: Option[] }[] = [
 
 /** Which ToyTale character is your child? (Or you.) Gloriously unscientific. */
 export function CharacterQuiz() {
+  const productOf = useProductOf();
   const [step, setStep] = useState(0);
   const [scores, setScores] = useState<Scores>({});
   const done = step >= QUESTIONS.length;

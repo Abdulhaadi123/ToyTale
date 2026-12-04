@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, Minus, Plus, RotateCcw, ShieldCheck, Truck, Wallet } from "lucide-react";
 import type { ProductSummary } from "@/data/catalog";
-import { STORE } from "@/data/store";
+import { useSettings } from "@/components/backend/CatalogProvider";
+import { standardDelivery } from "@/data/settings";
 import { cn } from "@/lib/cn";
 import { MAX_QTY } from "@/lib/commerce/pricing";
 import { formatPKR } from "@/lib/format";
@@ -104,6 +105,7 @@ export function BuyBox({
   compact?: boolean;
 }) {
   const router = useRouter();
+  const settings = useSettings();
   const [qty, setQty] = useState(1);
   const option = product.variants?.options.find((o) => o.id === variantId);
   const available = option?.stock !== undefined ? Math.min(option.stock, product.stock) : product.stock;
@@ -154,7 +156,7 @@ export function BuyBox({
         <li className="flex items-start gap-3">
           <Truck className="mt-0.5 h-5 w-5 shrink-0 text-sage-deep" />
           <span>
-            <strong className="font-display font-bold">Delivery across Pakistan.</strong> 3–5 working days, free over {formatPKR(STORE.freeShippingThreshold)}.
+            <strong className="font-display font-bold">Delivery across Pakistan.</strong> {standardDelivery(settings).eta}{settings.freeShippingThreshold > 0 ? `, free over ${formatPKR(settings.freeShippingThreshold)}` : ""}.
           </span>
         </li>
         <li className="flex items-start gap-3">
@@ -166,7 +168,7 @@ export function BuyBox({
         <li className="flex items-start gap-3">
           <RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-sage-deep" />
           <span>
-            <strong className="font-display font-bold">{STORE.returnWindowDays}-day returns</strong> on unused toys in their box.
+            <strong className="font-display font-bold">{settings.returnWindowDays}-day returns</strong> on unused toys in their box.
           </span>
         </li>
         {!compact && (

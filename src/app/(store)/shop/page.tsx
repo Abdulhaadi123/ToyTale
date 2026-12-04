@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CATEGORIES, PRODUCTS } from "@/data/catalog";
+import { CATEGORIES } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
 import { sortProducts } from "@/lib/commerce/filters";
 import { PageIntro } from "@/components/shop/PageIntro";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { ShopFallback } from "@/components/shop/ShopFallback";
 import { TLink } from "@/components/shell/Transition";
 
-export const metadata: Metadata = {
-  title: "Shop all toys",
-  description: `Browse ${PRODUCTS.length} educational, STEM, Montessori, wooden and creative toys for ages 0 to 14. Filter by age, price, brand and skill. Cash on delivery across Pakistan.`,
-  alternates: { canonical: "/shop" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { products } = await getCatalog();
+  return {
+    title: "Shop all toys",
+    description: `Browse ${products.length} educational, STEM, Montessori, wooden and creative toys for ages 0 to 14. Filter by age, price, brand and skill. Cash on delivery across Pakistan.`,
+    alternates: { canonical: "/shop" },
+  };
+}
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const PRODUCTS = (await getCatalog()).products;
   const first = sortProducts(PRODUCTS, "featured").slice(0, 24);
   return (
     <>

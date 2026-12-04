@@ -13,7 +13,7 @@ import {
   type AgeGroupId,
   type ToyProduct,
 } from "@/data/toys";
-import { productOf } from "@/data/catalog";
+import { useProductOf } from "@/components/backend/CatalogProvider";
 import { AddButton } from "@/components/cart/AddButton";
 import { ProductMedia } from "@/components/product/ProductMedia";
 import { Button } from "@/components/ui/Button";
@@ -71,6 +71,7 @@ function altFor(tile: Tile) {
 /* ---------------------------------------------------------------- story promo */
 
 function StoryPromo({ onPlay }: { onPlay: (frame: number) => void }) {
+  const productOf = useProductOf();
   return (
     <section aria-labelledby="story-mode-title" className="page-container">
       <div className="relative overflow-hidden rounded-[2.25rem] bg-ink text-bone sm:rounded-[3rem]">
@@ -148,6 +149,7 @@ function TileButton({
   className?: string;
   sizes: string;
 }) {
+  const productOf = useProductOf();
   return (
     <button
       type="button"
@@ -235,6 +237,7 @@ function SpreadBlock({
 
 /** The Picture Book: story mode up top, then a spread per toy, with a keyboard-friendly viewer. */
 export function GalleryClient() {
+  const productOf = useProductOf();
   const spreads = useMemo(() => buildSpreads(), []);
   const [filter, setFilter] = useState<"all" | AgeGroupId>("all");
   const [open, setOpen] = useState<number | null>(null);

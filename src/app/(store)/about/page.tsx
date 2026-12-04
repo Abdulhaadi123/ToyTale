@@ -4,7 +4,8 @@ import { ArrowRight, Brush, GraduationCap, Play, Sparkles, Sprout } from "lucide
 import { AGE_CHAPTERS, TOY_CATALOG } from "@/data/toys";
 import { ABOUT_CHAPTERS } from "@/data/about";
 import { HONESTY_NOTE, PRINCIPLES } from "@/data/brand";
-import { AGE_BANDS, BRANDS, CATEGORIES, PAL, PRODUCTS, productsInCategory, productsInCollection, type ProductSummary } from "@/data/catalog";
+import { AGE_BANDS, BRANDS, CATEGORIES, PAL, type ProductSummary } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
 import { BRAND } from "@/data/brand";
 import { sortProducts } from "@/lib/commerce/filters";
 import { getSiteUrl } from "@/lib/site";
@@ -118,13 +119,14 @@ function ShopStrip({ eyebrow, title, href, cta, products, dark }: { eyebrow: str
 
 const popular = (list: ProductSummary[]) => sortProducts(list.filter((p) => p.stock > 0), "popular");
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const catalog = await getCatalog();
   const site = getSiteUrl();
-  const woodenToys = popular(productsInCategory("wooden-toys"));
-  const screenFree = productsInCollection("screen-free-weekend").filter((p) => p.stock > 0);
-  const together = popular([...productsInCategory("board-games"), ...productsInCategory("pretend-play")]);
+  const woodenToys = popular(catalog.inCategory("wooden-toys"));
+  const screenFree = catalog.inCollection("screen-free-weekend").filter((p) => p.stock > 0);
+  const together = popular([...catalog.inCategory("board-games"), ...catalog.inCategory("pretend-play")]);
   const facts = [
-    { n: PRODUCTS.length, label: "toys on the shelf" },
+    { n: catalog.products.length, label: "toys on the shelf" },
     { n: CATEGORIES.length, label: "categories" },
     { n: AGE_BANDS.length, label: "age stages, 0 to 14+" },
     { n: BRANDS.length, label: "brands" },

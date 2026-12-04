@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { STORY_FRAMES } from "@/data/about";
-import { PRODUCT_BY_ID } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { cn } from "@/lib/cn";
 import { trapFocus } from "@/lib/focus";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
@@ -24,6 +24,7 @@ const TOTAL = STORY_FRAMES.length;
  * composes the same on a phone, a laptop and a tall monitor.
  */
 export function BrandStoryMode({ onClose, startAt = 0 }: { onClose: () => void; startAt?: number }) {
+  const catalog = useCatalog();
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(Math.min(Math.max(startAt, 0), TOTAL - 1));
   const [holdPaused, setHoldPaused] = useState(false);
@@ -197,7 +198,7 @@ export function BrandStoryMode({ onClose, startAt = 0 }: { onClose: () => void; 
           {f.photos && (
             <ul className="mb-[4.5cqh] grid w-[76cqw] grid-cols-3 gap-[3cqw]" aria-hidden="true">
               {f.photos.map((id) => {
-                const p = PRODUCT_BY_ID[id];
+                const p = catalog.byId[id];
                 return p ? (
                   <li key={id}>
                     <ProductMedia product={p} sizes="140px" eager className="rounded-[4.5cqw]" shapeScale={0.92} />

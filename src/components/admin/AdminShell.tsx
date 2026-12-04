@@ -9,6 +9,7 @@ import { useAdminStore } from "@/store/useAdminStore";
 import { useOrdersStore } from "@/store/useOrdersStore";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useAccount } from "@/lib/account/useAccount";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { BACKEND_CONNECTED, notConnectedYet } from "@/lib/backend-status";
 import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { Dialog, SmallButton } from "./ui";
@@ -32,6 +33,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [confirm, setConfirm] = useState(false);
   const resetAdmin = useAdminStore((s) => s.resetDemoData);
   const { live, session, actions } = useAccount();
+  const catalog = useCatalog();
   const pending = live ? notConnectedYet(BACKEND_CONNECTED) : [];
   const signOut = async () => {
     await actions.logout();
@@ -40,7 +42,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const reset = () => {
     resetAdmin();
-    useOrdersStore.getState().reset();
+    useOrdersStore.getState().reset(catalog.products);
     setConfirm(false);
   };
 

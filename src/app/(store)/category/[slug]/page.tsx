@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { CATEGORIES, CATEGORY_IDS, PRODUCTS, categoryById, productsInCategory, type CategoryId } from "@/data/catalog";
+import { CATEGORIES, CATEGORY_IDS, categoryById, type CategoryId } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { getSettings } from "@/server/settings";
 import { getSiteUrl } from "@/lib/site";
 import { sortProducts } from "@/lib/commerce/filters";
 import { ProductArt } from "@/components/product/art";
@@ -20,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const c = categoryById(slug);
   if (!c) return {};
-  const n = productsInCategory(c.id).length;
+  const n = (await getCatalog()).inCategory(c.id).length;
   return {
     title: `${c.name} for kids`,
     description: `${c.blurb} Shop ${n} ${c.name.toLowerCase()} with cash on delivery across Pakistan.`,
@@ -31,11 +34,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const c = categoryById(slug);
-  if (!c) notFound();
+  const settings = await getSettings();
+  // a category the shop owner switched off disappears completely (its products stay on sale elsewhere)
+  if (!c || (isBackendConfigured() && settings.hiddenCategories.includes(c.id))) notFound();
 
-  const inCat = productsInCategory(c.id);
+  const catalog = await getCatalog();
+  const inCat = catalog.inCategory(c.id);
   const first = sortProducts(inCat, "featured").slice(0, 24);
-  const others = CATEGORIES.filter((x) => x.id !== c.id).slice(0, 10);
+  const others = CATEGORIES.filter((x) => x.id !== c.id && !settings.hiddenCategories.includes(x.id)).slice(0, 10);
   const site = getSiteUrl();
   const jsonLd = {
     "@context": "https://schema.org",
@@ -113,7 +119,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
               ))}
               <li>
                 <TLink href="/shop" className="inline-flex h-11 items-center rounded-full px-5 font-display text-sm font-bold underline underline-offset-4">
-                  See all {PRODUCTS.length} toys
+                  See all {catalog.products.length} toys
                 </TLink>
               </li>
             </ul>

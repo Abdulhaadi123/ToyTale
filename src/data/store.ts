@@ -1,11 +1,11 @@
 /**
- * Store settings. Everything a shop owner would normally change lives here, so the
- * pages never hard-code prices, policies or contact details.
+ * The shop's starting details. These are only the DEFAULTS: the live values come from the store settings
+ * (src/data/settings.ts), which the shop owner edits in the admin under "Store settings" and which are kept in
+ * Firestore. Pages must read the settings, never these constants.
  *
- * DEMO NOTE: the contact email and the bank details below are placeholders. Replace
- * them before launch. Nothing in this phase talks to a real bank, courier or gateway.
+ * DEMO NOTE: the contact email and the bank details below are placeholders. Replace them in the admin before launch.
  */
-export const STORE = {
+export const DEFAULT_STORE = {
   name: "ToyTale",
   currency: "PKR" as const,
   /** orders at or above this get free standard delivery */
@@ -35,12 +35,12 @@ export interface DeliveryOption {
   note?: string;
 }
 
-export const DELIVERY_OPTIONS: DeliveryOption[] = [
-  { id: "standard", label: "Standard delivery", eta: "3–5 working days", fee: 250, freeOver: STORE.freeShippingThreshold, note: "Across Pakistan" },
+export const DEFAULT_DELIVERY: DeliveryOption[] = [
+  { id: "standard", label: "Standard delivery", eta: "3–5 working days", fee: 250, freeOver: DEFAULT_STORE.freeShippingThreshold, note: "Across Pakistan" },
   { id: "express", label: "Express delivery", eta: "1–2 working days", fee: 450, note: "Major cities only" },
 ];
 
-export const EXPRESS_CITIES = ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan"];
+export const DEFAULT_EXPRESS_CITIES = ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan"];
 
 export const PAYMENT_METHODS = [
   {
@@ -57,6 +57,3 @@ export const PAYMENT_METHODS = [
   },
 ] as const;
 export type PaymentMethodId = (typeof PAYMENT_METHODS)[number]["id"];
-
-export const whatsappLink = (text = "Hello ToyTale, I have a question about an order."): string | null =>
-  STORE.whatsappNumber ? `https://wa.me/${STORE.whatsappNumber}?text=${encodeURIComponent(text)}` : null;

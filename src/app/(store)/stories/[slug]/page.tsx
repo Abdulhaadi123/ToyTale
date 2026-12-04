@@ -5,7 +5,7 @@ import { STORIES, storyBySlug, type Block } from "@/data/stories";
 import { toyById } from "@/data/toys";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { ReadingProgress } from "@/components/pages/ReadingProgress";
-import { productOf } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ShapeGlyph } from "@/components/ui/Shapes";
 import { TLink } from "@/components/shell/Transition";
@@ -97,6 +97,7 @@ export default async function StoryPage({
   const { slug } = await params;
   const story = storyBySlug(slug);
   if (!story) notFound();
+  const catalog = await getCatalog();
 
   const idx = STORIES.findIndex((s) => s.slug === story.slug);
   const nextStory = STORIES[(idx + 1) % STORIES.length];
@@ -153,7 +154,7 @@ export default async function StoryPage({
           </h2>
           <div className="mt-12 grid items-start gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
             {toys.map((t) => (
-              <ProductCard key={t.id} product={productOf(t)} />
+              <ProductCard key={t.id} product={catalog.byId[t.id]} />
             ))}
           </div>
         </div>

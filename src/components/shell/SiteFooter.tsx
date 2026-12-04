@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { SOCIALS } from "@/data/brand";
 import { isStoryRoute } from "@/data/nav";
-import { STORE, whatsappLink } from "@/data/store";
+import { useSettings } from "@/components/backend/CatalogProvider";
+import { whatsappLinkFor } from "@/data/settings";
 import { CATEGORIES } from "@/data/catalog";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
 import { NewsletterForm } from "./NewsletterForm";
@@ -126,7 +127,8 @@ function LinkColumn({ title, links }: { title: string; links: readonly { href: s
 /** The store footer: newsletter, shop links, customer care, company, payment methods and the legal line. */
 export function SiteFooter() {
   const pathname = usePathname();
-  const wa = whatsappLink();
+  const settings = useSettings();
+  const wa = whatsappLinkFor(settings);
   // Only real profiles are shown. Until URLs are set in src/data/brand.ts there is nothing to list.
   const socials = SOCIALS.filter((s) => s.url);
   const story = isStoryRoute(pathname);
@@ -155,11 +157,11 @@ export function SiteFooter() {
             </p>
             <ul className="mt-6 space-y-2 text-[0.95rem] text-bone/75">
               <li>
-                <a href={`mailto:${STORE.email}`} className="underline-offset-4 hover:text-mustard hover:underline">
-                  {STORE.email}
+                <a href={`mailto:${settings.email}`} className="underline-offset-4 hover:text-mustard hover:underline">
+                  {settings.email}
                 </a>
               </li>
-              <li>{STORE.hours}</li>
+              <li>{settings.hours}</li>
               {wa && (
                 <li>
                   <a href={wa} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-mustard hover:underline">

@@ -2,8 +2,7 @@
 
 import { useMemo } from "react";
 import { ArrowRight, Gift, Lock, ShoppingBag, Trash2 } from "lucide-react";
-import { PRODUCTS } from "@/data/catalog";
-import { STORE } from "@/data/store";
+import { useCatalog, useSettings } from "@/components/backend/CatalogProvider";
 import { relatedProducts } from "@/lib/commerce/related";
 import { useCartPricing } from "@/lib/commerce/live";
 import { cn } from "@/lib/cn";
@@ -17,7 +16,8 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { CartLineRow, CouponForm, FreeShippingBar, TotalsList } from "./CartParts";
 
 function EmptyCart() {
-  const picks = useMemo(() => PRODUCTS.filter((p) => p.isBestseller && p.stock > 0).slice(0, 4), []);
+  const catalog = useCatalog();
+  const picks = useMemo(() => catalog.products.filter((p) => p.isBestseller && p.stock > 0).slice(0, 4), [catalog]);
   return (
     <div>
       <EmptyState
@@ -48,6 +48,8 @@ function EmptyCart() {
 
 /** The full cart page: items, coupon, delivery progress and the order summary. */
 export function CartPage() {
+  const catalog = useCatalog();
+  const settings = useSettings();
   const totals = useCartPricing();
   const clear = useCartStore((s) => s.clear);
   const giftWrap = useCartStore((s) => s.giftWrap);
@@ -55,7 +57,7 @@ export function CartPage() {
   const giftNote = useCartStore((s) => s.giftNote);
   const setGiftNote = useCartStore((s) => s.setGiftNote);
   const blocked = totals.lines.some((l) => l.quantity > l.available || l.available <= 0);
-  const suggestions = useMemo(() => (totals.lines[0] ? relatedProducts(totals.lines[0].product, 8).filter((p) => !totals.lines.some((l) => l.product.id === p.id)) : []), [totals.lines]);
+  const suggestions = useMemo(() => (totals.lines[0] ? relatedProducts(totals.lines[0].product, catalog.products, 8).filter((p) => !totals.lines.some((l) => l.product.id === p.id)) : []), [totals.lines, catalog]);
 
   if (!totals.ready) {
     return (
@@ -134,7 +136,7 @@ export function CartPage() {
             </TLink>
             <ul className="mt-6 space-y-2 text-sm text-ink-soft">
               <li>Pay by cash on delivery or bank transfer.</li>
-              <li>{STORE.returnWindowDays}-day returns on unused toys in their box.</li>
+              <li>{settings.returnWindowDays}-day returns on unused toys in their box.</li>
               <li>Nothing is charged in this demo store.</li>
             </ul>
           </div>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Plus } from "lucide-react";
-import { FAQ_GROUPS } from "@/data/faq";
+import { faqGroups } from "@/data/faq";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { getSettings } from "@/server/settings";
 import { PageIntro } from "@/components/shop/PageIntro";
 import { TLink } from "@/components/shell/Transition";
 
@@ -12,7 +14,8 @@ export const metadata: Metadata = {
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const FAQ_GROUPS = faqGroups(await getSettings(), isBackendConfigured());
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",

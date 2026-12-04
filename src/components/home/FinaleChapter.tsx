@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { PRODUCT_BY_ID } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { toyById } from "@/data/toys";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { SHAPE_CLASS } from "@/lib/shapes";
@@ -26,6 +26,7 @@ const OFFSETS = ["", "sm:mt-12", ""];
 
 /** Final chapter — Your adventure starts here. A big toy box you can feed. */
 export function FinaleChapter({ eyebrow = "Final chapter", title = "Your adventure starts here.", lead = "Drag a toy onto the cart chest. Then another. Then see what the floor has to say about it.", label = "Final chapter: Your adventure starts here" }: { eyebrow?: string; title?: string; lead?: string; label?: string } = {}) {
+  const catalog = useCatalog();
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { registerDropZone } = useDragActions();
@@ -96,7 +97,7 @@ export function FinaleChapter({ eyebrow = "Final chapter", title = "Your adventu
         <div className="relative mt-16 w-full max-w-3xl">
           <div className="flex items-start justify-center gap-3 sm:gap-10 lg:gap-16">
             {STARTERS.map((id, i) => {
-              const toy = PRODUCT_BY_ID[id];
+              const toy = catalog.byId[id];
               if (!toy) return null;
               return (
                 <div key={id} data-float className={cn("relative z-10 w-[6.4rem] shrink-0 sm:w-[8.5rem] lg:w-[9.5rem]", OFFSETS[i])}>

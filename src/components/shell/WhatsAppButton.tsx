@@ -1,9 +1,13 @@
-import { MessageCircle } from "lucide-react";
-import { whatsappLink } from "@/data/store";
+"use client";
 
-/** A floating WhatsApp chat link. Renders only when NEXT_PUBLIC_WHATSAPP_NUMBER is set. */
+import { MessageCircle } from "lucide-react";
+import { useSettings } from "@/components/backend/CatalogProvider";
+import { whatsappLinkFor } from "@/data/settings";
+
+/** A floating WhatsApp chat link. Shows only when a WhatsApp number is set in the store settings. */
 export function WhatsAppButton() {
-  const href = whatsappLink("Hello ToyTale, I have a question about a toy.");
+  const settings = useSettings();
+  const href = whatsappLinkFor(settings, `Hello ${settings.name}, I have a question about a toy.`);
   if (!href) return null;
   return (
     <a

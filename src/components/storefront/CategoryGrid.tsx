@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
-import { CATEGORIES, productsInCategory } from "@/data/catalog";
+import { CATEGORIES } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
 import { ProductArt } from "@/components/product/art";
 import { TLink } from "@/components/shell/Transition";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -7,7 +8,8 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 const SHOWN = 10;
 
 /** Shop by category: ten illustrated tiles and a link to the rest. */
-export function CategoryGrid() {
+export async function CategoryGrid() {
+  const catalog = await getCatalog();
   const tiles = CATEGORIES.slice(0, SHOWN);
   return (
     <section className="bg-paper section-y-sm" aria-labelledby="cats-title">
@@ -30,7 +32,7 @@ export function CategoryGrid() {
                   <ProductArt art={c.art} palette={c.palette} />
                 </div>
                 <p className="mt-3 font-display text-[1.02rem] font-extrabold leading-tight sm:text-[1.1rem]">{c.name}</p>
-                <p className="mt-1 text-sm text-ink/70">{productsInCategory(c.id).length} toys</p>
+                <p className="mt-1 text-sm text-ink/70">{catalog.inCategory(c.id).length} toys</p>
               </TLink>
             </li>
           ))}

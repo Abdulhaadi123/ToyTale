@@ -3,7 +3,10 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Banknote, Landmark, Lock, ShoppingBag, Truck } from "lucide-react";
-import { DELIVERY_OPTIONS, EXPRESS_CITIES, PAYMENT_METHODS, STORE, type DeliveryId, type PaymentMethodId } from "@/data/store";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { useSettings } from "@/components/backend/CatalogProvider";
+import { bankTransferEnabled } from "@/data/settings";
+import { PAYMENT_METHODS, type DeliveryId, type PaymentMethodId } from "@/data/store";
 import { CITIES, PROVINCES, isPkMobile, provinceOf } from "@/data/locations";
 import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
@@ -136,6 +139,9 @@ const toAddress = (a: AddressForm): Address => ({
 
 function CheckoutForm({ profile }: { profile: Profile | null }) {
   const router = useRouter();
+  const settings = useSettings();
+  const live = useBackendLive();
+  const methods = PAYMENT_METHODS.filter((m) => m.id !== "bank-transfer" || bankTransferEnabled(settings, live));
   const formRef = useRef<HTMLFormElement>(null);
   const defaultAddress = profile?.addresses.find((a) => a.isDefault) ?? profile?.addresses[0];
   const delivery = useCartStore((s) => s.delivery);
@@ -290,7 +296,7 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
 
         <Step n={3} title="Delivery">
           <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Delivery option">
-            {DELIVERY_OPTIONS.map((o) => {
+            {settings.delivery.map((o) => {
               const unavailable = o.id === "express" && !expressOk;
               const free = o.id === "standard" && o.freeOver !== undefined && totals.subtotal - totals.couponDiscount >= o.freeOver;
               const fee = o.id === "standard" && (free || totals.coupon?.type === "free-shipping") ? "Free" : formatPKR(o.fee);
@@ -304,9 +310,9 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
                   </span>
                   <span className="mt-1.5 block text-sm text-ink-soft">
                     {o.eta}
-                    {o.id === "standard" && ` · free over ${formatPKR(STORE.freeShippingThreshold)}`}
+                    {o.id === "standard" && settings.freeShippingThreshold > 0 && ` · free over ${formatPKR(settings.freeShippingThreshold)}`}
                   </span>
-                  {unavailable && <span className="mt-1.5 block text-xs font-semibold text-clay-deep">Express covers {EXPRESS_CITIES.join(", ")}.</span>}
+                  {unavailable && <span className="mt-1.5 block text-xs font-semibold text-clay-deep">Express covers {settings.expressCities.join(", ")}.</span>}
                 </OptionCard>
               );
             })}
@@ -315,7 +321,7 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
 
         <Step n={4} title="Payment method">
           <div className="grid gap-3" role="radiogroup" aria-label="Payment method">
-            {PAYMENT_METHODS.map((m) => (
+            {methods.map((m) => (
               <OptionCard key={m.id} name="payment" checked={payment === m.id} onChange={() => setPayment(m.id)}>
                 <span className="flex items-center gap-2.5 font-display font-bold">
                   {m.id === "cod" ? <Banknote className="h-5 w-5 text-sage-deep" /> : <Landmark className="h-5 w-5 text-sage-deep" />} {m.label}

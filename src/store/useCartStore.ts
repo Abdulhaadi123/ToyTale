@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { PRODUCT_BY_ID } from "@/data/catalog";
+import { clientCatalog, clientIsLive } from "@/lib/commerce/registry";
 import type { DeliveryId } from "@/data/store";
 import { MAX_QTY, lineKey } from "@/lib/commerce/pricing";
 import { useAdminStore } from "./useAdminStore";
@@ -44,10 +44,11 @@ interface CartState {
 
 /** Units that can still be bought: live stock from the admin/inventory overrides, else the catalog. */
 export function availableFor(productId: string, variantId?: string): number {
-  const created = useAdminStore.getState().created.find((p) => p.id === productId);
-  const product = PRODUCT_BY_ID[productId] ?? created;
+  const live = clientIsLive();
+  const created = live ? undefined : useAdminStore.getState().created.find((p) => p.id === productId);
+  const product = clientCatalog().byId[productId] ?? created;
   if (!product) return 0;
-  const base = useAdminStore.getState().stock[productId] ?? product.stock;
+  const base = (live ? undefined : useAdminStore.getState().stock[productId]) ?? product.stock;
   const option = product.variants?.options.find((o) => o.id === variantId);
   return option?.stock !== undefined ? Math.min(option.stock, base) : base;
 }
@@ -66,8 +67,8 @@ export const useCartStore = create<CartState>()(
       soundEnabled: true,
 
       addItem: (productId, opts = {}) => {
-        const created = useAdminStore.getState().created.some((p) => p.id === productId);
-        if (!PRODUCT_BY_ID[productId] && !created) return { ok: false, reason: "unknown" };
+        const created = !clientIsLive() && useAdminStore.getState().created.some((p) => p.id === productId);
+        if (!clientCatalog().byId[productId] && !created) return { ok: false, reason: "unknown" };
         const avail = availableFor(productId, opts.variantId);
         if (avail <= 0) return { ok: false, reason: "sold-out" };
         const key = lineKey(productId, opts.variantId);
@@ -124,7 +125,7 @@ export const useCartStore = create<CartState>()(
         const lines = Array.isArray(p.lines)
           ? p.lines.filter(
               (l): l is CartLine =>
-                !!l && typeof l.productId === "string" && l.quantity > 0 && (!!PRODUCT_BY_ID[l.productId] || l.productId.startsWith("local-"))
+                !!l && typeof l.productId === "string" && l.quantity > 0
             )
           : [];
         return { ...current, ...p, lines };

@@ -10,7 +10,7 @@
  * The first run downloads the emulators (needs Java 21+ and internet); later runs work offline.
  */
 import { spawn } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { readdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -35,6 +35,10 @@ const env = {
   TEST_BASE_URL: base,
   NEXT_TELEMETRY_DISABLED: "1",
 };
+
+// The website caches the product list (Next's data cache, kept on disk while developing). Start every run with an
+// empty cache so products left over from an earlier run can never show up in this one.
+rmSync(join(root, ".next", "dev", "cache", "fetch-cache"), { recursive: true, force: true });
 
 const nextBin = join(root, "node_modules", "next", "dist", "bin", "next");
 const server = spawn(process.execPath, [nextBin, "dev", "-p", port], { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });

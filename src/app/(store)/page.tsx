@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PRODUCTS, PRODUCT_BY_ID, type ProductSummary } from "@/data/catalog";
+import type { ProductSummary } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
 import { BRAND } from "@/data/brand";
 import { getSiteUrl } from "@/lib/site";
 import { sortProducts } from "@/lib/commerce/filters";
@@ -49,9 +50,11 @@ const FAVOURITES = [
   "rainbow-xylophone",
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const catalog = await getCatalog();
+  const PRODUCTS = catalog.products;
   const popular = sortProducts(PRODUCTS, "popular");
-  const favourites = take(FAVOURITES.map((id) => PRODUCT_BY_ID[id]).filter(Boolean), popular, 6);
+  const favourites = take(catalog.pick(FAVOURITES), popular, 6);
   const tabs: ProductTab[] = [
     { id: "best", label: "Bestsellers", href: "/shop?sort=popular", products: take(popular.filter((p) => p.isBestseller), popular) },
     { id: "new", label: "New arrivals", href: "/shop?sort=newest", products: take(sortProducts(PRODUCTS.filter((p) => p.isNew), "newest"), sortProducts(PRODUCTS, "newest")) },

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Clock, Mail, MessageCircle, PackageSearch, RotateCcw, Truck } from "lucide-react";
-import { STORE, whatsappLink } from "@/data/store";
+import { whatsappLinkFor } from "@/data/settings";
+import { getSettings } from "@/server/settings";
 import { ContactForm } from "@/components/pages/ContactForm";
 import { PageIntro } from "@/components/shop/PageIntro";
 import { TLink } from "@/components/shell/Transition";
@@ -17,8 +18,9 @@ const HELP = [
   { href: "/returns", icon: RotateCcw, label: "Returns & refunds" },
 ] as const;
 
-export default function ContactPage() {
-  const wa = whatsappLink();
+export default async function ContactPage() {
+  const settings = await getSettings();
+  const wa = whatsappLinkFor(settings);
   return (
     <>
       <PageIntro eyebrow="We are here to help" title="Contact us" intro="A question about a toy, a gift idea or an order? Write to us and a real person will read it." crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
@@ -33,15 +35,14 @@ export default function ContactPage() {
               <li className="flex items-start gap-3.5">
                 <Mail className="mt-0.5 h-5 w-5 shrink-0 text-clay" />
                 <span>
-                  <a href={`mailto:${STORE.email}`} className="font-semibold underline underline-offset-4">
-                    {STORE.email}
+                  <a href={`mailto:${settings.email}`} className="font-semibold underline underline-offset-4">
+                    {settings.email}
                   </a>
-                  <span className="block text-sm text-ink-soft">Sample address: replace it in src/data/store.ts.</span>
                 </span>
               </li>
               <li className="flex items-start gap-3.5">
                 <Clock className="mt-0.5 h-5 w-5 shrink-0 text-clay" />
-                <span>{STORE.hours}</span>
+                <span>{settings.hours}</span>
               </li>
               {wa && (
                 <li className="flex items-start gap-3.5">

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CATEGORY_BY_ID, PRODUCTS, collectionById, getProductDetail, brandName } from "@/data/catalog";
+import { CATEGORY_BY_ID, collectionById, brandName } from "@/data/catalog";
 import { toyById } from "@/data/toys";
 import { getSiteUrl } from "@/lib/site";
 import { relatedProducts } from "@/lib/commerce/related";
+import { getCatalog, getProductPage } from "@/server/catalog";
 import { LocalProduct } from "@/components/product/LocalProduct";
 import { ProductBuyPanel } from "@/components/product/ProductBuyPanel";
 import { ProductDetails } from "@/components/product/ProductDetails";
@@ -19,8 +20,9 @@ import { ArrowRight, Check } from "lucide-react";
 /** Products added in the demo admin live in the visitor's browser; their pages are built on demand. */
 const LOCAL_PREFIX = "local-";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+// Products added after the last build are rendered the first time they are asked for (dynamicParams defaults to true).
+export async function generateStaticParams() {
+  return (await getCatalog()).products.map((p) => ({ slug: p.slug }));
 }
 
 const firstSentences = (text: string, max = 150) => {
@@ -33,7 +35,7 @@ const firstSentences = (text: string, max = 150) => {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProductDetail(slug);
+  const p = (await getProductPage(slug))?.detail;
   if (!p) return { title: "Product", robots: { index: false, follow: false } };
   const category = CATEGORY_BY_ID[p.categories[0]];
   const title = `${p.name} · ${category.name}`;
@@ -54,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = getProductDetail(slug);
+  const product = (await getProductPage(slug))?.detail;
   if (!product) {
     if (slug.startsWith(LOCAL_PREFIX)) return <LocalProduct slug={slug} />;
     notFound();
@@ -62,7 +64,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   const category = CATEGORY_BY_ID[product.categories[0]];
   const story = product.hasStory ? toyById(product.id) : undefined;
-  const related = relatedProducts(product, 10);
+  const catalog = await getCatalog();
+  const related = relatedProducts(product, catalog.products, 10);
   const collection = product.collections[0] ? collectionById(product.collections[0]) : undefined;
   const site = getSiteUrl();
   const image = product.media.kind === "photo" && !product.media.svg ? `${site}${product.media.src}` : `${site}/opengraph-image`;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Ban, Package } from "lucide-react";
-import { STORE } from "@/data/store";
+import { useSettings } from "@/components/backend/CatalogProvider";
 import { formatDate, formatPKR } from "@/lib/format";
 import { isCancellable, paymentMethodLabel, type Order } from "@/lib/commerce/orders";
 import { orderService } from "@/lib/services";
@@ -11,6 +11,7 @@ import { AddressBlock, BankDetails, OrderItems, OrderMeta, OrderTimeline, OrderT
 
 /** Everything about one order: progress, items, totals, addresses, payment and (while allowed) cancellation. */
 export function OrderDetail({ order, allowCancel = true }: { order: Order; allowCancel?: boolean }) {
+  const settings = useSettings();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -96,9 +97,9 @@ export function OrderDetail({ order, allowCancel = true }: { order: Order; allow
           {error && <p className="mt-3 text-sm font-semibold text-clay-deep" role="alert">{error}</p>}
         </div>
       ) : allowCancel && order.status !== "delivered" ? (
-        <Notice tone="info">This order has been packed, so it can no longer be cancelled online. Please <a href={`mailto:${STORE.email}`} className="font-bold underline underline-offset-4">contact us</a> if you need help.</Notice>
+        <Notice tone="info">This order has been packed, so it can no longer be cancelled online. Please <a href={`mailto:${settings.email}`} className="font-bold underline underline-offset-4">contact us</a> if you need help.</Notice>
       ) : order.status === "delivered" ? (
-        <Notice tone="success">Delivered on {formatDate(order.timeline.at(-1)?.at ?? order.createdAt)}. Unused toys in their box can be returned within {STORE.returnWindowDays} days.</Notice>
+        <Notice tone="success">Delivered on {formatDate(order.timeline.at(-1)?.at ?? order.createdAt)}. Unused toys in their box can be returned within {settings.returnWindowDays} days.</Notice>
       ) : null}
     </div>
   );

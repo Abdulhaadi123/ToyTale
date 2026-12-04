@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { STORE } from "@/data/store";
+import { getSettings } from "@/server/settings";
 import { PolicyPage } from "@/components/shop/PolicyPage";
 import { TLink } from "@/components/shell/Transition";
 
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/returns" },
 };
 
-export default function Page() {
+export default async function Page() {
+  const settings = await getSettings();
   return (
     <PolicyPage
       crumb="Returns & refunds"
@@ -19,10 +20,10 @@ export default function Page() {
       sections={[
         {
           id: "window",
-          title: `${STORE.returnWindowDays}-day returns`,
+          title: `${settings.returnWindowDays}-day returns`,
           body: (
             <p>
-              You can return a toy within {STORE.returnWindowDays} days of delivery if it is unused and in its original box with all its parts. Please <TLink href="/contact">contact us</TLink> first so we can confirm the return and tell you where to send it.
+              You can return a toy within {settings.returnWindowDays} days of delivery if it is unused and in its original box with all its parts. Please <TLink href="/contact">contact us</TLink> first so we can confirm the return and tell you where to send it.
             </p>
           ),
         },
@@ -41,7 +42,7 @@ export default function Page() {
         {
           id: "damaged",
           title: "Damaged, faulty or wrong items",
-          body: <p>If your toy arrives damaged, faulty or not what you ordered, tell us within {STORE.returnWindowDays} days with a photo. We will replace it or refund it, and we cover the return delivery.</p>,
+          body: <p>If your toy arrives damaged, faulty or not what you ordered, tell us within {settings.returnWindowDays} days with a photo. We will replace it or refund it, and we cover the return delivery.</p>,
         },
         {
           id: "refunds",

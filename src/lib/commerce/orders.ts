@@ -1,7 +1,7 @@
 import type { DeliveryId, PaymentMethodId } from "@/data/store";
-import { DELIVERY_OPTIONS, STORE } from "@/data/store";
-import { PRODUCTS, type ProductSummary } from "@/data/catalog";
+import type { ProductSummary } from "@/data/catalog";
 import { COUPONS } from "@/data/coupons";
+import { DEFAULT_SETTINGS, standardDelivery, type StoreSettings } from "@/data/settings";
 import { computeTotals, priceLine } from "./pricing";
 
 export const ORDER_STATUSES = [
@@ -102,9 +102,9 @@ function rnd(seed: number): number {
   return x - Math.floor(x);
 }
 
-export function seedOrders(now = Date.UTC(2026, 11, 3, 10)): Order[] {
+export function seedOrders(products: ProductSummary[], now = Date.UTC(2026, 11, 3, 10), settings: StoreSettings = DEFAULT_SETTINGS): Order[] {
   const orders: Order[] = [];
-  const sellable = PRODUCTS.filter((p) => p.stock > 0);
+  const sellable = products.filter((p) => p.stock > 0);
   const total = 38;
   for (let i = 0; i < total; i++) {
     const age = Math.floor((i / total) * 78 + rnd(i) * 2); // days ago, oldest first
@@ -123,8 +123,8 @@ export function seedOrders(now = Date.UTC(2026, 11, 3, 10)): Order[] {
     const withCoupon = rnd(i + 19) > 0.78;
     const method: PaymentMethodId = rnd(i + 23) > 0.7 ? "bank-transfer" : "cod";
     const delivery: DeliveryId = rnd(i + 29) > 0.85 ? "express" : "standard";
-    const totals = computeTotals(lines, { couponCode: withCoupon ? "WELCOME10" : null, coupons: COUPONS, delivery, city });
-    const option = DELIVERY_OPTIONS.find((d) => d.id === (totals.expressAvailable ? delivery : "standard")) ?? DELIVERY_OPTIONS[0];
+    const totals = computeTotals(lines, { couponCode: withCoupon ? "WELCOME10" : null, coupons: COUPONS, delivery, city, settings });
+    const option = settings.delivery.find((d) => d.id === (totals.expressAvailable ? delivery : "standard")) ?? standardDelivery(settings);
 
     let status: OrderStatus;
     if (daysAgo > 14) status = rnd(i + 31) > 0.06 ? "delivered" : "cancelled";
@@ -176,4 +176,3 @@ export function seedOrders(now = Date.UTC(2026, 11, 3, 10)): Order[] {
 }
 
 export const FIRST_STOREFRONT_ORDER_NUMBER = 100240;
-export const SHIPPING_FREE_OVER = STORE.freeShippingThreshold;

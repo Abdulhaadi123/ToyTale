@@ -1,6 +1,8 @@
 import { Check, Package, Sparkles, Wrench } from "lucide-react";
 import { PURPOSES, SKILLS, type ProductDetail } from "@/data/catalog";
-import { STORE } from "@/data/store";
+import { bankTransferEnabled, standardDelivery } from "@/data/settings";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { getSettings } from "@/server/settings";
 import { Accordion } from "@/components/ui/Accordion";
 import { TLink } from "@/components/shell/Transition";
 
@@ -8,7 +10,10 @@ import { TLink } from "@/components/shell/Transition";
  * The reading part of a product page: what it is, what comes in the box, the facts, and the
  * practical answers (delivery, returns, safety). A server component, so it is all in the HTML.
  */
-export function ProductDetails({ product }: { product: Pick<ProductDetail, "description" | "highlights" | "box" | "specs" | "care" | "skills" | "purposes" | "ageLabel"> }) {
+export async function ProductDetails({ product }: { product: Pick<ProductDetail, "description" | "highlights" | "box" | "specs" | "care" | "skills" | "purposes" | "ageLabel"> }) {
+  const settings = await getSettings();
+  const express = settings.delivery.find((d) => d.id === "express");
+  const bank = bankTransferEnabled(settings, isBackendConfigured());
   const skills = product.skills.map((id) => SKILLS.find((s) => s.id === id)?.label).filter(Boolean);
   const purposes = product.purposes.map((id) => PURPOSES.find((s) => s.id === id)?.label).filter(Boolean);
   return (
@@ -79,7 +84,7 @@ export function ProductDetails({ product }: { product: Pick<ProductDetail, "desc
           <div className="mt-10">
             <Accordion title="Delivery &amp; payment" defaultOpen>
               <p>
-                We deliver across Pakistan in 3–5 working days, with express delivery in major cities. Delivery is free over Rs {STORE.freeShippingThreshold.toLocaleString("en-PK")}. Pay by cash on delivery or by bank transfer.{" "}
+                We deliver across Pakistan in {standardDelivery(settings).eta}{express ? `, with express delivery in ${settings.expressCities.length ? "major cities" : "selected cities"}` : ""}. {settings.freeShippingThreshold > 0 ? `Delivery is free over Rs ${settings.freeShippingThreshold.toLocaleString("en-PK")}. ` : ""}Pay by cash on delivery{bank ? " or by bank transfer" : ""}.{" "}
                 <TLink href="/shipping" className="font-bold underline underline-offset-4">
                   Delivery details
                 </TLink>
@@ -87,7 +92,7 @@ export function ProductDetails({ product }: { product: Pick<ProductDetail, "desc
             </Accordion>
             <Accordion title="Returns &amp; refunds">
               <p>
-                Unused toys in their original box can be returned within {STORE.returnWindowDays} days of delivery.{" "}
+                Unused toys in their original box can be returned within {settings.returnWindowDays} days of delivery.{" "}
                 <TLink href="/returns" className="font-bold underline underline-offset-4">
                   Read the returns policy
                 </TLink>

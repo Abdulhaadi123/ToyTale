@@ -10,7 +10,7 @@ import { wash } from "@/lib/color";
 import { fitTransform } from "@/lib/product";
 import { useChapterMarker } from "@/hooks/useChapterMarker";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
-import { productOf } from "@/data/catalog";
+import { useProductOf } from "@/components/backend/CatalogProvider";
 import { DraggableProduct } from "@/components/cart/DraggableProduct";
 import { AddButton } from "@/components/cart/AddButton";
 import { PriceBlock } from "@/components/product/PriceBlock";
@@ -36,6 +36,7 @@ const slide = {
  * colour. The whole section washes to match; flick through with the arrows, the rail or a swipe.
  */
 export function ShowroomChapter({ eyebrow = "Chapter 04 · The showroom", title = "Six toys. Pick one up.", intro = "Flick through the six story toys, take a closer look, then drag one onto the cart chest. Or just tap the plus." }: { eyebrow?: string; title?: string; intro?: string } = {}) {
+  const productOf = useProductOf();
   const sectionRef = useRef<HTMLElement>(null);
   const [[active, dir], setState] = useState<[number, number]>([0, 0]);
   const reduce = useReducedMotion();

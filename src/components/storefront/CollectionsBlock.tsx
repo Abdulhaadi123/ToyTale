@@ -1,11 +1,13 @@
 import { ArrowRight } from "lucide-react";
-import { COLLECTIONS, PRODUCT_BY_ID } from "@/data/catalog";
+import { COLLECTIONS } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { TLink } from "@/components/shell/Transition";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 
 /** Featured collections: curated groups with three real toys from each. */
-export function CollectionsBlock() {
+export async function CollectionsBlock() {
+  const catalog = await getCatalog();
   const featured = COLLECTIONS.slice(0, 3);
   const more = COLLECTIONS.slice(3, 7);
   return (
@@ -23,7 +25,7 @@ export function CollectionsBlock() {
         />
         <ul className="mt-12 grid gap-5 lg:grid-cols-3">
           {featured.map((c) => {
-            const items = c.productIds.map((id) => PRODUCT_BY_ID[id]).filter(Boolean).slice(0, 3);
+            const items = catalog.pick(c.productIds).slice(0, 3);
             return (
               <li key={c.id}>
                 <TLink href={`/collections/${c.id}`} className="group flex h-full flex-col overflow-hidden rounded-[2.2rem] p-7 shadow-paper ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lift sm:p-8" style={{ backgroundColor: c.tint }}>

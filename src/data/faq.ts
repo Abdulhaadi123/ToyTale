@@ -1,4 +1,4 @@
-import { DELIVERY_OPTIONS, EXPRESS_CITIES, STORE } from "./store";
+import { standardDelivery, type StoreSettings } from "./settings";
 
 export interface FaqItem {
   q: string;
@@ -10,14 +10,18 @@ export interface FaqGroup {
 }
 
 const rs = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
-const standard = DELIVERY_OPTIONS[0];
-const express = DELIVERY_OPTIONS[1];
 
 /**
- * Answers describe how the store is set up today (prices and policies come from src/data/store.ts, so
- * they never drift apart). The shop owner should review the policy wording before real orders are taken.
+ * Answers describe how the store is set up today: prices, cities and policies come from the store settings, so
+ * they never drift apart from the rest of the site. `live` is true when the shop runs on Firebase (real accounts
+ * and orders); otherwise the last group explains that this is a demonstration.
+ * The shop owner should review the policy wording before real orders are taken.
  */
-export const FAQ_GROUPS: FaqGroup[] = [
+export function faqGroups(settings: StoreSettings, live: boolean): FaqGroup[] {
+  const standard = standardDelivery(settings);
+  const express = settings.delivery.find((d) => d.id === "express");
+  const cities = settings.expressCities.join(", ");
+  return [
   {
     title: "Ordering & payment",
     items: [
@@ -52,15 +56,15 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "Where do you deliver?",
-        a: "Across Pakistan. Express delivery is available in " + EXPRESS_CITIES.join(", ") + ".",
+        a: express && cities ? `Across Pakistan. ${express.label} is available in ${cities}.` : "Across Pakistan.",
       },
       {
         q: "How long does delivery take?",
-        a: `${standard.label} takes ${standard.eta}. ${express.label} takes ${express.eta} in the cities listed above.`,
+        a: express ? `${standard.label} takes ${standard.eta}. ${express.label} takes ${express.eta} in the cities listed above.` : `${standard.label} takes ${standard.eta}.`,
       },
       {
         q: "How much is delivery?",
-        a: `${standard.label} is ${rs(standard.fee)}, and free on orders of ${rs(STORE.freeShippingThreshold)} or more. ${express.label} is ${rs(express.fee)}.`,
+        a: `${standard.label} is ${rs(standard.fee)}, and free on orders of ${rs(settings.freeShippingThreshold)} or more.${express ? ` ${express.label} is ${rs(express.fee)}.` : ""}`,
       },
     ],
   },
@@ -69,7 +73,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     items: [
       {
         q: "What is the returns policy?",
-        a: `Unused toys in their original box can be returned within ${STORE.returnWindowDays} days of delivery. Contact us first and we will explain the next steps. Read the full returns policy for details.`,
+        a: `Unused toys in their original box can be returned within ${settings.returnWindowDays} days of delivery. Contact us first and we will explain the next steps. Read the full returns policy for details.`,
       },
       {
         q: "What if my toy arrives damaged or wrong?",
@@ -94,21 +98,40 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
     ],
   },
-  {
-    title: "About this demo",
-    items: [
-      {
-        q: "Is this a live store?",
-        a: "This is a demonstration storefront. Products, prices, reviews and orders are sample data. Your cart, wishlist, account and orders are saved only in your browser, and nobody receives them. No payment is taken.",
-      },
-      {
-        q: "Are the pictures real?",
-        a: "A few toys are photographed. Most products in the demo catalogue use drawn illustrations as placeholders until real photographs are added.",
-      },
-      {
-        q: "Are the reviews and testimonials real?",
-        a: "No. They are sample reviews written to show how the layout works, and each one is labelled as a sample.",
-      },
-    ],
-  },
-];
+    live
+      ? {
+          title: "Your account & privacy",
+          items: [
+            {
+              q: "Do I need an account to order?",
+              a: "No. You can check out as a guest and follow the order with its number and your phone number or email. An account saves your addresses, keeps your orders and wishlist in one place and makes the next order quicker.",
+            },
+            {
+              q: "How do you keep my account safe?",
+              a: "Your password is checked by Google's Firebase sign-in service, so we never see or store it. If you forget it, use “Forgot password” and we email you a reset link.",
+            },
+            {
+              q: "Can I delete my account?",
+              a: "Yes, in your account settings. Your profile and saved addresses are removed. Orders you have already placed are kept for our sales records.",
+            },
+          ],
+        }
+      : {
+          title: "About this demo",
+          items: [
+            {
+              q: "Is this a live store?",
+              a: "This is a demonstration storefront. Products, prices, reviews and orders are sample data. Your cart, wishlist, account and orders are saved only in your browser, and nobody receives them. No payment is taken.",
+            },
+            {
+              q: "Are the pictures real?",
+              a: "A few toys are photographed. Most products in the demo catalogue use drawn illustrations as placeholders until real photographs are added.",
+            },
+            {
+              q: "Are the reviews and testimonials real?",
+              a: "No. They are sample reviews written to show how the layout works, and each one is labelled as a sample.",
+            },
+          ],
+        },
+  ];
+}

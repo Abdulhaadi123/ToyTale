@@ -9,8 +9,12 @@ import "./globals.css";
 import { BRAND } from "@/data/brand";
 import { getSiteUrl } from "@/lib/site";
 import { BackendProvider } from "@/components/backend/BackendProvider";
+import { ShopDataProvider } from "@/components/backend/CatalogProvider";
+import { DemoDataBootstrap } from "@/components/backend/DemoDataBootstrap";
 import { SessionBootstrap } from "@/components/backend/SessionBootstrap";
+import { getCatalog } from "@/server/catalog";
 import { isBackendConfigured } from "@/server/firebase/config";
+import { getSettings } from "@/server/settings";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -86,9 +90,10 @@ export const viewport: Viewport = {
  */
 const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;d.classList.add('js');var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;var s=false;try{s=sessionStorage.getItem('tt-intro')==='1'}catch(e){}if(r)d.classList.add('reduced');d.setAttribute('data-intro',(r||s||location.pathname!=='/')?'skip':'play');setTimeout(function(){if(!window.__ttReady)d.classList.add('reveal-failsafe')},6000)}catch(e){}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
   return (
     <html
       lang="en"
@@ -107,8 +112,11 @@ export default function RootLayout({
           Skip to content
         </a>
         <BackendProvider live={isBackendConfigured()}>
-          <SessionBootstrap />
-          {children}
+          <ShopDataProvider products={catalog.products} settings={settings}>
+            <SessionBootstrap />
+            <DemoDataBootstrap />
+            {children}
+          </ShopDataProvider>
         </BackendProvider>
         <div className="grain" aria-hidden="true" />
       </body>

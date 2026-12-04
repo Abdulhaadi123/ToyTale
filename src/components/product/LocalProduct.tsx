@@ -5,6 +5,7 @@ import { CATEGORY_BY_ID } from "@/data/catalog";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useAdminStore } from "@/store/useAdminStore";
 import { relatedProducts } from "@/lib/commerce/related";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { TLink } from "@/components/shell/Transition";
 import { ProductBuyPanel } from "./ProductBuyPanel";
@@ -18,6 +19,7 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
  * the page is built here from the browser's saved data instead of at build time.
  */
 export function LocalProduct({ slug }: { slug: string }) {
+  const catalog = useCatalog();
   const hydrated = useHydrated();
   const product = useAdminStore((s) => s.created.find((p) => p.slug === slug));
 
@@ -41,7 +43,7 @@ export function LocalProduct({ slug }: { slug: string }) {
   }
 
   const category = CATEGORY_BY_ID[product.categories[0]];
-  const related = relatedProducts(product, 8);
+  const related = relatedProducts(product, catalog.products, 8);
   return (
     <article>
       <TrackView productId={product.id} />

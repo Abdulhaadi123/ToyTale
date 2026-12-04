@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Tag, Trash2, X } from "lucide-react";
-import { STORE } from "@/data/store";
+import { useSettings } from "@/components/backend/CatalogProvider";
 import { cn } from "@/lib/cn";
 import type { PricedLine, Totals } from "@/lib/commerce/pricing";
 import { formatPKR } from "@/lib/format";
@@ -13,7 +13,8 @@ import { TLink } from "@/components/shell/Transition";
 
 /** How close the order is to free delivery. */
 export function FreeShippingBar({ remaining, className }: { remaining: number; className?: string }) {
-  const goal = STORE.freeShippingThreshold;
+  const goal = useSettings().freeShippingThreshold;
+  if (goal <= 0) return null;
   const pct = Math.max(0, Math.min(100, ((goal - remaining) / goal) * 100));
   return (
     <div className={cn("rounded-[1.4rem] bg-sage/30 p-4", className)}>

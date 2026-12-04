@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { brandName, CATEGORY_BY_ID, SKILLS, getProduct, type ProductSummary } from "@/data/catalog";
+import { brandName, CATEGORY_BY_ID, SKILLS, type ProductSummary } from "@/data/catalog";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 import { trapFocus } from "@/lib/focus";
 import { useLiveCatalog } from "@/lib/commerce/live";
@@ -114,7 +114,7 @@ export function QuickLookProvider({ children }: { children: ReactNode }) {
     };
   }, [isOpen, close, step]);
 
-  const product = state ? (catalog.find((p) => p.id === state.id) ?? getProduct(state.id)) : undefined;
+  const product = state ? catalog.find((p) => p.id === state.id) : undefined;
   const position = state ? state.list.indexOf(state.id) + 1 : 0;
   const many = (state?.list.length ?? 0) > 1;
 

@@ -66,7 +66,7 @@ export function CartDock() {
     sub = "The lid is open";
   } else if (count > 0) {
     headline = `${count} ${count === 1 ? "item" : "items"}`;
-    sub = totals.freeShippingRemaining > 0 ? `${formatPKR(totals.subtotal)} · ${formatPKR(totals.freeShippingRemaining)} to free delivery` : `${formatPKR(totals.subtotal)} · free delivery`;
+    sub = totals.freeShippingGoal <= 0 ? formatPKR(totals.subtotal) : totals.freeShippingRemaining > 0 ? `${formatPKR(totals.subtotal)} · ${formatPKR(totals.freeShippingRemaining)} to free delivery` : `${formatPKR(totals.subtotal)} · free delivery`;
   }
   const expanded = carrying || (hint && count === 0);
 

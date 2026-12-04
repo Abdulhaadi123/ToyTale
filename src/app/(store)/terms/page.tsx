@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { STORE } from "@/data/store";
+import { getSettings } from "@/server/settings";
 import { PolicyPage } from "@/components/shop/PolicyPage";
 import { TLink } from "@/components/shell/Transition";
 
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
 };
 
-export default function Page() {
+export default async function Page() {
+  const settings = await getSettings();
   return (
     <PolicyPage
       crumb="Terms & conditions"
@@ -41,7 +42,7 @@ export default function Page() {
           title: "Returns",
           body: (
             <p>
-              Our <TLink href="/returns">returns policy</TLink> allows returns of unused toys within {STORE.returnWindowDays} days of delivery. It does not limit any rights you have under the law.
+              Our <TLink href="/returns">returns policy</TLink> allows returns of unused toys within {settings.returnWindowDays} days of delivery. It does not limit any rights you have under the law.
             </p>
           ),
         },
@@ -65,7 +66,7 @@ export default function Page() {
           title: "Contact",
           body: (
             <p>
-              Questions about these terms? Write to <a href={`mailto:${STORE.email}`}>{STORE.email}</a> or use the <TLink href="/contact">contact page</TLink>.
+              Questions about these terms? Write to <a href={`mailto:${settings.email}`}>{settings.email}</a> or use the <TLink href="/contact">contact page</TLink>.
             </p>
           ),
         },

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { COLLECTIONS, productsInCollection } from "@/data/catalog";
+import { COLLECTIONS } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
 import { ProductArt } from "@/components/product/art";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { PageIntro } from "@/components/shop/PageIntro";
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/collections" },
 };
 
-export default function CollectionsPage() {
+export default async function CollectionsPage() {
+  const catalog = await getCatalog();
   return (
     <>
       <PageIntro
@@ -23,7 +25,7 @@ export default function CollectionsPage() {
       <section className="page-container section-y-sm">
         <ul className="grid gap-6 md:grid-cols-2 lg:gap-8">
           {COLLECTIONS.map((c) => {
-            const items = productsInCollection(c.id);
+            const items = catalog.inCollection(c.id);
             return (
               <li key={c.id}>
                 <TLink

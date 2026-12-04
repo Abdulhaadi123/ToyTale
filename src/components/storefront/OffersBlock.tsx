@@ -1,6 +1,6 @@
 import { ArrowRight, Gift, Percent, Truck } from "lucide-react";
-import { PRODUCTS } from "@/data/catalog";
-import { STORE } from "@/data/store";
+import { getCatalog } from "@/server/catalog";
+import { getSettings } from "@/server/settings";
 import { formatPKR } from "@/lib/format";
 import { sortProducts } from "@/lib/commerce/filters";
 import { ProductRail } from "@/components/product/ProductRail";
@@ -9,8 +9,9 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { CopyCode } from "./CopyCode";
 
 /** Special offers: three promotions you can act on, then everything that is on sale. */
-export function OffersBlock() {
-  const onSale = sortProducts(PRODUCTS.filter((p) => p.salePrice && p.stock > 0), "discount").slice(0, 10);
+export async function OffersBlock() {
+  const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
+  const onSale = sortProducts(catalog.products.filter((p) => p.salePrice && p.stock > 0), "discount").slice(0, 10);
   return (
     <section className="bg-paper section-y-sm" aria-labelledby="offers-title">
       <div className="page-container">
@@ -33,7 +34,7 @@ export function OffersBlock() {
           </li>
           <li className="flex flex-col rounded-[2rem] bg-sage/45 p-7 sm:p-8">
             <Truck className="h-8 w-8" />
-            <h3 className="display-sm mt-5">Free delivery over {formatPKR(STORE.freeShippingThreshold)}</h3>
+            <h3 className="display-sm mt-5">{settings.freeShippingThreshold > 0 ? `Free delivery over ${formatPKR(settings.freeShippingThreshold)}` : "Delivery across Pakistan"}</h3>
             <p className="mt-2 flex-1 text-[0.95rem] text-ink/80">Standard delivery across Pakistan, automatically applied in your cart.</p>
             <TLink href="/shop" className="mt-6 inline-flex h-12 items-center gap-2 self-start rounded-full bg-ink px-6 font-display font-bold text-bone transition-transform hover:scale-105">
               Start shopping <ArrowRight className="h-4 w-4" />

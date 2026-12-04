@@ -1,18 +1,20 @@
 import { Banknote, Landmark, RotateCcw, Truck } from "lucide-react";
-import { STORE } from "@/data/store";
+import { bankTransferEnabled } from "@/data/settings";
 import { formatPKR } from "@/lib/format";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { getSettings } from "@/server/settings";
 
-const ITEMS = [
-  { icon: Truck, title: "Delivery across Pakistan", text: `Free over ${formatPKR(STORE.freeShippingThreshold)}` },
-  { icon: Banknote, title: "Cash on delivery", text: "Pay when the parcel arrives" },
-  { icon: Landmark, title: "Bank transfer", text: "Easy and clearly explained" },
-  { icon: RotateCcw, title: `${STORE.returnWindowDays}-day returns`, text: "On unused toys in their box" },
-] as const;
-
-export function TrustBar() {
+export async function TrustBar() {
+  const settings = await getSettings();
+  const ITEMS = [
+    { icon: Truck, title: "Delivery across Pakistan", text: settings.freeShippingThreshold > 0 ? `Free over ${formatPKR(settings.freeShippingThreshold)}` : "Right to your door" },
+    { icon: Banknote, title: "Cash on delivery", text: "Pay when the parcel arrives" },
+    ...(bankTransferEnabled(settings, isBackendConfigured()) ? [{ icon: Landmark, title: "Bank transfer", text: "Easy and clearly explained" }] : []),
+    { icon: RotateCcw, title: `${settings.returnWindowDays}-day returns`, text: "On unused toys in their box" },
+  ];
   return (
     <section className="bg-ink text-bone" aria-label="Why shop with us">
-      <ul className="page-container grid grid-cols-2 gap-x-6 gap-y-7 py-8 lg:grid-cols-4">
+      <ul className="page-container grid grid-cols-2 gap-x-6 gap-y-7 py-8 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
         {ITEMS.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex items-center gap-4">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-bone/12">

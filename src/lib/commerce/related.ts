@@ -1,7 +1,7 @@
-import { PRODUCTS, type ProductSummary } from "@/data/catalog";
+import type { ProductSummary } from "@/data/catalog";
 
 /** Products that go with this one: same category first, then same age band, best sellers first. */
-export function relatedProducts(product: ProductSummary, limit = 8, pool: ProductSummary[] = PRODUCTS): ProductSummary[] {
+export function relatedProducts(product: ProductSummary, pool: ProductSummary[], limit = 8): ProductSummary[] {
   const score = (p: ProductSummary) => {
     if (p.id === product.id) return -1;
     let s = p.popularity / 100;

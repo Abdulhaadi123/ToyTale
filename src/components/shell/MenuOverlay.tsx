@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { gsap } from "@/lib/gsap";
-import { PRODUCT_BY_ID } from "@/data/catalog";
+import { useCatalog, useSettings } from "@/components/backend/CatalogProvider";
 import { SOCIALS } from "@/data/brand";
 import { MENU_LINKS, QUICK_LINKS } from "@/data/nav";
-import { whatsappLink } from "@/data/store";
+import { whatsappLinkFor } from "@/data/settings";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 import { trapFocus } from "@/lib/focus";
 import { cn } from "@/lib/cn";
@@ -29,6 +29,8 @@ const FRAME_SHAPES = [
 
 /** Full-screen paper-layer menu: big links with a product preview that follows your hover. */
 export function MenuOverlay() {
+  const catalog = useCatalog();
+  const settings = useSettings();
   const categories = useVisibleCategories();
   const open = useUIStore((s) => s.menuOpen);
   const setMenuOpen = useUIStore((s) => s.setMenuOpen);
@@ -39,7 +41,7 @@ export function MenuOverlay() {
   const rootRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
   const [hover, setHover] = useState(0);
-  const wa = whatsappLink();
+  const wa = whatsappLinkFor(settings);
   const socials = SOCIALS.filter((s) => s.url);
 
   useEffect(() => {
@@ -126,7 +128,7 @@ export function MenuOverlay() {
         <aside className="flex flex-col gap-6 lg:min-h-0 lg:justify-between">
           <div data-extra className="relative mx-auto hidden aspect-[4/5] h-[min(36svh,22rem)] max-w-full lg:block" aria-hidden="true">
             {MENU_LINKS.map((item, i) => {
-              const p = PRODUCT_BY_ID[item.previewId];
+              const p = catalog.byId[item.previewId];
               if (!p) return null;
               return (
                 <div

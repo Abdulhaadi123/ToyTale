@@ -1,0 +1,63 @@
+import { DEFAULT_DELIVERY, DEFAULT_EXPRESS_CITIES, DEFAULT_STORE, type DeliveryOption } from "./store";
+
+/**
+ * The shop's own details: contact, bank account, delivery prices and the free-delivery limit. They live in Firestore
+ * (`settings/store`) and are edited in the admin under "Store settings". The values in src/data/store.ts are only the
+ * starting point used until the shop saves its own.
+ */
+export interface StoreSettings {
+  name: string;
+  email: string;
+  /** digits only with country code, e.g. 923001234567. Empty hides the WhatsApp buttons. */
+  whatsappNumber: string;
+  hours: string;
+  /** standard delivery is free from this order total */
+  freeShippingThreshold: number;
+  returnWindowDays: number;
+  bank: { bankName: string; accountTitle: string; accountNumber: string; iban: string };
+  delivery: DeliveryOption[];
+  expressCities: string[];
+  /** category ids the shop owner has switched off (they disappear from menus and the shop) */
+  hiddenCategories: string[];
+}
+
+export const DEFAULT_SETTINGS: StoreSettings = {
+  name: DEFAULT_STORE.name,
+  email: DEFAULT_STORE.email,
+  whatsappNumber: DEFAULT_STORE.whatsappNumber,
+  hours: DEFAULT_STORE.hours,
+  freeShippingThreshold: DEFAULT_STORE.freeShippingThreshold,
+  returnWindowDays: DEFAULT_STORE.returnWindowDays,
+  bank: { ...DEFAULT_STORE.bank },
+  delivery: DEFAULT_DELIVERY.map((d) => ({ ...d })),
+  expressCities: [...DEFAULT_EXPRESS_CITIES],
+  hiddenCategories: [],
+};
+
+/** Saved settings over the defaults, so a missing field never breaks a page. */
+export function mergeSettings(saved: Partial<StoreSettings> | null | undefined): StoreSettings {
+  if (!saved) return DEFAULT_SETTINGS;
+  const delivery = Array.isArray(saved.delivery) && saved.delivery.length ? saved.delivery : DEFAULT_SETTINGS.delivery;
+  return {
+    ...DEFAULT_SETTINGS,
+    ...saved,
+    bank: { ...DEFAULT_SETTINGS.bank, ...(saved.bank ?? {}) },
+    delivery,
+    expressCities: Array.isArray(saved.expressCities) ? saved.expressCities : DEFAULT_SETTINGS.expressCities,
+    hiddenCategories: Array.isArray(saved.hiddenCategories) ? saved.hiddenCategories : [],
+  };
+}
+
+/** True while the bank details are still the placeholders that ship with the starter shop. */
+export const isSampleBank = (bank: StoreSettings["bank"]): boolean =>
+  bank.accountNumber === DEFAULT_SETTINGS.bank.accountNumber && bank.iban === DEFAULT_SETTINGS.bank.iban;
+
+/**
+ * Bank transfer is offered when the shop has entered its real account. A live shop that still has the sample details
+ * hides it (so nobody is shown a made-up account); the demo shop keeps it so the whole flow can be tried.
+ */
+export const bankTransferEnabled = (settings: StoreSettings, live: boolean): boolean => !live || !isSampleBank(settings.bank);
+
+export const standardDelivery = (s: StoreSettings): DeliveryOption => s.delivery.find((d) => d.id === "standard") ?? s.delivery[0];
+export const whatsappLinkFor = (s: Pick<StoreSettings, "whatsappNumber">, text = "Hello ToyTale, I have a question about an order."): string | null =>
+  s.whatsappNumber ? `https://wa.me/${s.whatsappNumber}?text=${encodeURIComponent(text)}` : null;

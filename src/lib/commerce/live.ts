@@ -1,10 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { PRODUCTS, type ProductSummary } from "@/data/catalog";
+import type { ProductSummary } from "@/data/catalog";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { useCatalog, useSettings } from "@/components/backend/CatalogProvider";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useAdminStore, type CreatedProduct, type ProductEdit } from "@/store/useAdminStore";
 import { useCartStore } from "@/store/useCartStore";
+import type { Coupon } from "@/data/coupons";
 import { computeTotals, priceLine, type PricedLine, type StockMap, type Totals } from "./pricing";
 
 interface AdminSnapshot {
@@ -34,11 +37,17 @@ export function mergeCatalog(base: ProductSummary[], s: AdminSnapshot): ProductS
 }
 
 export function useLiveCatalog(): ProductSummary[] {
+  const live = useBackendLive();
+  const base = useCatalog().products;
   const hydrated = useHydrated();
   const edits = useAdminStore((s) => s.edits);
   const created = useAdminStore((s) => s.created);
   const stock = useAdminStore((s) => s.stock);
-  return useMemo(() => (hydrated ? mergeCatalog(PRODUCTS, { edits, created, stock }) : PRODUCTS), [hydrated, edits, created, stock]);
+  return useMemo(() => {
+    // with Firebase on, the products already carry their real price and stock; the browser-side demo layer is not used
+    if (live || !hydrated) return base;
+    return mergeCatalog(base, { edits, created, stock });
+  }, [live, hydrated, base, edits, created, stock]);
 }
 
 export function useLiveProduct(id: string): ProductSummary | undefined {
@@ -54,6 +63,9 @@ export function useLiveProducts(ids: string[]): ProductSummary[] {
   }, [catalog, ids]);
 }
 
+const EMPTY_COUPONS: Coupon[] = [];
+const EMPTY_STOCK: StockMap = {};
+
 export interface CartPricing extends Totals {
   /** false until the browser has loaded the saved cart (so server and client markup match) */
   ready: boolean;
@@ -65,9 +77,14 @@ export function useCartPricing(opts: { city?: string } = {}): CartPricing {
   const lines = useCartStore((s) => s.lines);
   const couponCode = useCartStore((s) => s.couponCode);
   const delivery = useCartStore((s) => s.delivery);
-  const coupons = useAdminStore((s) => s.coupons);
-  const stock = useAdminStore((s) => s.stock);
+  const live = useBackendLive();
+  const demoCoupons = useAdminStore((s) => s.coupons);
+  const demoStock = useAdminStore((s) => s.stock);
   const catalog = useLiveCatalog();
+  const settings = useSettings();
+  // with Firebase on, stock is the number on the product itself and coupons are checked by the server
+  const coupons = live ? EMPTY_COUPONS : demoCoupons;
+  const stock = live ? EMPTY_STOCK : demoStock;
 
   return useMemo(() => {
     const map = new Map(catalog.map((p) => [p.id, p]));
@@ -78,9 +95,9 @@ export function useCartPricing(opts: { city?: string } = {}): CartPricing {
         if (product) priced.push(priceLine(product, l.variantId, l.quantity, stock));
       }
     }
-    const totals = computeTotals(priced, { couponCode, coupons, delivery, city: opts.city });
+    const totals = computeTotals(priced, { couponCode, coupons, delivery, city: opts.city, settings });
     return { ...totals, ready: hydrated };
-  }, [hydrated, lines, couponCode, delivery, coupons, stock, catalog, opts.city]);
+  }, [hydrated, lines, couponCode, delivery, coupons, stock, catalog, opts.city, settings]);
 }
 
 /** How many items are in the cart (0 until hydrated). */

@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { ProductSummary } from "@/data/catalog";
 import {
   FIRST_STOREFRONT_ORDER_NUMBER,
   formatOrderNumber,
@@ -16,11 +17,15 @@ import {
 interface OrdersState {
   orders: Order[];
   counter: number;
+  /** the sample orders have been added (demo mode only; a live shop starts with no orders) */
+  seeded: boolean;
+  /** add the sample orders once, from the catalogue's products */
+  ensureSeed: (products: ProductSummary[]) => void;
   place: (draft: OrderDraft) => Order;
   setStatus: (id: string, status: OrderStatus, note?: string) => void;
   setPayment: (id: string, status: PaymentStatus) => void;
   /** back to the sample orders (used by the admin's reset button) */
-  reset: () => void;
+  reset: (products: ProductSummary[]) => void;
 }
 
 const uid = () => `ord_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -28,8 +33,19 @@ const uid = () => `ord_${Date.now().toString(36)}${Math.random().toString(36).sl
 export const useOrdersStore = create<OrdersState>()(
   persist(
     (set, get) => ({
-      orders: seedOrders(),
+      orders: [],
       counter: FIRST_STOREFRONT_ORDER_NUMBER,
+      seeded: false,
+
+      ensureSeed: (products) => {
+        const s = get();
+        // people who already have saved orders from an earlier visit keep exactly what they had
+        if (s.seeded || s.orders.length > 0) {
+          if (!s.seeded) set({ seeded: true });
+          return;
+        }
+        set({ orders: seedOrders(products), seeded: true });
+      },
 
       place: (draft) => {
         const now = new Date().toISOString();
@@ -60,7 +76,7 @@ export const useOrdersStore = create<OrdersState>()(
           }),
         })),
 
-      reset: () => set({ orders: seedOrders(), counter: FIRST_STOREFRONT_ORDER_NUMBER }),
+      reset: (products) => set({ orders: seedOrders(products), counter: FIRST_STOREFRONT_ORDER_NUMBER, seeded: true }),
 
       setPayment: (id, paymentStatus) =>
         set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, paymentStatus } : o)) })),

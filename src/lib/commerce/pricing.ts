@@ -1,5 +1,6 @@
 import { COUPONS, type Coupon } from "@/data/coupons";
-import { DELIVERY_OPTIONS, EXPRESS_CITIES, type DeliveryId } from "@/data/store";
+import { DEFAULT_SETTINGS, standardDelivery, type StoreSettings } from "@/data/settings";
+import type { DeliveryId } from "@/data/store";
 import { unitPrice, type ProductSummary } from "@/data/catalog";
 
 export const MAX_QTY = 10;
@@ -91,12 +92,14 @@ export interface Totals {
   shippingLabel: string;
   expressAvailable: boolean;
   total: number;
+  /** the order total that unlocks free standard delivery (0 when the shop has no such offer) */
+  freeShippingGoal: number;
   freeShippingRemaining: number;
 }
 
 export function computeTotals(
   lines: PricedLine[],
-  opts: { couponCode?: string | null; coupons?: Coupon[]; delivery?: DeliveryId; city?: string } = {}
+  opts: { couponCode?: string | null; coupons?: Coupon[]; delivery?: DeliveryId; city?: string; settings?: StoreSettings } = {}
 ): Totals {
   const subtotal = lines.reduce((n, l) => n + l.total, 0);
   const itemCount = lines.reduce((n, l) => n + l.quantity, 0);
@@ -115,9 +118,11 @@ export function computeTotals(
     } else couponError = res.reason;
   }
 
-  const expressAvailable = !opts.city || EXPRESS_CITIES.includes(opts.city);
+  const settings = opts.settings ?? DEFAULT_SETTINGS;
+  const expressOption = settings.delivery.find((o) => o.id === "express");
+  const expressAvailable = !!expressOption && (!opts.city || settings.expressCities.includes(opts.city));
   const deliveryId: DeliveryId = opts.delivery === "express" && expressAvailable ? "express" : "standard";
-  const option = DELIVERY_OPTIONS.find((o) => o.id === deliveryId) ?? DELIVERY_OPTIONS[0];
+  const option = (deliveryId === "express" ? expressOption : undefined) ?? standardDelivery(settings);
   const afterDiscount = Math.max(0, subtotal - couponDiscount);
 
   let shipping = option.fee;
@@ -129,8 +134,9 @@ export function computeTotals(
     shippingLabel = "Free standard delivery";
   }
 
-  const standard = DELIVERY_OPTIONS[0];
-  const freeShippingRemaining = Math.max(0, (standard.freeOver ?? 0) - afterDiscount);
+  const standard = standardDelivery(settings);
+  const freeShippingGoal = standard.freeOver ?? 0;
+  const freeShippingRemaining = Math.max(0, freeShippingGoal - afterDiscount);
   return {
     lines,
     itemCount,
@@ -143,6 +149,7 @@ export function computeTotals(
     shippingLabel,
     expressAvailable,
     total: afterDiscount + shipping,
+    freeShippingGoal,
     freeShippingRemaining,
   };
 }

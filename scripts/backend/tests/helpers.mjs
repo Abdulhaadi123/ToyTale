@@ -128,3 +128,46 @@ function fromValue(v) {
   if ("mapValue" in v) return fromFirestore(v.mapValue.fields ?? {});
   return v;
 }
+
+/* ------------------------------------------------------------------- the admin */
+
+export const ADMIN = { email: "admin@toytale.test", password: "owner password 2026" };
+
+/** A browser signed in as the shop owner (an allow-listed, verified address). Creates the account the first time. */
+export async function adminBrowser() {
+  const b = new Browser();
+  let res = await b.post("/api/auth/login", ADMIN);
+  if (res.status !== 200) {
+    const reg = await b.post("/api/auth/register", { name: "Shop Owner", email: ADMIN.email, phone: "0321 7654321", password: ADMIN.password });
+    if (reg.status !== 201) throw new Error(`could not create the admin: ${reg.status} ${reg.text}`);
+    const link = (await oobCodes()).filter((c) => c.email === ADMIN.email && c.requestType === "VERIFY_EMAIL").pop();
+    await applyOobCode(link.oobCode);
+    await new Promise((r) => setTimeout(r, 1100));
+    res = await b.post("/api/auth/login", ADMIN);
+  }
+  if (res.json?.user?.role !== "admin") throw new Error(`the admin is not an admin: ${res.text}`);
+  return b;
+}
+
+/** A valid product form, with overrides. */
+export function productForm(overrides = {}) {
+  return {
+    name: "Test Wooden Train",
+    tag: "All aboard the test railway.",
+    brand: "little-oak",
+    cats: ["wooden-toys"],
+    age: [3, 8],
+    price: 4500,
+    sale: null,
+    stock: 12,
+    skills: ["creativity"],
+    purposes: ["pretend-social"],
+    desc: "A sturdy beechwood train with three carriages, made for rugs, tables and long afternoons.",
+    box: ["1 engine", "3 carriages"],
+    mat: "Beechwood",
+    trending: false,
+    bestseller: false,
+    published: true,
+    ...overrides,
+  };
+}

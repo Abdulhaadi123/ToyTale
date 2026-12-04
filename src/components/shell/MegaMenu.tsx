@@ -1,21 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
-import { AGE_BANDS, CATEGORIES, PRODUCTS } from "@/data/catalog";
+import { AGE_BANDS } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { cn } from "@/lib/cn";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { ProductArt } from "@/components/product/art";
 import { TLink } from "./Transition";
 import { useVisibleCategories } from "@/lib/commerce/useCategories";
 
-const counts = Object.fromEntries(CATEGORIES.map((c) => [c.id, PRODUCTS.filter((p) => p.categories.includes(c.id)).length]));
-const featured = PRODUCTS.filter((p) => p.isBestseller && p.stock > 0).slice(0, 2);
-
 /** The "Shop by category" dropdown in the header: all categories, ages and two bestsellers. */
 export function MegaMenu() {
   const categories = useVisibleCategories();
+  const catalog = useCatalog();
+  const counts = useMemo(() => Object.fromEntries(categories.map((c) => [c.id, catalog.inCategory(c.id).length])), [categories, catalog]);
+  const featured = useMemo(() => catalog.products.filter((p) => p.isBestseller && p.stock > 0).slice(0, 2), [catalog]);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);

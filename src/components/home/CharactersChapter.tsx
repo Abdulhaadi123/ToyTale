@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/scroll";
 import { formatPKR } from "@/lib/format";
-import { productOf } from "@/data/catalog";
+import { useProductOf } from "@/components/backend/CatalogProvider";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { cn } from "@/lib/cn";
 import { TOY_CATALOG, type CardShape } from "@/data/toys";
@@ -38,6 +38,7 @@ const STEPS = TOY_CATALOG.length;
 
 /** Chapter 03 — Meet the characters. */
 export function CharactersChapter({ eyebrow = "Chapter 03 · Meet the characters", pace = 100, label = "Chapter 3: Meet the characters" }: { eyebrow?: string; pace?: number; label?: string } = {}) {
+  const productOf = useProductOf();
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);

@@ -6,8 +6,9 @@
  * states can be seen. To connect a real backend, keep these signatures and replace the bodies
  * with fetch() calls to your API. Nothing else in the UI needs to change.
  */
-import { DELIVERY_OPTIONS, type DeliveryId, type PaymentMethodId } from "@/data/store";
-import { PRODUCT_BY_ID } from "@/data/catalog";
+import { standardDelivery } from "@/data/settings";
+import type { DeliveryId, PaymentMethodId } from "@/data/store";
+import { clientCatalog, clientSettings } from "@/lib/commerce/registry";
 import type { Review } from "@/data/reviews";
 import { computeTotals, priceLine } from "@/lib/commerce/pricing";
 import { isCancellable, type Address, type Order, type OrderStatus, type PaymentStatus } from "@/lib/commerce/orders";
@@ -35,20 +36,22 @@ export const orderService = {
     const cart = useCartStore.getState();
     const admin = useAdminStore.getState();
     const lines = cart.lines.flatMap((l) => {
-      const product = PRODUCT_BY_ID[l.productId] ?? admin.created.find((p) => p.id === l.productId);
+      const product = clientCatalog().byId[l.productId] ?? admin.created.find((p) => p.id === l.productId);
       return product ? [priceLine(product, l.variantId, l.quantity, admin.stock)] : [];
     });
     if (!lines.length) throw new Error("Your cart is empty.");
     const short = lines.find((l) => l.quantity > l.available);
     if (short) throw new Error(`${short.product.name} only has ${short.available} left. Please update your cart.`);
 
+    const settings = clientSettings();
     const totals = computeTotals(lines, {
       couponCode: cart.couponCode,
       coupons: admin.coupons,
       delivery: input.delivery,
       city: input.shipping.city,
+      settings,
     });
-    const option = DELIVERY_OPTIONS.find((d) => d.id === (totals.expressAvailable ? input.delivery : "standard")) ?? DELIVERY_OPTIONS[0];
+    const option = settings.delivery.find((d) => d.id === (totals.expressAvailable ? input.delivery : "standard")) ?? standardDelivery(settings);
     const order = useOrdersStore.getState().place({
       paymentMethod: input.paymentMethod,
       customer: input.customer,

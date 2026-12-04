@@ -1,0 +1,78 @@
+import "server-only";
+import { revalidateTag, unstable_cache } from "next/cache";
+import { makeCatalog, type Catalog } from "@/data/catalog/catalog";
+import { PRODUCTS, PRODUCT_BY_ID, PRODUCT_BY_SLUG, getProductDetail } from "@/data/catalog/build";
+import { TOY_CATALOG } from "@/data/toys";
+import { docToDetail, docToSummary, type ProductDoc } from "@/data/catalog/doc";
+import type { ProductDetail, ProductSummary } from "@/data/catalog/types";
+import { db } from "./firebase/admin";
+import { isBackendConfigured } from "./firebase/config";
+
+export const CATALOG_TAG = "catalog";
+
+/** Every product document, newest first. Cached for five minutes and refreshed the moment the admin saves anything. */
+const readDocs = unstable_cache(
+  async (): Promise<ProductDoc[]> => {
+    const snap = await db().collection("products").get();
+    return snap.docs.map((d) => d.data() as ProductDoc).sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.name.localeCompare(b.name)));
+  },
+  ["catalog-docs-v1"],
+  { tags: [CATALOG_TAG], revalidate: 300 }
+);
+
+/**
+ * The products stored in Firestore, or null when the starter catalogue (code) should be used instead: Firebase is off
+ * (the demo), or the shop has not imported its products yet (so a fresh deploy still shows a working shop).
+ */
+export async function storedProducts(): Promise<ProductDoc[] | null> {
+  if (!isBackendConfigured()) return null;
+  try {
+    const docs = await readDocs();
+    return docs.length ? docs : null;
+  } catch (e) {
+    console.error("[catalog] could not read products from Firestore; showing the starter catalogue:", e);
+    return null;
+  }
+}
+
+/** What the shop shows: published products only. */
+export async function getCatalog(): Promise<Catalog> {
+  const docs = await storedProducts();
+  if (!docs) return makeCatalog([...PRODUCTS]);
+  const now = Date.now();
+  const shown = docs.filter((d) => d.published).map((d) => docToSummary(d, now));
+  // The six story toys power the Characters, Play Room and Picture Book pages, so they are always present even if
+  // their documents were removed by hand in the Firebase console.
+  for (const toy of TOY_CATALOG) {
+    if (!shown.some((p) => p.id === toy.id) && PRODUCT_BY_ID[toy.id]) shown.push(PRODUCT_BY_ID[toy.id]);
+  }
+  return makeCatalog(shown);
+}
+
+export interface ProductPage {
+  summary: ProductSummary;
+  detail: ProductDetail;
+}
+
+/** One product page's data by slug (null when there is no such published product). */
+export async function getProductPage(slug: string): Promise<ProductPage | null> {
+  const docs = await storedProducts();
+  if (!docs) {
+    const summary = PRODUCT_BY_SLUG[slug];
+    const detail = getProductDetail(slug);
+    return summary && detail ? { summary, detail } : null;
+  }
+  const doc = docs.find((d) => d.slug === slug && d.published);
+  if (!doc) return null;
+  const now = Date.now();
+  return { summary: docToSummary(doc, now), detail: docToDetail(doc, now) };
+}
+
+/** Everything in the admin's product list, hidden products included. Empty until the starter products are imported. */
+export async function adminProducts(): Promise<ProductDoc[]> {
+  return (await storedProducts()) ?? [];
+}
+
+export function revalidateCatalog(): void {
+  revalidateTag(CATALOG_TAG, { expire: 0 });
+}

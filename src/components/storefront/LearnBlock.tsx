@@ -1,5 +1,5 @@
 import { ArrowRight, Atom, Blocks, BookOpenText, Puzzle } from "lucide-react";
-import { PRODUCTS, productsInCategory } from "@/data/catalog";
+import { getCatalog } from "@/server/catalog";
 import { sortProducts } from "@/lib/commerce/filters";
 import { ProductCard } from "@/components/product/ProductCard";
 import { TLink } from "@/components/shell/Transition";
@@ -13,9 +13,10 @@ const GOALS = [
 ] as const;
 
 /** The educational highlight: why these toys, ways to browse by learning goal, and four to start with. */
-export function LearnBlock() {
-  const picks = sortProducts(productsInCategory("educational-toys").filter((p) => p.stock > 0), "popular").slice(0, 4);
-  const total = PRODUCTS.filter((p) => p.purposes.length > 0).length;
+export async function LearnBlock() {
+  const catalog = await getCatalog();
+  const picks = sortProducts(catalog.inCategory("educational-toys").filter((p) => p.stock > 0), "popular").slice(0, 4);
+  const total = catalog.products.filter((p) => p.purposes.length > 0).length;
   return (
     <section className="bg-bone section-y-sm" aria-labelledby="learn-title">
       <div className="page-container grid items-start gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-16">

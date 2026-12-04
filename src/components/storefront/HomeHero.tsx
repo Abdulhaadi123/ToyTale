@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowRight, Banknote, RotateCcw, Truck } from "lucide-react";
-import { PRODUCT_BY_ID } from "@/data/catalog";
-import { STORE } from "@/data/store";
+import { useCatalog, useSettings } from "@/components/backend/CatalogProvider";
 import { SPLIT_QUERY } from "@/lib/layout";
 import { formatPKR } from "@/lib/format";
 import { scrollToTarget } from "@/lib/scroll";
@@ -35,6 +34,8 @@ const layer = (x: number, scroll: number) => ({
  * layers drift. The 3D loads once the browser is idle, so the headline and buttons are on screen first.
  */
 export function HomeHero() {
+  const catalog = useCatalog();
+  const settings = useSettings();
   const sectionRef = useRef<HTMLElement>(null);
   const webgl = useWebGLSupport();
   const inView = useInView(sectionRef, "0px");
@@ -70,7 +71,7 @@ export function HomeHero() {
     };
   }, [fine, reduce]);
 
-  const picks = PICKS.map((id) => PRODUCT_BY_ID[id]).filter(Boolean);
+  const picks = catalog.pick(PICKS);
 
   return (
     <section
@@ -129,7 +130,7 @@ export function HomeHero() {
                 Toys that make children curious.
               </h1>
               <p className="rise story-voice mt-6 max-w-[34ch] text-[clamp(1.15rem,1rem+0.45vw,1.5rem)] leading-snug text-ink-soft [@media(max-height:500px)]:hidden" style={{ ["--d" as string]: "0.35s" }}>
-                Educational, STEM, Montessori and wooden toys for ages 0 to 14. Cash on delivery, free delivery over {formatPKR(STORE.freeShippingThreshold)}.
+                Educational, STEM, Montessori and wooden toys for ages 0 to 14. Cash on delivery{settings.freeShippingThreshold > 0 ? `, free delivery over ${formatPKR(settings.freeShippingThreshold)}` : ""}.
               </p>
               <div className="rise pointer-events-auto mt-8 flex flex-wrap items-center gap-3 sm:gap-4 [@media(max-height:500px)]:mt-5" style={{ ["--d" as string]: "0.5s" }}>
                 <Button href="/shop" variant="mustard" size={roomy ? "lg" : "md"} icon={roomy ? <ArrowRight className="h-5 w-5" /> : undefined} data-cursor="Shop">
@@ -144,7 +145,7 @@ export function HomeHero() {
               <ul className="rise pointer-events-auto mt-6 hidden flex-wrap gap-x-6 gap-y-2 text-[0.88rem] font-semibold text-ink/80 sm:flex [@media(max-height:560px)]:hidden" style={{ ["--d" as string]: "0.65s" }}>
                 <li className="flex items-center gap-2"><Banknote className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> Cash on delivery</li>
                 <li className="flex items-center gap-2"><Truck className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> Delivery across Pakistan</li>
-                <li className="flex items-center gap-2"><RotateCcw className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> {STORE.returnWindowDays}-day returns</li>
+                <li className="flex items-center gap-2"><RotateCcw className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> {settings.returnWindowDays}-day returns</li>
               </ul>
             </div>
           </div>

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { DELIVERY_OPTIONS, EXPRESS_CITIES, PAYMENT_METHODS, STORE } from "@/data/store";
+import { bankTransferEnabled, standardDelivery } from "@/data/settings";
+import { PAYMENT_METHODS } from "@/data/store";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { getSettings } from "@/server/settings";
 import { formatPKR } from "@/lib/format";
 import { PolicyPage } from "@/components/shop/PolicyPage";
 import { TLink } from "@/components/shell/Transition";
@@ -10,8 +13,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/shipping" },
 };
 
-export default function Page() {
-  const [standard, express] = DELIVERY_OPTIONS;
+export default async function Page() {
+  const settings = await getSettings();
+  const standard = standardDelivery(settings);
+  const express = settings.delivery.find((d) => d.id === "express");
+  const methods = PAYMENT_METHODS.filter((m) => m.id !== "bank-transfer" || bankTransferEnabled(settings, isBackendConfigured()));
   return (
     <PolicyPage
       crumb="Shipping & delivery"
@@ -27,11 +33,13 @@ export default function Page() {
               <p>We deliver across Pakistan with a courier. Choose an option at checkout.</p>
               <ul>
                 <li>
-                  <strong>{standard.label}:</strong> {standard.eta}. {formatPKR(standard.fee)}, or free on orders of {formatPKR(STORE.freeShippingThreshold)} or more.
+                  <strong>{standard.label}:</strong> {standard.eta}. {formatPKR(standard.fee)}, or free on orders of {formatPKR(settings.freeShippingThreshold)} or more.
                 </li>
-                <li>
-                  <strong>{express.label}:</strong> {express.eta}. {formatPKR(express.fee)}. Available in {EXPRESS_CITIES.join(", ")}.
-                </li>
+                {express && (
+                  <li>
+                    <strong>{express.label}:</strong> {express.eta}. {formatPKR(express.fee)}. Available in {settings.expressCities.join(", ")}.
+                  </li>
+                )}
               </ul>
             </>
           ),
@@ -41,7 +49,7 @@ export default function Page() {
           title: "Processing and delivery times",
           body: (
             <p>
-              We confirm and pack orders during working days ({STORE.hours}). Delivery times start once your order is packed. Remote areas can take a little longer, and public holidays and weather can delay couriers. You can follow your parcel on the{" "}
+              We confirm and pack orders during working days ({settings.hours}). Delivery times start once your order is packed. Remote areas can take a little longer, and public holidays and weather can delay couriers. You can follow your parcel on the{" "}
               <TLink href="/track-order">track order page</TLink>.
             </p>
           ),
@@ -51,7 +59,7 @@ export default function Page() {
           title: "Paying for your order",
           body: (
             <ul>
-              {PAYMENT_METHODS.map((m) => (
+              {methods.map((m) => (
                 <li key={m.id}>
                   <strong>{m.label}:</strong> {m.blurb} {m.detail}
                 </li>

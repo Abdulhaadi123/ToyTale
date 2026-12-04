@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { STORE } from "@/data/store";
+import { getSettings } from "@/server/settings";
 import { PolicyPage } from "@/components/shop/PolicyPage";
 import { TLink } from "@/components/shell/Transition";
 
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-export default function Page() {
+export default async function Page() {
+  const settings = await getSettings();
   return (
     <PolicyPage
       crumb="Privacy policy"
@@ -67,7 +68,7 @@ export default function Page() {
           title: "Your choices",
           body: (
             <p>
-              You can ask to see, correct or delete your information, or leave the newsletter, by writing to <a href={`mailto:${STORE.email}`}>{STORE.email}</a> or through the <TLink href="/contact">contact page</TLink>. Logged-in customers can edit or delete their account in settings.
+              You can ask to see, correct or delete your information, or leave the newsletter, by writing to <a href={`mailto:${settings.email}`}>{settings.email}</a> or through the <TLink href="/contact">contact page</TLink>. Logged-in customers can edit or delete their account in settings.
             </p>
           ),
         },
