@@ -7,10 +7,11 @@ a floating header, smooth scrolling, a custom cursor, page-turn transitions, a 3
 characters, a play room, and drag-a-toy-onto-the-cart-chest. The story itself lives on `/story` and `/about`
 (with a tap-through story mode) and never takes over the home page.
 
-> **This is a complete, polished *frontend*.** There is no backend, database, authentication
-> service or payment gateway behind it yet. Everything you can click (cart, checkout, orders,
-> accounts, the admin) works on realistic mock data and browser storage, and is structured so a
-> real API can replace it later. See [Demo vs. connected](#demo-vs-connected).
+> **Two modes, one codebase.** With no setup the site is a complete, polished *frontend demo*: everything you can
+> click (cart, checkout, orders, accounts, the admin) works on realistic mock data saved in the browser. Add three
+> variables (see [`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md)) and it becomes a **real shop** on Firebase: customer
+> accounts, orders with server-side pricing and stock, coupons, reviews, a real admin panel and photo uploads. See
+> [Demo vs. connected](#demo-vs-connected).
 
 > Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zustand · Framer Motion ·
 > GSAP + Lenis + React Three Fiber (all loaded after first paint)
@@ -49,40 +50,35 @@ Old addresses keep working: `/toys` → `/shop`, `/toys/[slug]` → `/product/[s
 
 ## Demo vs. connected
 
-**Everything below is a frontend demonstration. Nothing is connected to a backend service.**
+The site decides which mode it is in by itself: if the Firebase variables are set it uses Firebase, otherwise it is the demo.
 
-| Feature | Status |
-| --- | --- |
-| Product catalogue, categories, collections, filters, sorting, search | **Frontend demo.** 97 sample products in `src/data/catalog`. 9 are photographed; the rest use drawn illustrations as placeholders. |
-| Cart, wishlist, comparison, recently viewed | **Frontend demo.** Saved in the browser (`localStorage`). |
-| Coupons (`WELCOME10`, `FREESHIP`, `SAVE500`, `STEM15`) | **Frontend demo.** Validated in the browser against sample coupons. |
-| Checkout, cash on delivery, bank transfer | **Frontend demo.** Orders are created in the browser. **No payment is taken and no gateway exists.** Bank details are placeholders. |
-| Orders, order history, tracking, cancellation | **Frontend demo.** Stored in the browser; the admin sees the same data because it is the same browser. |
-| Customer accounts (register, login, forgot password, addresses, settings) | **Frontend demo.** Profiles live in the browser. **Passwords are not stored or checked.** No email is sent. |
-| Admin dashboard (products, inventory, orders, customers, coupons, reviews, categories) | **Frontend demo.** Open (no login), `noindex`, and saves to the browser only. |
-| Reviews and testimonials | **Sample content**, clearly labelled. Reviews written in the store wait for approval in the admin demo. |
-| Newsletter sign-up | **Frontend demo.** The address is kept in the browser; nothing is sent. |
-| WhatsApp button | **Optional.** Appears only when `NEXT_PUBLIC_WHATSAPP_NUMBER` is set. |
-| Contact form → `/api/contact` | **The only server code.** It validates input and, if `CONTACT_WEBHOOK_URL` is set, forwards it. Without that variable it honestly says it is not delivered. It was not changed in this phase. |
-| Payment gateways (cards, JazzCash, Easypaisa…) | **Not integrated.** Intentionally absent: no credentials exist, and fake gateways are not pretended. |
+| Feature | Demo (no setup) | Connected (Firebase) |
+| --- | --- | --- |
+| Product catalogue, categories, filters, search | 97 sample products in `src/data/catalog` (9 photographed, the rest drawn). | Products live in Firestore; the admin adds, edits, hides, deletes and uploads photos, live without a redeploy. The 97 starter toys are imported with one click. |
+| Store settings (contact, bank details, delivery fees, free-delivery limit, returns) | Sample values in `src/data/store.ts`. | Saved in Firestore, edited in **Admin → Settings**, applied across the whole site. |
+| Cart, wishlist, comparison, recently viewed | Browser storage. | Same, and a signed-in wishlist follows the account to any device. |
+| Coupons | Sample codes checked in the browser. | Stored in Firestore with limits and end dates, checked by the server on every order. |
+| Checkout, cash on delivery, bank transfer | Orders are made in the browser. **No payment is taken.** | The server re-prices every order, takes stock in a transaction (no overselling), numbers it and stores it. Guests can still check out. **No payment gateway** (cash on delivery and bank transfer only). |
+| Orders, history, tracking, cancellation | Browser storage. | Stored in Firestore; tracking by order number plus email or phone; customers cancel until it is packed and the stock comes back. |
+| Customer accounts | Browser-only profile, no password check. | Firebase Authentication (email and password): verification and password-reset emails, saved addresses, order history, change password, delete account. |
+| Admin (`/admin`) | Open demo that saves to the browser. | Only allow-listed, verified admin emails get in. Products, inventory, categories, orders, customers, coupons, reviews, messages, newsletter list, settings. |
+| Reviews | Sample reviews, clearly labelled. | Customers write reviews, the owner approves them, ratings are calculated from the approved ones. Sample content is removed in one click. |
+| Newsletter, contact form | Newsletter kept in the browser; contact form only forwards to `CONTACT_WEBHOOK_URL`. | Saved in Firestore (Admin → Messages and the list under Customers). |
+| New-order alerts | n/a | Optional `ORDER_WEBHOOK_URL` (Slack, Zapier, Make …). |
+| Payment gateways (cards, JazzCash, Easypaisa …) | Not integrated. | Not integrated. Intentionally absent: no credentials exist, and fake gateways are not pretended. |
 
-## Connecting a real backend later
+## How the Firebase backend is built
 
-The UI never talks to storage directly for writes; it goes through a small service layer, so the
-swap is mostly mechanical:
-
-1. **`src/lib/services/index.ts`** — `orderService` (place, cancel, track, set status/payment),
-   `reviewService`, `newsletterService`. Today they update Zustand stores after a short delay.
-   Keep the signatures and replace the bodies with `fetch()` calls.
-2. **`src/store/*`** — the browser-saved state: cart, orders, account, admin changes, wishlist.
-   Replace the orders/account/admin stores with server data (React Query, server components or
-   route handlers). The cart can stay local until you want carts to follow a user between devices.
-3. **`src/data/catalog`** — the product data. `build.ts` turns definitions into the `ProductSummary`
-   (lists, cards, cart) and `ProductDetail` (product page) shapes; point those at your catalogue API.
-4. **`src/lib/commerce/pricing.ts`** — the pure pricing, coupon and delivery rules. Re-run the same
-   rules on the server when you take real orders; never trust totals sent by the browser.
-5. **`src/data/store.ts`** — store settings: free-delivery threshold, return window, delivery options,
-   payment methods, contact email, bank details.
+* **Server only.** The browser never talks to Firebase. Every action goes through route handlers under `src/app/api`
+  that use the Firebase Admin SDK (`src/server`), check who is asking, validate with zod and refuse requests from other
+  websites. The Firestore and Storage rules refuse all direct access.
+* **Sessions** are Firebase session cookies (HttpOnly). Admin access needs an email in `ADMIN_EMAILS` that is verified.
+* **Catalogue and settings** are read once on the server (cached, refreshed the moment the admin saves) and handed to the
+  client by `ShopDataProvider`, so no catalogue is bundled into the browser.
+* **Pure rules** (`src/lib/commerce/pricing.ts`) are shared: the cart uses them for instant feedback and the server re-runs
+  them on every order.
+* **Tests:** `npm run test:backend` starts the Firebase emulators and runs the API tests (auth, catalogue, orders, community,
+  security rules). No real Firebase project is needed.
 
 ## Configuration
 
@@ -92,15 +88,24 @@ Set these in your host (Vercel: Settings → Environment Variables). All are opt
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Your custom domain (with protocol, no trailing slash). Until then leave it unset: the sitemap, canonical links and share image use Vercel's own URLs. |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Digits only with country code, e.g. `923001234567`. Shows the WhatsApp chat button and the "send your receipt" link for bank transfers. |
-| `CONTACT_WEBHOOK_URL` | Makes the contact form deliver somewhere (Slack, Zapier, Formspree, your own relay). |
+| `CONTACT_WEBHOOK_URL` | Also forwards every contact message somewhere (Slack, Zapier, Formspree, your own relay). With Firebase on, messages are saved in the admin anyway. |
+| `FIREBASE_SERVICE_ACCOUNT` | **Secret.** The Firebase service-account key (JSON or base64). Switches the backend on. |
+| `FIREBASE_API_KEY` | The Firebase project's Web API key (not secret; needed to check passwords). |
+| `ADMIN_EMAILS` | Comma-separated emails allowed into `/admin` (they must also be verified). |
+| `FIREBASE_STORAGE_BUCKET` | Optional. Turns on product photo upload (needs Firebase's pay-as-you-go plan). |
+| `ORDER_WEBHOOK_URL` | Optional. Receives every new order as JSON (Slack, Zapier, Make …). |
+| `SESSION_DAYS` | Optional. How long a login lasts (1 to 14 days, default 14). |
 
-**Before you take real orders you must provide or replace:**
+The full, click-by-click setup (creating the project, the variables, the first run, optional extras and
+troubleshooting) is in **[`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md)**.
 
-- the **bank account details** and **contact email** in `src/data/store.ts` (currently placeholders);
-- the **shipping, returns, privacy and terms** text (pages are marked as sample policies);
-- **real product photographs** and descriptions, and real **certifications** only where you hold the paperwork;
-- a real **backend, database and authentication**, and your chosen **payment providers**;
-- social profile URLs in `src/data/brand.ts` (empty on purpose, so nothing points at a wrong account).
+**Before you take real orders:**
+
+- complete **Admin → Settings** (contact email, WhatsApp number, **bank account** (bank transfer stays hidden until you do), delivery fees);
+- review the **shipping, returns, privacy and terms** text (they are written from your settings but marked as sample policies);
+- add **real product photographs** and descriptions, and real **certifications** only where you hold the paperwork;
+- use **Admin → Settings → Remove the sample content** to drop the made-up ratings, reviews and testimonials;
+- choose your **payment providers** (none are integrated) and set social profile URLs in `src/data/brand.ts` (empty on purpose, so nothing points at a wrong account).
 
 ## Deploy to Vercel
 
@@ -115,8 +120,8 @@ Set these in your host (Vercel: Settings → Environment Variables). All are opt
 src/
   app/
     (store)/           storefront routes (header, footer, cart drawer, transitions)
-    (admin)/admin/     the demo admin (its own shell, noindex)
-    api/contact/       the one server route
+    (admin)/admin/     the admin (its own shell, noindex; needs an admin login when Firebase is on)
+    api/               server routes: auth, account, orders, coupons, reviews, contact, newsletter, catalog, admin/*
   components/
     shell/  storefront chrome: header, search, mega menu, footer, toasts, story transitions
     product/ cards, gallery, buy box, reviews, Quick Look, procedural product art (art/)
@@ -124,9 +129,13 @@ src/
     cart/ checkout/ orders/ account/ storefront/ (home sections) story/ admin/
     home/   the seven story chapters (used by /story)
     three/ experiences/ pages/ ui/
-  data/     catalog (products, categories, collections, taxonomy), store settings, coupons, reviews, FAQ, brand copy
-  lib/      commerce (pricing, filters, search, orders), services (mock API), admin stats, format (PKR)
+  data/     catalog (starter products, categories, collections, taxonomy), store defaults, coupons, reviews, FAQ, brand copy
+  lib/      commerce (pricing, filters, search, orders), services (demo + live order calls), admin (API client, stats), format (PKR)
+  server/   everything that only runs on the server: Firebase Admin, sessions, catalogue, orders, coupons, reviews, settings
   store/    Zustand stores (cart, orders, account, admin, wishlist/compare/recent, UI)
+scripts/backend/   the API tests (they run against the Firebase emulators)
+docs/              FIREBASE_SETUP.md: the click-by-click setup guide
+firestore.rules, storage.rules, firebase.json   security rules (deny all direct access) and emulator setup
 ```
 
 ### Layout system

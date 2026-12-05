@@ -14,6 +14,19 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+/**
+ * Product photos uploaded in the admin live in this project's Firebase Storage bucket. Only that bucket's addresses may
+ * be optimised by the image service (while developing against the Firebase emulator, its local address too).
+ */
+const bucket = process.env.FIREBASE_STORAGE_BUCKET?.trim();
+const storageEmulator = process.env.FIREBASE_STORAGE_EMULATOR_HOST?.trim();
+const [emulatorHost, emulatorPort] = storageEmulator ? storageEmulator.split(":") : [];
+const remotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [
+  { protocol: "https", hostname: "firebasestorage.googleapis.com", pathname: bucket ? `/v0/b/${bucket}/o/**` : "/v0/b/**" },
+  ...(bucket ? [{ protocol: "https" as const, hostname: "storage.googleapis.com", pathname: `/${bucket}/**` }] : []),
+  ...(emulatorHost ? [{ protocol: "http" as const, hostname: emulatorHost, port: emulatorPort ?? "", pathname: "/v0/b/**" }] : []),
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -24,6 +37,9 @@ const nextConfig: NextConfig = {
     deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 1920],
     imageSizes: [64, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    remotePatterns,
+    // the Firebase emulator runs on this machine; real deployments never set it
+    ...(emulatorHost ? { dangerouslyAllowLocalIP: true } : {}),
   },
   // Old addresses keep working: the shop moved from /toys to /shop and /product, and "Our story" became the About page.
   async redirects() {

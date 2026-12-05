@@ -22,6 +22,8 @@ interface OrdersState {
   /** add the sample orders once, from the catalogue's products */
   ensureSeed: (products: ProductSummary[]) => void;
   place: (draft: OrderDraft) => Order;
+  /** keep (or refresh) a copy of an order the server returned, so its confirmation page works after a reload */
+  upsert: (order: Order) => void;
   setStatus: (id: string, status: OrderStatus, note?: string) => void;
   setPayment: (id: string, status: PaymentStatus) => void;
   /** back to the sample orders (used by the admin's reset button) */
@@ -63,6 +65,8 @@ export const useOrdersStore = create<OrdersState>()(
         set((s) => ({ orders: [order, ...s.orders], counter: number }));
         return order;
       },
+
+      upsert: (order) => set((s) => ({ orders: s.orders.some((o) => o.id === order.id) ? s.orders.map((o) => (o.id === order.id ? order : o)) : [order, ...s.orders] })),
 
       setStatus: (id, status, note) =>
         set((s) => ({

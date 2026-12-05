@@ -6,15 +6,19 @@ import { ArrowLeft, Ban } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
 import { ORDER_STATUSES, PAYMENT_STATUSES, paymentMethodLabel, type OrderStatus, type PaymentStatus } from "@/lib/commerce/orders";
 import { orderService } from "@/lib/services";
-import { useOrdersStore } from "@/store/useOrdersStore";
+import { useAdminOrders } from "@/lib/commerce/useOrders";
+import { Notice } from "@/components/ui/Form";
 import { AddressBlock, OrderItems, OrderTimeline, OrderTotals, PaymentBadge, StatusBadge } from "@/components/orders/OrderParts";
 import { AdminPage, Card, Dialog, SmallButton, smallInput } from "./ui";
 
 export function AdminOrderDetail({ id }: { id: string }) {
-  const order = useOrdersStore((s) => s.orders.find((o) => o.id === id));
+  const feed = useAdminOrders();
+  const order = feed.orders.find((o) => o.id === id);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [problem, setProblem] = useState("");
 
+  if (!feed.ready) return <div className="h-[24rem] animate-pulse rounded-[2rem] bg-ink/6" role="status" aria-label="Loading the order" />;
   if (!order) {
     return (
       <AdminPage title="Order not found">
@@ -26,8 +30,14 @@ export function AdminOrderDetail({ id }: { id: string }) {
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
-    await fn();
-    setBusy(false);
+    setProblem("");
+    try {
+      await fn();
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : "That didn't work. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -60,6 +70,7 @@ export function AdminOrderDetail({ id }: { id: string }) {
         <div className="grid min-w-0 content-start gap-6">
           <Card title="Manage">
             <div className="flex flex-wrap items-center gap-2"><StatusBadge status={order.status} /><PaymentBadge status={order.paymentStatus} /></div>
+            {problem && <Notice tone="error" className="mt-4">{problem}</Notice>}
             <div className="mt-6 grid gap-5">
               <label className="block text-sm font-semibold">
                 Order status

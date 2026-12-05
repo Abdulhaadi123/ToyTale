@@ -114,7 +114,8 @@ function toDoc(input: ProductInput, existing: ProductDoc | null, id: string, slu
     photo: photo ?? undefined,
     art: art ?? existing?.art ?? "blocks",
     pal: pal ?? existing?.pal ?? "sunrise",
-    pop: bestseller ? Math.max(prevPop, 90) : Math.min(prevPop, 60),
+    // popularity only moves when the "bestseller" switch is changed, so an ordinary save never reorders the shop
+    pop: bestseller === prevPop >= 85 ? prevPop : bestseller ? Math.max(prevPop, 90) : Math.min(prevPop, 60),
     rating: existing?.rating ?? 0,
     reviews: existing?.reviews ?? 0,
     createdAt: existing?.createdAt ?? today(),

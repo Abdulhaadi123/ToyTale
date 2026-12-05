@@ -4,11 +4,18 @@
  */
 export const BACKEND_CONNECTED = {
   login: true,
-  products: false,
-  orders: false,
-  reviews: false,
-  coupons: false,
+  products: true,
+  settings: true,
+  orders: true,
+  reviews: true,
+  coupons: true,
 } as const;
+
+export function connectedNow(c: Record<string, boolean>): string[] {
+  return Object.entries(c)
+    .filter(([, on]) => on)
+    .map(([name]) => name);
+}
 
 export function notConnectedYet(c: Record<string, boolean>): string[] {
   return Object.entries(c)

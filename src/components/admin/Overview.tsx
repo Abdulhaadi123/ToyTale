@@ -7,7 +7,8 @@ import { formatDate, formatPKR } from "@/lib/format";
 import { ORDER_STATUSES, PAYMENT_STATUSES, paymentLabel, statusLabel } from "@/lib/commerce/orders";
 import { dailyRevenue, paymentCounts, revenueOf, statusCounts, topProducts } from "@/lib/admin/stats";
 import { useLiveCatalog } from "@/lib/commerce/live";
-import { useOrdersStore } from "@/store/useOrdersStore";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { useAdminOrders } from "@/lib/commerce/useOrders";
 import { BarList, RevenueChart } from "./Charts";
 import { AdminPage, Card, Pill, StatTile, rowCls, td, th, tableWrap } from "./ui";
 import { statusTone, payTone } from "./tones";
@@ -15,7 +16,9 @@ import { statusTone, payTone } from "./tones";
 const LOW = 5;
 
 export function Overview() {
-  const orders = useOrdersStore((s) => s.orders);
+  const feed = useAdminOrders();
+  const orders = feed.orders;
+  const live = useBackendLive();
   const catalog = useLiveCatalog();
 
   const m = useMemo(() => {
@@ -36,8 +39,10 @@ export function Overview() {
   }, [orders]);
   const low = useMemo(() => catalog.filter((p) => p.stock <= LOW).sort((a, b) => a.stock - b.stock), [catalog]);
 
+  if (!feed.ready) return <div className="h-[28rem] animate-pulse rounded-[2rem] bg-ink/6" role="status" aria-label="Loading the overview" />;
+
   return (
-    <AdminPage title="Overview" intro="How the shop is doing. Orders include sample history, and anything you place in the store appears here too.">
+    <AdminPage title="Overview" intro={live ? "How the shop is doing, from your real orders." : "How the shop is doing. Orders include sample history, and anything you place in the store appears here too."}>
       <ul className="grid grid-cols-2 gap-4 xl:grid-cols-5">
         <li><StatTile label="Revenue" value={formatPKR(m.revenue)} hint="Excludes cancelled orders" /></li>
         <li><StatTile label="Orders" value={m.count} hint={`${formatPKR(m.aov)} average`} /></li>

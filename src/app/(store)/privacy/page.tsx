@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { policiesNeedReview } from "@/data/settings";
 import { getSettings } from "@/server/settings";
 import { PolicyPage } from "@/components/shop/PolicyPage";
 import { TLink } from "@/components/shell/Transition";
@@ -11,8 +13,11 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const settings = await getSettings();
+  const live = isBackendConfigured();
   return (
     <PolicyPage
+      sample={policiesNeedReview(settings, isBackendConfigured())}
+      live={isBackendConfigured()}
       crumb="Privacy policy"
       eyebrow="Your information"
       title="Privacy policy"
@@ -43,7 +48,9 @@ export default async function Page() {
           title: "What is kept in your browser",
           body: (
             <p>
-              This site remembers your cart, wishlist, comparison list, recently viewed toys and, in the demo, your account and orders, using your browser&rsquo;s local storage. It never leaves your device unless a connected service is added later. You can clear it at any time from your browser settings. We do not run advertising or analytics trackers at the moment.
+              {live
+                ? "This site remembers your cart, wishlist, comparison list and recently viewed toys in your browser’s local storage, so they are still there when you come back. If you are signed in, your wishlist is also saved with your account. We use one login cookie to keep you signed in, and no other cookies. You can clear your browser data at any time from your browser settings. We do not run advertising or analytics trackers at the moment."
+                : "This site remembers your cart, wishlist, comparison list, recently viewed toys and, in the demo, your account and orders, using your browser’s local storage. It never leaves your device unless a connected service is added later. You can clear it at any time from your browser settings. We do not run advertising or analytics trackers at the moment."}
             </p>
           ),
         },
@@ -61,7 +68,13 @@ export default async function Page() {
         {
           id: "sharing",
           title: "Who we share it with",
-          body: <p>We share only what is needed with the courier delivering your order and, once bank or payment services are connected, with those providers. We do not sell your information.</p>,
+          body: (
+            <p>
+              {live
+                ? "We keep account and order information in a database run by Google (Firebase), which stores it on our behalf. We share only what is needed with the courier delivering your order and, if payment services are connected later, with those providers. We do not sell your information."
+                : "We share only what is needed with the courier delivering your order and, once bank or payment services are connected, with those providers. We do not sell your information."}
+            </p>
+          ),
         },
         {
           id: "choices",

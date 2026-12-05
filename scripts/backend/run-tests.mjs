@@ -32,13 +32,16 @@ const env = {
   ADMIN_EMAILS: "admin@toytale.test",
   FIREBASE_API_KEY: "emulator-key",
   FIREBASE_STORAGE_BUCKET: process.env.FIREBASE_STORAGE_BUCKET || "demo-toytale.appspot.com",
+  // the orders test listens here, to check that the shop owner is told about a new order
+  ORDER_WEBHOOK_URL: process.env.ORDER_WEBHOOK_URL || "http://127.0.0.1:3398/order-hook",
   TEST_BASE_URL: base,
   NEXT_TELEMETRY_DISABLED: "1",
 };
 
-// The website caches the product list (Next's data cache, kept on disk while developing). Start every run with an
-// empty cache so products left over from an earlier run can never show up in this one.
-rmSync(join(root, ".next", "dev", "cache", "fetch-cache"), { recursive: true, force: true });
+// Start every run with empty caches: the website's data cache (so products left over from an earlier run can never show
+// up in this one) and Next's own dev build cache (which can be left half-written when a previous server was stopped
+// in the middle of compiling, and then makes the dev server reload pages endlessly).
+rmSync(join(root, ".next", "dev", "cache"), { recursive: true, force: true });
 
 const nextBin = join(root, "node_modules", "next", "dist", "bin", "next");
 const server = spawn(process.execPath, [nextBin, "dev", "-p", port], { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });

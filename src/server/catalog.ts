@@ -10,6 +10,13 @@ import { isBackendConfigured } from "./firebase/config";
 
 export const CATALOG_TAG = "catalog";
 
+/**
+ * How long the cached product and settings lists may be reused before they are read again. Saving in the admin (and
+ * every order) refreshes them at once; this is only the safety net for changes made outside the website, for example
+ * by hand in the Firebase console.
+ */
+export const CACHE_SECONDS = 300;
+
 /** Every product document, newest first. Cached for five minutes and refreshed the moment the admin saves anything. */
 const readDocs = unstable_cache(
   async (): Promise<ProductDoc[]> => {
@@ -17,7 +24,7 @@ const readDocs = unstable_cache(
     return snap.docs.map((d) => d.data() as ProductDoc).sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.name.localeCompare(b.name)));
   },
   ["catalog-docs-v1"],
-  { tags: [CATALOG_TAG], revalidate: 300 }
+  { tags: [CATALOG_TAG], revalidate: CACHE_SECONDS }
 );
 
 /**
@@ -73,6 +80,8 @@ export async function adminProducts(): Promise<ProductDoc[]> {
   return (await storedProducts()) ?? [];
 }
 
+/** Everything that shows products, stock, prices or offers is rebuilt after this. */
 export function revalidateCatalog(): void {
   revalidateTag(CATALOG_TAG, { expire: 0 });
+  revalidateTag("coupons", { expire: 0 });
 }

@@ -5,6 +5,9 @@ import { toyById } from "@/data/toys";
 import { getSiteUrl } from "@/lib/site";
 import { relatedProducts } from "@/lib/commerce/related";
 import { getCatalog, getProductPage } from "@/server/catalog";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { approvedReviews } from "@/server/reviews";
+import { getSettings } from "@/server/settings";
 import { LocalProduct } from "@/components/product/LocalProduct";
 import { ProductBuyPanel } from "@/components/product/ProductBuyPanel";
 import { ProductDetails } from "@/components/product/ProductDetails";
@@ -64,14 +67,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   const category = CATEGORY_BY_ID[product.categories[0]];
   const story = product.hasStory ? toyById(product.id) : undefined;
-  const catalog = await getCatalog();
+  const live = isBackendConfigured();
+  const [catalog, settings, liveReviews] = await Promise.all([getCatalog(), getSettings(), live ? approvedReviews(product.id) : Promise.resolve([])]);
   const related = relatedProducts(product, catalog.products, 10);
   const collection = product.collections[0] ? collectionById(product.collections[0]) : undefined;
   const site = getSiteUrl();
   const image = product.media.kind === "photo" && !product.media.svg ? `${site}${product.media.src}` : `${site}/opengraph-image`;
 
-  // Structured data. Ratings and reviews are left out on purpose: the reviews in this demo are samples,
-  // and sample reviews must not be published to search engines as if they were real.
+  // Structured data. Ratings and reviews are included only when they are real customer reviews: the sample
+  // reviews of the demo and the starter shop must not be published to search engines as if they were real.
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -101,6 +105,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
           itemCondition: "https://schema.org/NewCondition",
         },
+        ...(liveReviews.length
+          ? {
+              aggregateRating: { "@type": "AggregateRating", ratingValue: product.rating, reviewCount: product.reviewCount, bestRating: 5 },
+              review: liveReviews.slice(0, 5).map((r) => ({
+                "@type": "Review",
+                name: r.title,
+                reviewBody: r.body,
+                datePublished: r.date,
+                author: { "@type": "Person", name: r.author },
+                reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
+              })),
+            }
+          : {}),
       },
     ],
   };
@@ -142,7 +159,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {story && <StorySections toy={story} />}
 
-      <ReviewsSection product={product} />
+      <ReviewsSection product={product} live={live} liveReviews={liveReviews} showSamples={settings.sampleContent} />
 
       {related.length > 0 && (
         <section className="bg-paper section-y-sm" aria-label="You might also like">

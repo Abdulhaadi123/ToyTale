@@ -8,9 +8,11 @@ import { formatDate } from "@/lib/format";
 import { useAdminStore } from "@/store/useAdminStore";
 import { RatingStars } from "@/components/ui/RatingStars";
 import { AdminPage, Card, Pager, Pill, SmallButton } from "./ui";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { LiveReviews } from "./live/LiveReviews";
 
 const PER = 10;
-export function AdminReviews() {
+function DemoReviews() {
   const { products } = useCatalog();
   const NAME_BY_ID = useMemo(() => Object.fromEntries(products.map((p) => [p.id, p.name])), [products]);
   const SAMPLE: Review[] = useMemo(() => products.flatMap((p) => reviewsFor(p, 10)), [products]);
@@ -73,4 +75,9 @@ export function AdminReviews() {
       <p className="mt-5 text-sm text-ink-soft">Most reviews are generated sample content that shows how moderation works.</p>
     </AdminPage>
   );
+}
+
+/** With Firebase on, real customer reviews waiting for approval; otherwise the browser-only demo. */
+export function AdminReviews() {
+  return useBackendLive() ? <LiveReviews /> : <DemoReviews />;
 }

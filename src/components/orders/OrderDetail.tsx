@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useBackendLive } from "@/components/backend/BackendProvider";
 import { Ban, Package } from "lucide-react";
 import { useSettings } from "@/components/backend/CatalogProvider";
 import { formatDate, formatPKR } from "@/lib/format";
@@ -10,8 +12,11 @@ import { Notice } from "@/components/ui/Form";
 import { AddressBlock, BankDetails, OrderItems, OrderMeta, OrderTimeline, OrderTotals, WhatsAppReceiptLink } from "./OrderParts";
 
 /** Everything about one order: progress, items, totals, addresses, payment and (while allowed) cancellation. */
-export function OrderDetail({ order, allowCancel = true }: { order: Order; allowCancel?: boolean }) {
+/** `titleAsHeading` makes the order number the page's top-level heading, for pages that have no title of their own. */
+export function OrderDetail({ order, allowCancel = true, contact, onChange, titleAsHeading = false }: { order: Order; allowCancel?: boolean; contact?: string; onChange?: (order: Order) => void; titleAsHeading?: boolean }) {
   const settings = useSettings();
+  const router = useRouter();
+  const live = useBackendLive();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -20,8 +25,10 @@ export function OrderDetail({ order, allowCancel = true }: { order: Order; allow
     setBusy(true);
     setError("");
     try {
-      await orderService.cancel(order.id);
+      const updated = await orderService.cancel(order.id, undefined, contact);
+      onChange?.(updated);
       setConfirming(false);
+      if (live) router.refresh(); // the stock is back on the shelf
     } catch (e) {
       setError(e instanceof Error ? e.message : "We could not cancel this order.");
     } finally {
@@ -34,7 +41,7 @@ export function OrderDetail({ order, allowCancel = true }: { order: Order; allow
   return (
     <div className="space-y-8">
       <div className="rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:p-8">
-        <OrderMeta order={order} />
+        <OrderMeta order={order} asHeading={titleAsHeading} />
         <div className="mt-8 grid gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div>
             <h2 className="mb-6 flex items-center gap-2.5 font-display text-lg font-extrabold">
@@ -74,7 +81,7 @@ export function OrderDetail({ order, allowCancel = true }: { order: Order; allow
       )}
 
       {order.status === "cancelled" ? (
-        <Notice tone="info">This order was cancelled. {order.paymentStatus === "refunded" ? "The payment has been marked as refunded." : "Nothing is due."}</Notice>
+        <Notice tone="info">This order was cancelled. {order.paymentStatus === "refunded" ? "The payment has been marked as refunded." : order.paymentStatus === "paid" ? "We have your payment and will refund it. Please contact us if you have any questions." : "Nothing is due."}</Notice>
       ) : canCancel ? (
         <div className="rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:p-8">
           <h2 className="font-display text-lg font-extrabold">Changed your mind?</h2>

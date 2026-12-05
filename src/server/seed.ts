@@ -66,7 +66,8 @@ export async function importStarterData(opts: ImportOptions, by = "import"): Pro
   // settings
   const settingsRef = firestore.collection("settings").doc("store");
   if (!(await settingsRef.get()).exists) {
-    await settingsRef.set(DEFAULT_SETTINGS);
+    // without the sample star ratings there is no sample content to take away later
+    await settingsRef.set({ ...DEFAULT_SETTINGS, sampleContent: opts.samples });
     result.settingsCreated = true;
   }
 

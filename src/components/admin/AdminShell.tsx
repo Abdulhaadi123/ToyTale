@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Boxes, ExternalLink, LayoutDashboard, LogOut, MessageSquareText, Package, RotateCcw, ShoppingCart, Tags, TicketPercent, Users } from "lucide-react";
+import { Boxes, ExternalLink, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, RotateCcw, Settings, ShoppingCart, Tags, TicketPercent, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAdminStore } from "@/store/useAdminStore";
 import { useOrdersStore } from "@/store/useOrdersStore";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useAccount } from "@/lib/account/useAccount";
 import { useCatalog } from "@/components/backend/CatalogProvider";
-import { BACKEND_CONNECTED, notConnectedYet } from "@/lib/backend-status";
+import { BACKEND_CONNECTED, connectedNow, notConnectedYet } from "@/lib/backend-status";
 import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { Dialog, SmallButton } from "./ui";
 
@@ -23,6 +23,8 @@ const NAV = [
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
   { href: "/admin/reviews", label: "Reviews", icon: MessageSquareText },
+  { href: "/admin/messages", label: "Messages", icon: Inbox },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ] as const;
 
 /** The admin chrome: a sidebar on desktop, a scrolling tab bar on phones, and a clear "demo" banner. */
@@ -34,6 +36,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const resetAdmin = useAdminStore((s) => s.resetDemoData);
   const { live, session, actions } = useAccount();
   const catalog = useCatalog();
+  // after the shop owner saves something, fetch the shop's products and settings again so the whole site is up to date
+  useEffect(() => {
+    let timer: number | undefined;
+    const onChange = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => router.refresh(), 400);
+    };
+    window.addEventListener("tt-shop-changed", onChange);
+    return () => {
+      window.removeEventListener("tt-shop-changed", onChange);
+      window.clearTimeout(timer);
+    };
+  }, [router]);
   const pending = live ? notConnectedYet(BACKEND_CONNECTED) : [];
   const signOut = async () => {
     await actions.logout();
@@ -102,38 +117,40 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0">
-        <div className="border-b border-ink/10 bg-mustard/30 px-4 py-2.5 text-center text-[0.82rem] font-semibold sm:px-8" role="note">
-          {!live
-            ? "Demo admin: there is no login and nothing here is connected to a database. Changes are saved in this browser only."
-            : pending.length
-              ? `Connected to Firebase: login. Still using this browser's demo data: ${pending.join(", ")}.`
-              : "Connected to Firebase."}
-        </div>
-        <div className="border-b border-ink/10 bg-bone px-4 py-3 lg:hidden">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <Link href="/admin" className="flex items-center gap-2.5" aria-label="ToyTale admin home">
-              <LogoMark className="h-7" />
-              <span className="font-display font-extrabold">Admin</span>
-            </Link>
-            <div className="flex gap-2">
-              <Link href="/" className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold ring-1 ring-ink/20">
-                <ExternalLink className="h-4 w-4" /> Store
-              </Link>
-              {live ? (
-                <button type="button" onClick={signOut} aria-label="Log out" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-ink/20">
-                  <LogOut className="h-4 w-4" />
-                </button>
-              ) : (
-                <button type="button" onClick={() => setConfirm(true)} aria-label="Reset demo data" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-ink/20">
-                  <RotateCcw className="h-4 w-4" />
-                </button>
-              )}
-            </div>
+        <header>
+          <div className="border-b border-ink/10 bg-mustard/30 px-4 py-2.5 text-center text-[0.82rem] font-semibold sm:px-8" role="note">
+            {!live
+              ? "Demo admin: there is no login and nothing here is connected to a database. Changes are saved in this browser only."
+              : pending.length
+                ? `Connected to Firebase: ${connectedNow(BACKEND_CONNECTED).join(", ")}. Still using this browser's demo data: ${pending.join(", ")}.`
+                : "Connected to Firebase. Everything you change here is saved to your database and goes live straight away."}
           </div>
-          <nav aria-label="Admin" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
-            {NAV.map((n) => link(n.href, n.label, n.icon, true))}
-          </nav>
-        </div>
+          <div className="border-b border-ink/10 bg-bone px-4 py-3 lg:hidden">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <Link href="/admin" className="flex items-center gap-2.5" aria-label="ToyTale admin home">
+                <LogoMark className="h-7" />
+                <span className="font-display font-extrabold">Admin</span>
+              </Link>
+              <div className="flex gap-2">
+                <Link href="/" className="inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold ring-1 ring-ink/20">
+                  <ExternalLink className="h-4 w-4" /> Store
+                </Link>
+                {live ? (
+                  <button type="button" onClick={signOut} aria-label="Log out" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-ink/20">
+                    <LogOut className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => setConfirm(true)} aria-label="Reset demo data" className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-ink/20">
+                    <RotateCcw className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+            <nav aria-label="Admin" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+              {NAV.map((n) => link(n.href, n.label, n.icon, true))}
+            </nav>
+          </div>
+        </header>
         <main id="main" className="px-4 py-8 sm:px-8 lg:px-10 lg:py-10" aria-busy={!hydrated || undefined}>
           {/* everything here reads the browser's saved data, so wait until the browser has loaded it */}
           {hydrated ? children : <div className="h-[28rem] animate-pulse rounded-[2rem] bg-ink/6" />}

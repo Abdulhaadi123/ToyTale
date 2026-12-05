@@ -16,6 +16,8 @@ export interface Review {
   status: ReviewStatus;
   /** reviews written by a visitor in this browser */
   local?: boolean;
+  /** the reviewer has a delivered order that includes this toy */
+  verified?: boolean;
 }
 
 const NAMES = ["Ayesha K.", "Hamza R.", "Sana M.", "Bilal A.", "Maryam S.", "Usman T.", "Hira N.", "Zain F.", "Fatima Q.", "Ali H.", "Noor U.", "Saad B.", "Iqra L.", "Danish P.", "Amna Z.", "Raza J."];

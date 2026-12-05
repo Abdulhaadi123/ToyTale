@@ -2,6 +2,7 @@ import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import * as z from "zod";
 import { DEFAULT_SETTINGS, mergeSettings, type StoreSettings } from "@/data/settings";
+import { CACHE_SECONDS } from "./catalog";
 import { db } from "./firebase/admin";
 import { isBackendConfigured } from "./firebase/config";
 
@@ -13,7 +14,7 @@ const readSettings = unstable_cache(
     return mergeSettings(snap.exists ? (snap.data() as Partial<StoreSettings>) : null);
   },
   ["store-settings-v1"],
-  { tags: [SETTINGS_TAG], revalidate: 300 }
+  { tags: [SETTINGS_TAG], revalidate: CACHE_SECONDS }
 );
 
 /** The shop's settings: Firestore when it is on, the built-in defaults otherwise. */
@@ -53,6 +54,8 @@ export const settingsSchema = z.object({
     .max(2),
   expressCities: z.array(text(60).min(2)).max(60),
   hiddenCategories: z.array(z.string().max(60)).max(60),
+  sampleContent: z.boolean(),
+  policiesReviewed: z.boolean(),
 });
 export const settingsPatchSchema = settingsSchema.partial().refine((v) => Object.keys(v).length > 0, "Nothing to change.");
 

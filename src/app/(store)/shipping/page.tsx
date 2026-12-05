@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { bankTransferEnabled, standardDelivery } from "@/data/settings";
+import { bankTransferEnabled, standardDelivery, policiesNeedReview } from "@/data/settings";
 import { PAYMENT_METHODS } from "@/data/store";
 import { isBackendConfigured } from "@/server/firebase/config";
 import { getSettings } from "@/server/settings";
@@ -20,6 +20,8 @@ export default async function Page() {
   const methods = PAYMENT_METHODS.filter((m) => m.id !== "bank-transfer" || bankTransferEnabled(settings, isBackendConfigured()));
   return (
     <PolicyPage
+      sample={policiesNeedReview(settings, isBackendConfigured())}
+      live={isBackendConfigured()}
       crumb="Shipping & delivery"
       eyebrow="Delivery"
       title="Shipping & delivery"

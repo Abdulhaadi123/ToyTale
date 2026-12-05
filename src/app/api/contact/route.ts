@@ -1,18 +1,20 @@
+import { saveMessage } from "@/server/community";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { ApiError, assertSameOrigin } from "@/server/http";
+import { enforceLimit } from "@/server/rate-limit";
+import { currentUser } from "@/server/session";
+
 /**
  * Contact form endpoint.
  *
- * Validates the message and, if CONTACT_WEBHOOK_URL is set, forwards it as JSON
- * (point that at Slack, Zapier, Formspree, your own mail relay…). With no webhook
- * configured the request is accepted but reported as `delivered: false`, so the
- * site can be honest with the visitor that nobody will read it yet.
+ * Validates the message. With Firebase on it is saved for the shop owner (Admin -> Messages) and reported as
+ * `delivered: true`. If CONTACT_WEBHOOK_URL is set it is also forwarded as JSON (point that at Slack, Zapier, Formspree,
+ * your own mail relay…). With neither, the request is accepted but reported as `delivered: false`, so the site can be
+ * honest with the visitor that nobody will read it yet.
  */
 
-const TOPICS = new Set([
-  "A question about a toy",
-  "Gift ideas",
-  "Something's not right",
-  "Just saying hello",
-]);
+const TOPICS_LIST = ["A question about a toy", "Gift ideas", "Something's not right", "Just saying hello"] as const;
+const TOPICS = new Set<string>(TOPICS_LIST);
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -49,9 +51,24 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "Please pick a topic." }, { status: 422 });
   }
 
+  // with Firebase on the message is saved in the database for the shop owner
+  let saved = false;
+  if (isBackendConfigured()) {
+    try {
+      assertSameOrigin(request);
+      await enforceLimit(request, "contact", 8, 3600, "You've sent several messages already. Please try again in a while.");
+      const user = await currentUser();
+      await saveMessage({ name, email: email.toLowerCase(), topic: topic as (typeof TOPICS_LIST)[number], message }, user?.uid ?? null);
+      saved = true;
+    } catch (e) {
+      if (e instanceof ApiError) return Response.json({ ok: false, error: e.message }, { status: e.status });
+      console.error("[contact] could not save the message:", e);
+    }
+  }
+
   const webhook = process.env.CONTACT_WEBHOOK_URL;
   if (!webhook) {
-    return Response.json({ ok: true, delivered: false });
+    return saved ? Response.json({ ok: true, delivered: true }) : Response.json({ ok: true, delivered: false });
   }
 
   try {
@@ -60,11 +77,13 @@ export async function POST(request: Request) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ name, email, topic, message, source: "toytale-contact-form" }),
     });
-    if (!res.ok) {
+    if (!res.ok && !saved) {
       return Response.json({ ok: false, error: "We couldn't deliver that just now. Please try again." }, { status: 502 });
     }
     return Response.json({ ok: true, delivered: true });
   } catch {
+    // saved in the database already? Then it is not lost, even though the webhook is down.
+    if (saved) return Response.json({ ok: true, delivered: true });
     return Response.json({ ok: false, error: "We couldn't deliver that just now. Please try again." }, { status: 502 });
   }
 }

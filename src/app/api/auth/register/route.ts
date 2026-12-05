@@ -1,3 +1,4 @@
+import { subscribe } from "@/server/community";
 import { adminAuth } from "@/server/firebase/admin";
 import { sendVerificationEmail, signInWithPassword } from "@/server/firebase/identity";
 import { ApiError, handle, ok, readBody } from "@/server/http";
@@ -26,6 +27,7 @@ export const POST = handle(async (req) => {
   }
 
   const doc = await createUserDoc(uid, { name: input.name, email: input.email, phone: input.phone, newsletter: !!input.newsletter });
+  if (input.newsletter) await subscribe(input.email, "account");
   const signedIn = await signInWithPassword(input.email, input.password);
   try {
     await sendVerificationEmail(signedIn.idToken);

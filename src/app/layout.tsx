@@ -12,6 +12,7 @@ import { BackendProvider } from "@/components/backend/BackendProvider";
 import { ShopDataProvider } from "@/components/backend/CatalogProvider";
 import { DemoDataBootstrap } from "@/components/backend/DemoDataBootstrap";
 import { SessionBootstrap } from "@/components/backend/SessionBootstrap";
+import { WishlistSync } from "@/components/backend/WishlistSync";
 import { getCatalog } from "@/server/catalog";
 import { isBackendConfigured } from "@/server/firebase/config";
 import { getSettings } from "@/server/settings";
@@ -114,6 +115,7 @@ export default async function RootLayout({
         <BackendProvider live={isBackendConfigured()}>
           <ShopDataProvider products={catalog.products} settings={settings}>
             <SessionBootstrap />
+            <WishlistSync />
             <DemoDataBootstrap />
             {children}
           </ShopDataProvider>

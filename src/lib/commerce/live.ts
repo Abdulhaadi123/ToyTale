@@ -79,11 +79,13 @@ export function useCartPricing(opts: { city?: string } = {}): CartPricing {
   const delivery = useCartStore((s) => s.delivery);
   const live = useBackendLive();
   const demoCoupons = useAdminStore((s) => s.coupons);
+  const couponDef = useCartStore((s) => s.couponDef);
   const demoStock = useAdminStore((s) => s.stock);
   const catalog = useLiveCatalog();
   const settings = useSettings();
-  // with Firebase on, stock is the number on the product itself and coupons are checked by the server
-  const coupons = live ? EMPTY_COUPONS : demoCoupons;
+  // with Firebase on, stock is the number on the product itself and the coupon is the one the server accepted
+  const liveCoupons = useMemo(() => (couponDef ? [couponDef] : EMPTY_COUPONS), [couponDef]);
+  const coupons = live ? liveCoupons : demoCoupons;
   const stock = live ? EMPTY_STOCK : demoStock;
 
   return useMemo(() => {

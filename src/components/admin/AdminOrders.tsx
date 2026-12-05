@@ -6,14 +6,17 @@ import { Search } from "lucide-react";
 import { formatDate, formatPKR } from "@/lib/format";
 import { ORDER_STATUSES, PAYMENT_STATUSES, paymentLabel, paymentMethodLabel, statusLabel, type OrderStatus, type PaymentStatus } from "@/lib/commerce/orders";
 import { orderService } from "@/lib/services";
-import { useOrdersStore } from "@/store/useOrdersStore";
+import { useAdminOrders } from "@/lib/commerce/useOrders";
+import { Notice } from "@/components/ui/Form";
 import { AdminPage, Card, Pager, Pill, SmallButton, rowCls, smallInput, tableWrap, td, th } from "./ui";
 import { payTone, statusTone } from "./tones";
 
 const PER = 12;
 
 export function AdminOrders() {
-  const orders = useOrdersStore((s) => s.orders);
+  const feed = useAdminOrders();
+  const orders = feed.orders;
+  const [problem, setProblem] = useState("");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"all" | OrderStatus>("all");
   const [pay, setPay] = useState<"all" | PaymentStatus>("all");
@@ -30,13 +33,31 @@ export function AdminOrders() {
   const current = Math.min(page, pages);
   const rows = filtered.slice((current - 1) * PER, current * PER);
 
+  const advance = async (id: string, next: OrderStatus) => {
+    setProblem("");
+    try {
+      await orderService.setStatus(id, next);
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : "That didn't work. Please try again.");
+    }
+  };
+
   const nextOf = (s: OrderStatus): OrderStatus | null => {
     const i = ORDER_STATUSES.findIndex((x) => x.id === s);
     return i >= 0 && i < ORDER_STATUSES.length - 1 ? ORDER_STATUSES[i + 1].id : null;
   };
 
   return (
-    <AdminPage title="Orders" intro={`${orders.length} orders. Open an order to change its status, mark a payment as received or cancel it.`}>
+    <AdminPage title="Orders" intro={`${orders.length >= 500 ? "The newest 500 orders" : `${orders.length} orders`}. Open an order to change its status, mark a payment as received or cancel it.`}>
+      {feed.error && (
+        <Notice tone="error" className="mb-5">
+          {feed.error} <button type="button" onClick={feed.reload} className="font-bold underline underline-offset-4">Try again</button>
+        </Notice>
+      )}
+      {problem && <Notice tone="error" className="mb-5">{problem}</Notice>}
+      {!feed.ready && !feed.error ? (
+        <div className="h-[24rem] animate-pulse rounded-[2rem] bg-ink/6" role="status" aria-label="Loading orders" />
+      ) : (
       <Card flush>
         <div className="flex flex-wrap items-center gap-3 p-5">
           <label className="relative min-w-[14rem] flex-1">
@@ -77,7 +98,7 @@ export function AdminOrders() {
                     <td className={td}><Pill tone={statusTone(o.status)}>{statusLabel(o.status)}</Pill></td>
                     <td className={`${td} text-right font-bold tabular-nums`}>{formatPKR(o.total)}</td>
                     <td className={`${td} text-right`}>
-                      {next ? <SmallButton onClick={() => orderService.setStatus(o.id, next)}>Mark {statusLabel(next).toLowerCase()}</SmallButton> : <Link href={`/admin/orders/${o.id}`} className="text-sm font-bold underline-offset-4 hover:underline">View</Link>}
+                      {next ? <SmallButton onClick={() => void advance(o.id, next)}>Mark {statusLabel(next).toLowerCase()}</SmallButton> : <Link href={`/admin/orders/${o.id}`} className="text-sm font-bold underline-offset-4 hover:underline">View</Link>}
                     </td>
                   </tr>
                 );
@@ -88,6 +109,7 @@ export function AdminOrders() {
         </div>
         <Pager page={current} pages={pages} onPage={setPage} />
       </Card>
+      )}
     </AdminPage>
   );
 }

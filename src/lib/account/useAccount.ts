@@ -5,7 +5,9 @@ import { api } from "@/lib/api";
 import { useBackendLive } from "@/components/backend/BackendProvider";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useAccountStore } from "@/store/useAccountStore";
+import { useLiveOrdersStore } from "@/store/useLiveOrdersStore";
 import { useSessionStore } from "@/store/useSessionStore";
+import { useWishlistStore } from "@/store/useShopperStore";
 import { makeDefault, removeAddress, upsertAddress, type AddressInput } from "./addresses";
 import type { Profile, SessionInfo } from "./types";
 
@@ -89,6 +91,9 @@ export function useAccount(): AccountView & { actions: AccountActions } {
       logout: async () => {
         await api("POST", "/api/auth/logout");
         useSessionStore.getState().clear();
+        // the next person on a shared computer should not see this customer's saved toys or orders
+        useWishlistStore.getState().clear();
+        useLiveOrdersStore.getState().clear();
       },
     };
   }, [live, demo, liveAction]);

@@ -3,6 +3,7 @@ import { signInWithPassword } from "@/server/firebase/identity";
 import { ApiError, handle, ok, readBody } from "@/server/http";
 import { enforceLimit } from "@/server/rate-limit";
 import { clearSessionCookies, requireUser } from "@/server/session";
+import { subscribe, unsubscribe } from "@/server/community";
 import { deleteUserDoc, ensureUserDoc, toProfile, updateUserDoc } from "@/server/users";
 import { deleteAccountSchema, profilePatchSchema } from "@/lib/account/schemas";
 
@@ -20,6 +21,7 @@ export const PATCH = handle(async (req) => {
   await ensureUserDoc(user.uid, { name: user.name, email: user.email });
   await updateUserDoc(user.uid, patch);
   if (patch.name) await adminAuth().updateUser(user.uid, { displayName: patch.name });
+  if (patch.newsletter !== undefined && user.email) await (patch.newsletter ? subscribe(user.email, "account") : unsubscribe(user.email));
   const doc = await ensureUserDoc(user.uid, { name: user.name, email: user.email });
   return ok({ profile: toProfile(user.uid, doc) });
 });

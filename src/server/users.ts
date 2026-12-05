@@ -12,6 +12,8 @@ export interface UserDoc {
   phone: string;
   newsletter: boolean;
   addresses: SavedAddress[];
+  /** product ids the customer saved to their wishlist (kept with the account so it follows them to any device) */
+  wishlist?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -37,6 +39,25 @@ export async function ensureUserDoc(uid: string, fallback: { name: string; email
 
 export async function updateUserDoc(uid: string, patch: Partial<Pick<UserDoc, "name" | "phone" | "newsletter" | "addresses">>): Promise<void> {
   await users().doc(uid).set({ ...patch, updatedAt: new Date().toISOString() }, { merge: true });
+}
+
+export async function getWishlist(uid: string): Promise<string[]> {
+  return (await getUserDoc(uid))?.wishlist ?? [];
+}
+
+export async function setWishlist(uid: string, ids: string[]): Promise<string[]> {
+  const clean = [...new Set(ids)];
+  await users().doc(uid).set({ wishlist: clean, updatedAt: new Date().toISOString() }, { merge: true });
+  return clean;
+}
+
+/** Every account, newest first (for the shop owner). */
+export async function listUsers(): Promise<(Omit<UserDoc, "addresses" | "wishlist"> & { id: string; addresses: number })[]> {
+  const snap = await users().orderBy("createdAt", "desc").limit(2000).get();
+  return snap.docs.map((d) => {
+    const u = d.data() as UserDoc;
+    return { id: d.id, name: u.name, email: u.email, phone: u.phone, newsletter: !!u.newsletter, createdAt: u.createdAt, updatedAt: u.updatedAt, addresses: (u.addresses ?? []).length };
+  });
 }
 
 export async function deleteUserDoc(uid: string): Promise<void> {

@@ -14,6 +14,8 @@ export interface ProductDoc extends Omit<ProductDef, "days" | "slug"> {
   createdAt: string;
   sku: string;
   updatedAt: string;
+  /** true once the star rating and review count come from real customer reviews (until then they may be the starter sample numbers) */
+  ratingReal?: boolean;
 }
 
 export function docToSummary(doc: ProductDoc, now = Date.now()): ProductSummary {

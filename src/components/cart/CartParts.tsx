@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { Tag, Trash2, X } from "lucide-react";
+import { useBackendLive } from "@/components/backend/BackendProvider";
 import { useSettings } from "@/components/backend/CatalogProvider";
+import type { Coupon } from "@/data/coupons";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import type { PricedLine, Totals } from "@/lib/commerce/pricing";
 import { formatPKR } from "@/lib/format";
@@ -81,14 +84,30 @@ export function CartLineRow({
 /** Apply a coupon code. The result is shown straight away. */
 export function CouponForm({ totals, className }: { totals: Pick<Totals, "coupon" | "couponError" | "couponDiscount">; className?: string }) {
   const code = useCartStore((s) => s.couponCode);
+  const live = useBackendLive();
   const apply = useCartStore((s) => s.applyCoupon);
+  const setCoupon = useCartStore((s) => s.setCoupon);
   const remove = useCartStore((s) => s.removeCoupon);
   const [value, setValue] = useState("");
-  const submitCode = () => {
-    if (value.trim()) {
-      apply(value);
+  const [checking, setChecking] = useState(false);
+  const [problem, setProblem] = useState("");
+  const submitCode = async () => {
+    const typed = value.trim();
+    if (!typed) return;
+    if (!live) {
+      apply(typed);
       setValue("");
+      return;
     }
+    // with Firebase on the server decides whether a code works; the order is checked again when it is placed
+    setChecking(true);
+    setProblem("");
+    const res = await api<{ coupon: Coupon }>("GET", `/api/coupons/${encodeURIComponent(typed.toUpperCase())}`);
+    setChecking(false);
+    if (res.ok) {
+      setCoupon(res.data.coupon);
+      setValue("");
+    } else setProblem(res.error);
   };
   return (
     <div className={className}>
@@ -112,24 +131,28 @@ export function CouponForm({ totals, className }: { totals: Pick<Totals, "coupon
           <input
             id="coupon-code"
             value={value}
-            onChange={(e) => setValue(e.target.value)}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setProblem("");
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                submitCode();
+                void submitCode();
               }
             }}
             placeholder="Coupon code"
             autoComplete="off"
             className="h-12 min-w-0 flex-1 rounded-full bg-paper px-5 text-sm uppercase outline-none ring-1 ring-ink/15 placeholder:normal-case focus:ring-2 focus:ring-clay"
           />
-          <button type="button" onClick={submitCode} className="h-12 rounded-full bg-ink px-6 font-display text-sm font-bold text-bone transition-transform hover:scale-105 active:scale-95">
-            Apply
+          <button type="button" onClick={() => void submitCode()} disabled={checking} className="h-12 rounded-full bg-ink px-6 font-display text-sm font-bold text-bone transition-transform hover:scale-105 active:scale-95 disabled:opacity-60">
+            {checking ? "Checking…" : "Apply"}
           </button>
         </div>
       )}
+      {problem && <p className="mt-2 text-sm font-semibold text-clay-deep" role="alert">{problem}</p>}
       {code && totals.couponError && <p className="mt-2 text-sm font-semibold text-clay-deep" role="alert">{totals.couponError}</p>}
-      {!totals.coupon && !totals.couponError && (
+      {!live && !totals.coupon && !totals.couponError && (
         <p className="mt-2 text-xs text-ink-soft">Sample codes to try: WELCOME10, FREESHIP, SAVE500, STEM15.</p>
       )}
     </div>

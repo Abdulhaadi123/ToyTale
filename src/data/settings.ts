@@ -19,6 +19,10 @@ export interface StoreSettings {
   expressCities: string[];
   /** category ids the shop owner has switched off (they disappear from menus and the shop) */
   hiddenCategories: string[];
+  /** the made-up star ratings, sample reviews and testimonials of the starter shop are still showing */
+  sampleContent: boolean;
+  /** the owner has read the shipping, returns, privacy and terms pages and adjusted them to the business (hides the "sample policy" notice) */
+  policiesReviewed: boolean;
 }
 
 export const DEFAULT_SETTINGS: StoreSettings = {
@@ -32,6 +36,8 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   delivery: DEFAULT_DELIVERY.map((d) => ({ ...d })),
   expressCities: [...DEFAULT_EXPRESS_CITIES],
   hiddenCategories: [],
+  sampleContent: true,
+  policiesReviewed: false,
 };
 
 /** Saved settings over the defaults, so a missing field never breaks a page. */
@@ -45,6 +51,8 @@ export function mergeSettings(saved: Partial<StoreSettings> | null | undefined):
     delivery,
     expressCities: Array.isArray(saved.expressCities) ? saved.expressCities : DEFAULT_SETTINGS.expressCities,
     hiddenCategories: Array.isArray(saved.hiddenCategories) ? saved.hiddenCategories : [],
+    sampleContent: typeof saved.sampleContent === "boolean" ? saved.sampleContent : DEFAULT_SETTINGS.sampleContent,
+    policiesReviewed: saved.policiesReviewed === true,
   };
 }
 
@@ -57,6 +65,9 @@ export const isSampleBank = (bank: StoreSettings["bank"]): boolean =>
  * hides it (so nobody is shown a made-up account); the demo shop keeps it so the whole flow can be tried.
  */
 export const bankTransferEnabled = (settings: StoreSettings, live: boolean): boolean => !live || !isSampleBank(settings.bank);
+
+/** The "sample policy" notice stays on the policy pages until the shop owner confirms they are reviewed (the demo always shows it). */
+export const policiesNeedReview = (settings: StoreSettings, live: boolean): boolean => !live || !settings.policiesReviewed;
 
 export const standardDelivery = (s: StoreSettings): DeliveryOption => s.delivery.find((d) => d.id === "standard") ?? s.delivery[0];
 export const whatsappLinkFor = (s: Pick<StoreSettings, "whatsappNumber">, text = "Hello ToyTale, I have a question about an order."): string | null =>

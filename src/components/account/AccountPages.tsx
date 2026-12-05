@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Heart, MapPin, Package, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { CITIES, PROVINCES, isPkMobile, provinceOf } from "@/data/locations";
@@ -9,7 +9,7 @@ import { formatDate, formatPKR } from "@/lib/format";
 import { useLiveProducts } from "@/lib/commerce/live";
 import { useAccount } from "@/lib/account/useAccount";
 import type { Profile, SavedAddress } from "@/lib/account/types";
-import { useOrdersStore } from "@/store/useOrdersStore";
+import { useCustomerOrders } from "@/lib/commerce/useOrders";
 import { useRecentStore, useWishlistStore } from "@/store/useShopperStore";
 import { OrderDetail } from "@/components/orders/OrderDetail";
 import { PaymentBadge, StatusBadge } from "@/components/orders/OrderParts";
@@ -19,13 +19,9 @@ import { CheckField, Field, Notice, PrimaryButton, SelectField } from "@/compone
 import { EmptyState, ghostButton, linkButton } from "@/components/ui/EmptyState";
 import type { Order } from "@/lib/commerce/orders";
 
-/** The orders that belong to this profile (placed with the same email in this browser). */
-function useMyOrders(profile: Profile): Order[] {
-  const orders = useOrdersStore((s) => s.orders);
-  return useMemo(
-    () => orders.filter((o) => o.source === "storefront" && o.customer.email.trim().toLowerCase() === profile.email.trim().toLowerCase()),
-    [orders, profile.email]
-  );
+/** A grey block while a signed-in customer's orders are being fetched. */
+function OrdersLoading() {
+  return <div className="h-48 animate-pulse rounded-[2rem] bg-ink/6" role="status" aria-label="Loading your orders" />;
 }
 
 function OrderRow({ order }: { order: Order }) {
@@ -78,7 +74,8 @@ function VerifyEmailBanner() {
 }
 
 export function AccountOverview({ profile }: { profile: Profile }) {
-  const orders = useMyOrders(profile);
+  const feed = useCustomerOrders(profile.email);
+  const orders = feed.orders;
   const wishlist = useWishlistStore((s) => s.ids.length);
   const recentIds = useRecentStore((s) => s.ids);
   const recent = useLiveProducts(recentIds).slice(0, 8);
@@ -93,7 +90,7 @@ export function AccountOverview({ profile }: { profile: Profile }) {
     <div className="space-y-10">
       <VerifyEmailBanner />
       <div>
-        <h2 className="display-md">Hello, {profile.name.split(" ")[0]}</h2>
+        <h1 className="display-md">Hello, {profile.name.split(" ")[0]}</h1>
         <p className="mt-2 text-ink-soft">Here is what is happening with your account.</p>
       </div>
       <ul className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -109,14 +106,16 @@ export function AccountOverview({ profile }: { profile: Profile }) {
       </ul>
       <section aria-labelledby="recent-orders">
         <div className="mb-5 flex items-baseline justify-between">
-          <h3 id="recent-orders" className="display-sm">Recent orders</h3>
+          <h2 id="recent-orders" className="display-sm">Recent orders</h2>
           {orders.length > 0 && (
             <TLink href="/account/orders" className="text-sm font-bold underline underline-offset-4">
               See all
             </TLink>
           )}
         </div>
-        {orders.length ? (
+        {!feed.ready ? (
+          <OrdersLoading />
+        ) : orders.length ? (
           <ul className="space-y-3">{orders.slice(0, 3).map((o) => <OrderRow key={o.id} order={o} />)}</ul>
         ) : (
           <EmptyState icon={<Package />} title="No orders yet" text="When you place an order with this email it will appear here, with live tracking." className="max-w-none">
@@ -126,7 +125,7 @@ export function AccountOverview({ profile }: { profile: Profile }) {
       </section>
       {recent.length > 0 && (
         <section aria-labelledby="recent-viewed">
-          <h3 id="recent-viewed" className="display-sm mb-5">Recently viewed</h3>
+          <h2 id="recent-viewed" className="display-sm mb-5">Recently viewed</h2>
           <ProductRail products={recent} label="Recently viewed products" />
         </section>
       )}
@@ -142,12 +141,13 @@ const FILTERS = [
 ] as const;
 
 export function AccountOrders({ profile }: { profile: Profile }) {
-  const orders = useMyOrders(profile);
+  const feed = useCustomerOrders(profile.email);
+  const orders = feed.orders;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
   const shown = orders.filter((o) => (filter === "all" ? true : filter === "active" ? o.status !== "delivered" && o.status !== "cancelled" : o.status === filter));
   return (
     <div>
-      <h2 className="display-md">Your orders</h2>
+      <h1 className="display-md">Your orders</h1>
       <div className="mb-8 mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Filter orders">
         {FILTERS.map((f) => (
           <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} onClick={() => setFilter(f.id)} className={cn("h-10 rounded-full px-5 font-display text-sm font-bold transition-colors", filter === f.id ? "bg-ink text-bone" : "bg-bone ring-1 ring-ink/12 hover:ring-ink/40")}>
@@ -155,7 +155,9 @@ export function AccountOrders({ profile }: { profile: Profile }) {
           </button>
         ))}
       </div>
-      {shown.length ? (
+      {!feed.ready ? (
+        <OrdersLoading />
+      ) : shown.length ? (
         <ul className="space-y-3">{shown.map((o) => <OrderRow key={o.id} order={o} />)}</ul>
       ) : (
         <EmptyState icon={<Package />} title={orders.length ? "No orders here" : "No orders yet"} text={orders.length ? "Try another filter." : "Orders placed with this email appear here."} className="max-w-none">
@@ -168,11 +170,12 @@ export function AccountOrders({ profile }: { profile: Profile }) {
 }
 
 export function AccountOrderDetail({ profile, id }: { profile: Profile; id: string }) {
-  const orders = useMyOrders(profile);
-  const order = orders.find((o) => o.id === id);
+  const feed = useCustomerOrders(profile.email);
+  const order = feed.orders.find((o) => o.id === id);
+  if (!feed.ready) return <OrdersLoading />;
   if (!order) {
     return (
-      <EmptyState icon={<Package />} title="We can't find that order" text="It may belong to a different account, or have been placed in another browser." className="max-w-none">
+      <EmptyState headingAs="h1" icon={<Package />} title="We can't find that order" text="It may belong to a different account, or have been placed in another browser." className="max-w-none">
         <TLink href="/account/orders" className={linkButton}>Back to your orders</TLink>
       </EmptyState>
     );
@@ -180,7 +183,7 @@ export function AccountOrderDetail({ profile, id }: { profile: Profile; id: stri
   return (
     <div>
       <TLink href="/account/orders" className="mb-6 inline-block text-sm font-bold underline-offset-4 hover:underline">← All orders</TLink>
-      <OrderDetail order={order} />
+      <OrderDetail order={order} titleAsHeading />
     </div>
   );
 }
@@ -209,7 +212,7 @@ function AddressForm({ draft, onCancel, onSave }: { draft: Draft; onCancel: () =
   };
   return (
     <form onSubmit={submit} noValidate className="rounded-[2rem] bg-bone p-6 shadow-paper ring-2 ring-ink/10 sm:p-8">
-      <h3 className="display-sm mb-6">{d.id ? "Edit address" : "Add an address"}</h3>
+      <h2 className="display-sm mb-6">{d.id ? "Edit address" : "Add an address"}</h2>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Name this address" value={d.label} onChange={(e) => set({ label: e.target.value })} error={errors.label} />
         <span className="hidden sm:block" />
@@ -246,7 +249,7 @@ export function AccountAddresses({ profile }: { profile: Profile }) {
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h2 className="display-md">Saved addresses</h2>
+        <h1 className="display-md">Saved addresses</h1>
         {!editing && (
           <button type="button" onClick={() => setEditing(blank(profile))} className="inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 font-display text-sm font-bold text-bone transition-transform hover:scale-105">
             <Plus className="h-4 w-4" /> Add an address
@@ -332,7 +335,7 @@ function ChangePasswordForm() {
   return (
     <form onSubmit={submit} noValidate className="grid gap-5 rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:grid-cols-2 sm:p-8" aria-labelledby="pw-title">
       <div className="sm:col-span-2">
-        <h3 id="pw-title" className="display-sm">Change your password</h3>
+        <h2 id="pw-title" className="display-sm">Change your password</h2>
         <p className="mt-2 max-w-[56ch] text-[0.95rem] text-ink-soft">You will stay signed in here and be signed out on your other devices.</p>
       </div>
       <Field label="Current password" type="password" autoComplete="current-password" className="sm:col-span-2" value={form.current} onChange={(e) => set({ current: e.target.value })} error={errors.current} />
@@ -388,7 +391,7 @@ export function AccountSettings({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-10">
-      <h2 className="display-md">Account settings</h2>
+      <h1 className="display-md">Account settings</h1>
       <form onSubmit={submit} noValidate className="grid gap-5 rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:grid-cols-2 sm:p-8">
         <Field label="Full name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
         <Field label="Mobile number" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} error={errors.phone} />
@@ -402,7 +405,7 @@ export function AccountSettings({ profile }: { profile: Profile }) {
       </form>
       {live && <ChangePasswordForm />}
       <section className="rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:p-8" aria-labelledby="del-title">
-        <h3 id="del-title" className="display-sm">Delete this account</h3>
+        <h2 id="del-title" className="display-sm">Delete this account</h2>
         <p className="mt-3 max-w-[56ch] text-[0.95rem] text-ink-soft">
           {live ? "This removes your login, profile and saved addresses. Orders you have already placed are kept, because we need them for delivery and our records." : "This removes your profile and saved addresses from this browser. Your past orders stay in the demo store."}
         </p>

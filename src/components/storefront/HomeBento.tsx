@@ -1,6 +1,8 @@
 import { ArrowRight, Star } from "lucide-react";
 import { CATEGORY_BY_ID, type ProductSummary } from "@/data/catalog";
+import { couponBadge, couponDetail } from "@/data/coupons";
 import { getCatalog } from "@/server/catalog";
+import { advertisedCoupons } from "@/server/coupons";
 import { formatPKR } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { ProductMedia } from "@/components/product/ProductMedia";
@@ -32,7 +34,9 @@ function Sticker({ product: p, className, sizes }: { product?: ProductSummary; c
 
 /** "Start here": a shop-window grid with a featured toy, the welcome offer and the best ways in. */
 export async function HomeBento() {
-  const catalog = await getCatalog();
+  const [catalog, offers] = await Promise.all([getCatalog(), advertisedCoupons()]);
+  const welcome = offers.WELCOME10;
+  const badge = welcome ? couponBadge(welcome) : null;
   const featured = catalog.byId["rainbow-stacker"];
   const price = featured.salePrice ?? featured.price;
   return (
@@ -74,16 +78,20 @@ export async function HomeBento() {
           </Tile>
 
           {/* the offer */}
-          <Tile href="/shop?sale=1" label="Offers: 10% off your first order with code WELCOME10" className="min-h-[11rem] bg-mustard lg:col-span-2 lg:row-span-2 lg:min-h-0">
+          <Tile href="/shop?sale=1" label={welcome && badge ? `Offers: ${badge.big} ${badge.small} with code ${welcome.code}` : "Toys on sale"} className="min-h-[11rem] bg-mustard lg:col-span-2 lg:row-span-2 lg:min-h-0">
             <span className="relative z-10 flex w-full flex-col p-5">
-              <span className="eyebrow text-ink">Welcome offer</span>
+              <span className="eyebrow text-ink">{welcome ? "Welcome offer" : "Offers"}</span>
               <span className="mt-2 flex items-baseline gap-1.5">
-                <span className="font-display text-[clamp(2.8rem,4.4vw,3.9rem)] font-extrabold leading-none tracking-tight">10%</span>
-                <span className="font-display text-xl font-extrabold">off</span>
+                <span className="font-display text-[clamp(2.8rem,4.4vw,3.9rem)] font-extrabold leading-none tracking-tight">{badge ? badge.big : "Sale"}</span>
+                {badge && <span className="font-display text-xl font-extrabold">{badge.small}</span>}
               </span>
-              <span className="mt-2 text-[0.9rem] leading-snug text-ink/80">your first order over {formatPKR(3000)}</span>
+              <span className="mt-2 text-[0.9rem] leading-snug text-ink/80">{welcome ? couponDetail(welcome) : "Savings on family favourites"}</span>
               <span className="mt-auto flex items-center justify-between gap-2 pt-3">
-                <span className="rounded-full border-2 border-dashed border-ink/50 px-3 py-1 font-display text-[0.8rem] font-extrabold tracking-wider">WELCOME10</span>
+                {welcome ? (
+                  <span className="rounded-full border-2 border-dashed border-ink/50 px-3 py-1 font-display text-[0.8rem] font-extrabold tracking-wider">{welcome.code}</span>
+                ) : (
+                  <span className="font-display text-[0.9rem] font-extrabold">Shop the sale</span>
+                )}
                 <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </span>
             </span>

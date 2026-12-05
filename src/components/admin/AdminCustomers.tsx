@@ -1,26 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { formatDate, formatPKR } from "@/lib/format";
 import { statusLabel } from "@/lib/commerce/orders";
 import { customersFrom, type CustomerRow } from "@/lib/admin/stats";
 import { useAccountStore } from "@/store/useAccountStore";
-import { useOrdersStore } from "@/store/useOrdersStore";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { useAdminOrders } from "@/lib/commerce/useOrders";
+import { adminApi, type AccountRow } from "@/lib/admin/liveApi";
+import { LiveSubscribers } from "./live/LiveSubscribers";
 import { AdminPage, Card, Dialog, Pager, Pill, SmallButton, rowCls, smallInput, tableWrap, td, th } from "./ui";
 import { statusTone } from "./tones";
 
 const PER = 12;
 
 export function AdminCustomers() {
-  const orders = useOrdersStore((s) => s.orders);
-  const profiles = useAccountStore((s) => s.profiles);
+  const feed = useAdminOrders();
+  const orders = feed.orders;
+  const live = useBackendLive();
+  const demoProfiles = useAccountStore((s) => s.profiles);
+  // with Firebase on, the accounts come from the database; in the demo, from this browser
+  const [accounts, setAccounts] = useState<AccountRow[]>([]);
+  useEffect(() => {
+    if (live) void adminApi.customers().then((res) => res.ok && setAccounts(res.data.customers));
+  }, [live]);
+  const profiles = useMemo(() => (live ? accounts : Object.values(demoProfiles)), [live, accounts, demoProfiles]);
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<CustomerRow | null>(null);
 
-  const rows = useMemo(() => customersFrom(orders, Object.values(profiles)), [orders, profiles]);
+  const rows = useMemo(() => customersFrom(orders, profiles), [orders, profiles]);
   const filtered = useMemo(() => {
     const n = q.trim().toLowerCase();
     return n ? rows.filter((r) => [r.name, r.email, r.phone, r.city].some((v) => v.toLowerCase().includes(n))) : rows;
@@ -31,7 +42,7 @@ export function AdminCustomers() {
   const theirOrders = open ? orders.filter((o) => o.customer.email.toLowerCase() === open.email.toLowerCase()).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : [];
 
   return (
-    <AdminPage title="Customers" intro={`${rows.length} customers, built from the orders and accounts in this demo.`}>
+    <AdminPage title="Customers" intro={live ? `${rows.length} customers: everyone with an account or an order.` : `${rows.length} customers, built from the orders and accounts in this demo.`}>
       <Card flush>
         <div className="p-5">
           <label className="relative block max-w-md">
@@ -85,6 +96,7 @@ export function AdminCustomers() {
           </div>
         )}
       </Dialog>
+      {live && <LiveSubscribers />}
     </AdminPage>
   );
 }

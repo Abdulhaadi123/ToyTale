@@ -1,6 +1,6 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { Browser, adminBrowser, clearAuth, clearFirestore, productForm, readDoc, signedUpBrowser } from "./helpers.mjs";
+import { Browser, TINY_PNG, adminBrowser, clearAuth, clearFirestore, productForm, readDoc, signedUpBrowser } from "./helpers.mjs";
 
 let admin;
 before(async () => {
@@ -218,5 +218,153 @@ describe("store settings", () => {
     assert.equal((await admin.put("/api/admin/settings", { email: "not an email" })).status, 422);
     assert.equal((await admin.put("/api/admin/settings", { whatsappNumber: "0300-123" })).status, 422);
     assert.equal((await admin.put("/api/admin/settings", {})).status, 422);
+  });
+});
+
+describe("what the settings change across the shop", () => {
+  const page = (path) => new Browser().get(path);
+
+  test("contact details, delivery prices and the return window show up on the pages", async () => {
+    await admin.put("/api/admin/settings", {
+      email: "orders@toytale.pk",
+      hours: "Every day, 9am – 9pm",
+      returnWindowDays: 14,
+      freeShippingThreshold: 7500,
+      hiddenCategories: [],
+    });
+    const contact = await page("/contact");
+    assert.match(contact.text, /orders@toytale\.pk/);
+    assert.match(contact.text, /Every day, 9am/);
+    const returns = await page("/returns");
+    assert.match(returns.text, /14-day returns/);
+    const shipping = await page("/shipping");
+    assert.match(shipping.text, /Rs\s?7,500/);
+    const faq = await page("/faq");
+    assert.match(faq.text, /Rs\s?7,500/);
+    assert.match(faq.text, /14 days of delivery/);
+  });
+
+  test("a free-delivery limit of 0 switches the offer off", async () => {
+    const res = await admin.put("/api/admin/settings", { freeShippingThreshold: 0 });
+    assert.equal(res.status, 200);
+    assert.equal(res.json.settings.delivery.find((d) => d.id === "standard").freeOver, undefined);
+    const home = await page("/");
+    assert.doesNotMatch(home.text, /Free delivery over/);
+    await admin.put("/api/admin/settings", { freeShippingThreshold: 5000 });
+    assert.match((await page("/")).text, /Free delivery over[^<]*5,000/);
+  });
+
+  test("a category that is switched off disappears completely, and comes back when switched on", async () => {
+    assert.equal((await page("/category/board-games")).status, 200);
+    await admin.put("/api/admin/settings", { hiddenCategories: ["board-games"] });
+    assert.equal((await page("/category/board-games")).status, 404);
+    const sitemap = await page("/sitemap.xml");
+    assert.doesNotMatch(sitemap.text, /\/category\/board-games/);
+    assert.match(sitemap.text, /\/category\/wooden-toys/);
+    await admin.put("/api/admin/settings", { hiddenCategories: [] });
+    assert.equal((await page("/category/board-games")).status, 200);
+  });
+
+  test("bank transfer stays hidden while the bank details are still the samples", async () => {
+    await admin.put("/api/admin/settings", { bank: { bankName: "Your bank name", accountTitle: "ToyTale (sample)", accountNumber: "0000-0000000-00", iban: "PK00 XXXX 0000 0000 0000 0000" } });
+    assert.doesNotMatch((await page("/shipping")).text, /Bank transfer(<!-- -->)?:/);
+    await admin.put("/api/admin/settings", { bank: { bankName: "Meezan Bank", accountTitle: "ToyTale Pvt Ltd", accountNumber: "0123-4567890", iban: "PK36MEZN0001230123456789" } });
+    assert.match((await page("/shipping")).text, /Bank transfer(<!-- -->)?:/);
+  });
+});
+
+describe("product pictures", () => {
+  test("only the admin can upload, and only real pictures are accepted", async () => {
+    assert.equal((await new Browser().upload("/api/admin/upload", TINY_PNG)).status, 401);
+    const { browser: customer } = await signedUpBrowser();
+    assert.equal((await customer.upload("/api/admin/upload", TINY_PNG)).status, 403);
+
+    const notAPicture = await admin.upload("/api/admin/upload", Buffer.from("<script>alert(1)</script>"), { name: "x.png", type: "image/png" });
+    assert.equal(notAPicture.status, 415, "a file that only claims to be a PNG is refused");
+    const wrongType = await admin.upload("/api/admin/upload", TINY_PNG, { name: "x.pdf", type: "application/pdf" });
+    assert.equal(wrongType.status, 415);
+    const huge = Buffer.concat([TINY_PNG, Buffer.alloc(4.5 * 1024 * 1024)]);
+    assert.equal((await admin.upload("/api/admin/upload", huge)).status, 413);
+    assert.equal((await admin.upload("/api/admin/upload", Buffer.alloc(0))).status, 422);
+  });
+
+  test("an uploaded picture can be used on a product and is served to shoppers", async () => {
+    const up = await admin.upload("/api/admin/upload", TINY_PNG);
+    assert.equal(up.status, 201, up.text);
+    const url = up.json.url;
+    assert.match(url, /\/v0\/b\/[^/]+\/o\/products%2F[a-z0-9-]+\.png\?alt=media&token=/);
+    const fetched = await fetch(url);
+    assert.equal(fetched.status, 200);
+    assert.equal(fetched.headers.get("content-type"), "image/png");
+
+    const made = await admin.post("/api/admin/products", productForm({ name: "Test Picture Block", photo: { src: url, focus: { x: 50, y: 50, zoom: 1.2 } } }));
+    assert.equal(made.status, 201, made.text);
+    const shown = (await publicProducts()).find((p) => p.id === made.json.product.id);
+    assert.equal(shown.media.kind, "photo");
+    assert.equal(shown.media.src, url);
+  });
+
+  test("pictures from anywhere else on the internet are refused", async () => {
+    const res = await admin.post("/api/admin/products", productForm({ name: "Test Hotlinked", photo: { src: "https://evil.example/pic.png", focus: { x: 50, y: 50, zoom: 1.2 } } }));
+    assert.equal(res.status, 422);
+    const script = await admin.post("/api/admin/products", productForm({ name: "Test Scripty", photo: { src: "javascript:alert(1)", focus: { x: 50, y: 50, zoom: 1.2 } } }));
+    assert.equal(script.status, 422);
+  });
+});
+
+describe("saving a product", () => {
+  test("an ordinary save keeps its popularity ranking", async () => {
+    const before = (await admin.get("/api/admin/products")).json.products.find((p) => p.id === "sensory-cube");
+    const form = productForm({ name: before.name, tag: before.tag, brand: before.brand, cats: before.cats, age: before.age, price: before.price, sale: before.sale ?? null, stock: before.stock, skills: before.skills, purposes: before.purposes, desc: before.desc, box: before.box, mat: before.mat, bestseller: before.pop >= 85, published: true });
+    const res = await admin.put("/api/admin/products/sensory-cube", form);
+    assert.equal(res.status, 200, res.text);
+    assert.equal(res.json.product.pop, before.pop);
+    const flipped = await admin.put("/api/admin/products/sensory-cube", { ...form, bestseller: !(before.pop >= 85) });
+    assert.notEqual(flipped.json.product.pop, before.pop, "switching the bestseller badge does change it");
+    await admin.put("/api/admin/products/sensory-cube", form);
+  });
+
+  test("the product list says whether photo upload is set up", async () => {
+    const list = await admin.get("/api/admin/products");
+    assert.equal(list.json.storage, true);
+  });
+});
+
+describe("the home page only advertises offers that work", () => {
+  const home = async () => (await new Browser().get("/")).text.replace(/<!--.*?-->/g, "");
+
+  test("the offer cards follow the coupons the owner has", async () => {
+    let html = await home();
+    assert.match(html, /WELCOME10/);
+    assert.match(html, /STEM15/);
+    assert.doesNotMatch(html, /first order/, "no promise the code can't keep: WELCOME10 is not limited to a first order");
+
+    await admin.patch("/api/admin/coupons/WELCOME10", { active: false });
+    html = await home();
+    assert.doesNotMatch(html, /WELCOME10/, "a switched-off code is no longer advertised");
+    assert.match(html, /STEM15/);
+
+    await admin.patch("/api/admin/coupons/STEM15", { value: 20 });
+    assert.match(await home(), /20% off STEM Toys &amp; Science Kits/, "the card shows the owner's current numbers");
+
+    await admin.patch("/api/admin/coupons/WELCOME10", { active: true });
+    await admin.patch("/api/admin/coupons/STEM15", { value: 15 });
+    html = await home();
+    assert.match(html, /WELCOME10/);
+    assert.match(html, /15% off STEM Toys &amp; Science Kits/);
+  });
+});
+
+describe("the sample-policy notice", () => {
+  test("stays on the policy pages until the owner confirms they are reviewed", async () => {
+    for (const path of ["/shipping", "/returns", "/privacy", "/terms"]) {
+      assert.match((await new Browser().get(path)).text, /Sample policy\./, path);
+    }
+    assert.equal((await admin.put("/api/admin/settings", { policiesReviewed: true })).status, 200);
+    for (const path of ["/shipping", "/returns", "/privacy", "/terms"]) {
+      assert.doesNotMatch((await new Browser().get(path)).text, /Sample policy\./, path);
+    }
+    await admin.put("/api/admin/settings", { policiesReviewed: false });
+    assert.match((await new Browser().get("/terms")).text, /Sample policy\./);
   });
 });

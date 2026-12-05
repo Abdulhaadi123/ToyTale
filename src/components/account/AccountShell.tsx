@@ -1,8 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Heart, LogOut, MapPin, Package, Settings, UserRound } from "lucide-react";
+import { Heart, LayoutDashboard, LogOut, MapPin, Package, Settings, UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAccount } from "@/lib/account/useAccount";
 import type { Profile } from "@/lib/account/types";
@@ -19,14 +20,14 @@ const NAV = [
 
 /** Account pages need a signed-in (demo) profile; everyone else is invited to log in. */
 export function AccountShell({ children }: { children: (profile: Profile) => ReactNode }) {
-  const { ready, profile, actions, live } = useAccount();
+  const { ready, profile, session, actions, live } = useAccount();
   const pathname = usePathname();
   const router = useRouter();
 
   if (!ready) return <div className="h-96 animate-pulse rounded-[2rem] bg-ink/6" aria-busy="true" />;
   if (!profile) {
     return (
-      <EmptyState icon={<UserRound />} title="Log in to see your account" text={live ? "Your orders, wishlist and addresses are kept with your account." : "Your orders, wishlist and addresses are kept with your account on this device."}>
+      <EmptyState headingAs="h1" icon={<UserRound />} title="Log in to see your account" text={live ? "Your orders, wishlist and addresses are kept with your account." : "Your orders, wishlist and addresses are kept with your account on this device."}>
         <TLink href={`/login?next=${encodeURIComponent(pathname)}`} className={linkButton}>
           Log in
         </TLink>
@@ -58,6 +59,13 @@ export function AccountShell({ children }: { children: (profile: Profile) => Rea
               </li>
             );
           })}
+          {live && session?.role === "admin" && (
+            <li className="shrink-0">
+              <Link href="/admin" className="flex h-11 items-center gap-3 rounded-full bg-mustard/40 px-4 font-display text-sm font-bold transition-colors hover:bg-mustard lg:rounded-2xl">
+                <LayoutDashboard className="h-[1.1rem] w-[1.1rem]" /> Admin panel
+              </Link>
+            </li>
+          )}
           <li className="shrink-0">
             <button
               type="button"

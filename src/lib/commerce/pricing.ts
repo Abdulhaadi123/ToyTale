@@ -120,7 +120,8 @@ export function computeTotals(
 
   const settings = opts.settings ?? DEFAULT_SETTINGS;
   const expressOption = settings.delivery.find((o) => o.id === "express");
-  const expressAvailable = !!expressOption && (!opts.city || settings.expressCities.includes(opts.city));
+  const city = opts.city?.trim().toLowerCase();
+  const expressAvailable = !!expressOption && (!city || settings.expressCities.some((c) => c.trim().toLowerCase() === city));
   const deliveryId: DeliveryId = opts.delivery === "express" && expressAvailable ? "express" : "standard";
   const option = (deliveryId === "express" ? expressOption : undefined) ?? standardDelivery(settings);
   const afterDiscount = Math.max(0, subtotal - couponDiscount);

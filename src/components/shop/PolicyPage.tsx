@@ -9,7 +9,7 @@ export interface PolicySection {
 }
 
 /** A readable long-form page (shipping, returns, privacy, terms) with a contents list. */
-export function PolicyPage({ title, eyebrow, intro, sections, sample = true, crumb }: { title: string; eyebrow: string; intro: string; sections: PolicySection[]; sample?: boolean; crumb: string }) {
+export function PolicyPage({ title, eyebrow, intro, sections, sample = true, live = false, crumb }: { title: string; eyebrow: string; intro: string; sections: PolicySection[]; sample?: boolean; live?: boolean; crumb: string }) {
   return (
     <>
       <PageIntro eyebrow={eyebrow} title={title} intro={intro} crumbs={[{ label: "Home", href: "/" }, { label: crumb }]} />
@@ -30,7 +30,10 @@ export function PolicyPage({ title, eyebrow, intro, sections, sample = true, cru
             <p className="mb-10 flex gap-3.5 rounded-2xl bg-mustard/30 p-5 text-[0.93rem] leading-relaxed" role="note">
               <Info className="mt-0.5 h-5 w-5 shrink-0" />
               <span>
-                <strong>Sample policy.</strong> This text describes how the demo store is set up so every page is complete. Have it reviewed, and adjusted to your real business, before you take real orders.
+                <strong>Sample policy.</strong>{" "}
+                {live
+                  ? "This is standard starting text for an online toy shop, and the shop owner has not confirmed it yet. It should be reviewed and adjusted to the real business."
+                  : "This text describes how the demo store is set up so every page is complete. Have it reviewed, and adjusted to your real business, before you take real orders."}
               </span>
             </p>
           )}

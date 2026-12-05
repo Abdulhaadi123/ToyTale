@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { SOCIALS } from "@/data/brand";
 import { isStoryRoute } from "@/data/nav";
+import { useBackendLive } from "@/components/backend/BackendProvider";
 import { useSettings } from "@/components/backend/CatalogProvider";
 import { whatsappLinkFor } from "@/data/settings";
 import { CATEGORIES } from "@/data/catalog";
@@ -128,6 +129,7 @@ function LinkColumn({ title, links }: { title: string; links: readonly { href: s
 export function SiteFooter() {
   const pathname = usePathname();
   const settings = useSettings();
+  const live = useBackendLive();
   const wa = whatsappLinkFor(settings);
   // Only real profiles are shown. Until URLs are set in src/data/brand.ts there is nothing to list.
   const socials = SOCIALS.filter((s) => s.url);
@@ -226,7 +228,7 @@ export function SiteFooter() {
           <p>
             © <span suppressHydrationWarning>{new Date().getFullYear()}</span> ToyTale. All rights reserved.
           </p>
-          <p>Demo storefront: products, prices, reviews and orders are sample data kept in your browser. Nothing is charged.</p>
+          <p>{live ? "Prices in Pakistani rupees. Pay by cash on delivery or bank transfer." : "Demo storefront: products, prices, reviews and orders are sample data kept in your browser. Nothing is charged."}</p>
         </div>
       </div>
     </footer>

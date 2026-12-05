@@ -7,6 +7,8 @@ import { LOW_STOCK, useAdminCatalog } from "@/lib/admin/catalog";
 import { useAdminStore } from "@/store/useAdminStore";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { AdminPage, Card, Pager, Pill, SmallButton, StatTile, rowCls, smallInput, tableWrap, td, th } from "./ui";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { LiveInventory } from "./live/LiveInventory";
 
 const PER = 12;
 
@@ -30,7 +32,7 @@ function StockInput({ id, name, value }: { id: string; name: string; value: numb
   );
 }
 
-export function AdminInventory() {
+function DemoInventory() {
   const products = useAdminCatalog();
   const setStock = useAdminStore((s) => s.setStock);
   const [q, setQ] = useState("");
@@ -98,4 +100,9 @@ export function AdminInventory() {
       </Card>
     </AdminPage>
   );
+}
+
+/** With Firebase on, stock is read from and saved to Firestore; otherwise the browser-only demo. */
+export function AdminInventory() {
+  return useBackendLive() ? <LiveInventory /> : <DemoInventory />;
 }

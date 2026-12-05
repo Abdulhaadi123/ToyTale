@@ -26,12 +26,19 @@ export function adminAuth(): Auth {
   return getAuth(app());
 }
 
-let firestore: Firestore | null = null;
+// While developing, Next reloads this module on every code change but the Firebase app (and its Firestore) lives on,
+// and Firestore only accepts its settings once. Keeping the handle on `globalThis` makes a reload reuse it.
+const shared = globalThis as typeof globalThis & { __ttFirestore?: Firestore };
 export function db(): Firestore {
-  if (firestore) return firestore;
-  firestore = getFirestore(app());
-  // optional fields left undefined are simply not stored
-  firestore.settings({ ignoreUndefinedProperties: true });
+  if (shared.__ttFirestore) return shared.__ttFirestore;
+  const firestore = getFirestore(app());
+  try {
+    // optional fields left undefined are simply not stored
+    firestore.settings({ ignoreUndefinedProperties: true });
+  } catch {
+    /* already configured by an earlier load of this module */
+  }
+  shared.__ttFirestore = firestore;
   return firestore;
 }
 

@@ -40,6 +40,8 @@ export interface Address {
 export interface OrderItem {
   productId: string;
   name: string;
+  /** which option was bought, so cancelling puts the right stock back */
+  variantId?: string;
   variantLabel?: string;
   unitPrice: number;
   quantity: number;

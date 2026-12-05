@@ -58,12 +58,12 @@ export function OrderTimeline({ order }: { order: Pick<Order, "status" | "timeli
         return (
           <li key={s.id} className="relative flex gap-4 pb-7 last:pb-0">
             {i < ORDER_STATUSES.length - 1 && <span aria-hidden="true" className={cn("absolute left-[0.9rem] top-8 h-[calc(100%-2rem)] w-0.5", done && (reached.has(ORDER_STATUSES[i + 1].id) || cancelled) ? "bg-sage-deep" : "bg-ink/12")} />}
-            <span className={cn("relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full ring-4 ring-paper", done ? "bg-sage-deep text-bone" : "bg-ink/10 text-ink/40", current && "bg-clay ring-clay/25")}>
+            <span className={cn("relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full ring-4 ring-paper", done ? "bg-sage-deep text-bone" : "bg-ink/10 text-ink/60", current && "bg-clay ring-clay/25")}>
               {done && !current ? <Check className="h-4 w-4" strokeWidth={3} /> : <CircleDot className="h-4 w-4" />}
             </span>
             <div className="min-w-0 pt-0.5">
-              <p className={cn("font-display font-bold leading-tight", !done && "text-ink/45")}>{s.label}</p>
-              <p className={cn("mt-0.5 text-sm", done ? "text-ink-soft" : "text-ink/40")}>{done ? formatDateTime(event.at) : s.description}</p>
+              <p className={cn("font-display font-bold leading-tight", !done && "text-ink/70")}>{s.label}</p>
+              <p className={cn("mt-0.5 text-sm", done ? "text-ink-soft" : "text-ink/70")}>{done ? formatDateTime(event.at) : s.description}</p>
               {current && <p className="mt-1.5 text-sm text-ink/80">{s.description}</p>}
             </div>
           </li>
@@ -202,10 +202,11 @@ export function WhatsAppReceiptLink({ orderNumber, className }: { orderNumber: s
   );
 }
 
-export function OrderMeta({ order }: { order: Pick<Order, "number" | "createdAt" | "paymentMethod" | "paymentStatus" | "status"> }) {
+export function OrderMeta({ order, asHeading = false }: { order: Pick<Order, "number" | "createdAt" | "paymentMethod" | "paymentStatus" | "status">; asHeading?: boolean }) {
+  const Title = asHeading ? "h1" : "span";
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="font-display text-lg font-extrabold">{order.number}</span>
+      <Title className="font-display text-lg font-extrabold">{order.number}</Title>
       <StatusBadge status={order.status} />
       <PaymentBadge status={order.paymentStatus} />
       <span className="text-sm text-ink-soft">

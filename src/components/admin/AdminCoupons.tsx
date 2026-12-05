@@ -9,6 +9,8 @@ import { formatPKR } from "@/lib/format";
 import { useAdminStore } from "@/store/useAdminStore";
 import { CheckField, Field, SelectField } from "@/components/ui/Form";
 import { AdminPage, Card, Dialog, Pill, SmallButton, rowCls, tableWrap, td, th } from "./ui";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { LiveCoupons } from "./live/LiveCoupons";
 
 const TYPE_LABEL: Record<Coupon["type"], string> = { percent: "Percent off", fixed: "Rs off", "free-shipping": "Free delivery" };
 const describe = (c: Coupon) => (c.type === "percent" ? `${c.value}% off` : c.type === "fixed" ? `${formatPKR(c.value)} off` : "Free standard delivery");
@@ -71,7 +73,7 @@ function CouponForm({ initial, existing, onClose }: { initial: Draft; existing?:
   );
 }
 
-export function AdminCoupons() {
+function DemoCoupons() {
   const coupons = useAdminStore((s) => s.coupons);
   const upsert = useAdminStore((s) => s.upsertCoupon);
   const remove = useAdminStore((s) => s.removeCoupon);
@@ -124,4 +126,9 @@ export function AdminCoupons() {
       </Dialog>
     </AdminPage>
   );
+}
+
+/** With Firebase on, coupons live in Firestore and are enforced by the server; otherwise the browser-only demo. */
+export function AdminCoupons() {
+  return useBackendLive() ? <LiveCoupons /> : <DemoCoupons />;
 }

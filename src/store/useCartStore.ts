@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { clientCatalog, clientIsLive } from "@/lib/commerce/registry";
+import type { Coupon } from "@/data/coupons";
 import type { DeliveryId } from "@/data/store";
 import { MAX_QTY, lineKey } from "@/lib/commerce/pricing";
 import { useAdminStore } from "./useAdminStore";
@@ -19,6 +20,8 @@ export type AddResult = { ok: true; capped: boolean } | { ok: false; reason: "un
 interface CartState {
   lines: CartLine[];
   couponCode: string | null;
+  /** with Firebase on: the rules of the coupon the server accepted, so the cart can show the discount (the order is re-checked on the server) */
+  couponDef: Coupon | null;
   delivery: DeliveryId;
   giftWrap: boolean;
   giftNote: string;
@@ -34,6 +37,7 @@ interface CartState {
   removeLine: (key: string) => void;
   clear: () => void;
   applyCoupon: (code: string) => void;
+  setCoupon: (coupon: Coupon) => void;
   removeCoupon: () => void;
   setDelivery: (id: DeliveryId) => void;
   setGiftWrap: (v: boolean) => void;
@@ -58,6 +62,7 @@ export const useCartStore = create<CartState>()(
     (set) => ({
       lines: [],
       couponCode: null,
+      couponDef: null,
       delivery: "standard",
       giftWrap: false,
       giftNote: "",
@@ -100,9 +105,10 @@ export const useCartStore = create<CartState>()(
             .filter((l) => l.quantity > 0),
         })),
       removeLine: (key) => set((s) => ({ lines: s.lines.filter((l) => l.key !== key) })),
-      clear: () => set({ lines: [], couponCode: null, giftNote: "", giftWrap: false }),
-      applyCoupon: (code) => set({ couponCode: code.trim().toUpperCase() || null }),
-      removeCoupon: () => set({ couponCode: null }),
+      clear: () => set({ lines: [], couponCode: null, couponDef: null, giftNote: "", giftWrap: false }),
+      applyCoupon: (code) => set({ couponCode: code.trim().toUpperCase() || null, couponDef: null }),
+      setCoupon: (coupon) => set({ couponCode: coupon.code, couponDef: coupon }),
+      removeCoupon: () => set({ couponCode: null, couponDef: null }),
       setDelivery: (delivery) => set({ delivery }),
       setGiftWrap: (giftWrap) => set({ giftWrap }),
       setGiftNote: (giftNote) => set({ giftNote: giftNote.slice(0, 160) }),
@@ -115,6 +121,7 @@ export const useCartStore = create<CartState>()(
       partialize: (s) => ({
         lines: s.lines,
         couponCode: s.couponCode,
+        couponDef: s.couponDef,
         delivery: s.delivery,
         giftWrap: s.giftWrap,
         giftNote: s.giftNote,

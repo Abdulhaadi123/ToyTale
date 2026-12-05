@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { policiesNeedReview } from "@/data/settings";
 import { getSettings } from "@/server/settings";
 import { PolicyPage } from "@/components/shop/PolicyPage";
 import { TLink } from "@/components/shell/Transition";
@@ -13,6 +15,8 @@ export default async function Page() {
   const settings = await getSettings();
   return (
     <PolicyPage
+      sample={policiesNeedReview(settings, isBackendConfigured())}
+      live={isBackendConfigured()}
       crumb="Returns & refunds"
       eyebrow="Returns"
       title="Returns & refunds"

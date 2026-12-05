@@ -1,6 +1,10 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { useSettings } from "@/components/backend/CatalogProvider";
+import { standardDelivery } from "@/data/settings";
 import { ArrowRight, CheckCircle2, PackageSearch } from "lucide-react";
 import { formatPKR } from "@/lib/format";
 import { paymentMethodLabel } from "@/lib/commerce/orders";
@@ -11,21 +15,27 @@ import { Notice } from "@/components/ui/Form";
 import { EmptyState, ghostButton, linkButton } from "@/components/ui/EmptyState";
 import { AddressBlock, BankDetails, OrderItems, OrderTotals, WhatsAppReceiptLink } from "./OrderParts";
 
-const NEXT_STEPS = [
-  ["We confirm your order", "You will get a call or message on the mobile number you gave."],
-  ["We pack it with care", "Every toy is checked and wrapped before it leaves."],
-  ["The courier brings it", "Standard delivery takes 3–5 working days."],
-];
-
 export function ConfirmationPage() {
+  const live = useBackendLive();
+  const settings = useSettings();
+  const nextSteps = [
+    ["We confirm your order", "You will get a call or message on the mobile number you gave."],
+    ["We pack it with care", "Every toy is checked and wrapped before it leaves."],
+    ["The courier brings it", `${standardDelivery(settings).label} takes ${standardDelivery(settings).eta}.`],
+  ];
   const hydrated = useHydrated();
+  const router = useRouter();
+  // the order took stock off the shelf: fetch the shop's numbers again so every page shows the new stock
+  useEffect(() => {
+    if (live) router.refresh();
+  }, [live, router]);
   const id = useSearchParams().get("order");
   const order = useOrdersStore((s) => s.orders.find((o) => o.id === id));
 
   if (!hydrated) return <div className="h-96 animate-pulse rounded-[2rem] bg-ink/6" aria-busy="true" />;
   if (!order) {
     return (
-      <EmptyState icon={<PackageSearch />} title="We can't find that order" text="Orders in this demo are kept in the browser that placed them. If you placed one here, you can look it up with its number.">
+      <EmptyState headingAs="h1" icon={<PackageSearch />} title="We can't find that order" text={live ? "This page only works in the browser that placed the order. You can look any order up with its number and the email or mobile number you used." : "Orders in this demo are kept in the browser that placed them. If you placed one here, you can look it up with its number."}>
         <TLink href="/track-order" className={linkButton}>
           Track an order
         </TLink>
@@ -56,9 +66,15 @@ export function ConfirmationPage() {
         </div>
       </div>
 
-      <Notice tone="warning" className="mt-6">
-        <strong>This is a demo store.</strong> Your order lives in this browser only: nobody received it and no payment was taken. It will show up in the admin demo and in your account.
-      </Notice>
+      {live ? (
+        <Notice tone="success" className="mt-6">
+          Keep your order number <strong>{order.number}</strong>. With it and your {order.customer.email} or mobile number you can follow this order any time on the Track order page.
+        </Notice>
+      ) : (
+        <Notice tone="warning" className="mt-6">
+          <strong>This is a demo store.</strong> Your order lives in this browser only: nobody received it and no payment was taken. It will show up in the admin demo and in your account.
+        </Notice>
+      )}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-8">
@@ -86,7 +102,7 @@ export function ConfirmationPage() {
               What happens next
             </h2>
             <ol className="mt-6 space-y-5">
-              {NEXT_STEPS.map(([t, d], i) => (
+              {nextSteps.map(([t, d], i) => (
                 <li key={t} className="flex gap-4">
                   <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink font-display text-sm font-extrabold text-bone">
                     {i + 1}

@@ -52,6 +52,25 @@ export class Browser {
     return { status: res.status, json, text, headers: res.headers };
   }
 
+  /** Upload one file the way the admin's picture button does (a multipart form with the field "file"). */
+  async upload(path, bytes, { name = "photo.png", type = "image/png" } = {}) {
+    const form = new FormData();
+    form.append("file", new Blob([bytes], { type }), name);
+    const res = await fetch(`${BASE}${path}`, {
+      method: "POST",
+      headers: { ...(this.cookie ? { cookie: this.cookie } : {}), origin: BASE, "sec-fetch-site": "same-origin", "x-forwarded-for": this.ip },
+      body: form,
+    });
+    const text = await res.text();
+    let json = null;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      /* not JSON */
+    }
+    return { status: res.status, json, text };
+  }
+
   get = (path, headers) => this.request("GET", path, undefined, headers);
   post = (path, body, headers) => this.request("POST", path, body ?? {}, headers);
   put = (path, body, headers) => this.request("PUT", path, body, headers);
@@ -168,6 +187,22 @@ export function productForm(overrides = {}) {
     trending: false,
     bestseller: false,
     published: true,
+    ...overrides,
+  };
+}
+
+/** A real 1×1 PNG picture, small enough to upload in a test. */
+export const TINY_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+/** A valid order for the starter shop (one Cloud Cotton Rattle set, cash on delivery, delivered to Lahore), with overrides. */
+export function orderBody(overrides = {}) {
+  return {
+    lines: [{ productId: "cloud-rattle-set", quantity: 1 }],
+    delivery: "standard",
+    paymentMethod: "cod",
+    customer: { name: "Guest Buyer", email: "guest@example.com", phone: "0300 1234567" },
+    shipping: { fullName: "Guest Buyer", phone: "0300 1234567", line1: "House 12, Street 4, Gulberg", city: "Lahore", province: "Punjab" },
+    billingSameAsShipping: true,
     ...overrides,
   };
 }

@@ -25,7 +25,20 @@ function StarInput({ value, onChange }: { value: number; onChange: (n: number) =
 }
 
 /** Rating summary, the reviews, and a form to write one (demo: it waits for approval in the admin). */
-export function ReviewsSection({ product }: { product: Pick<ProductSummary, "id" | "name" | "rating" | "reviewCount"> }) {
+export function ReviewsSection({
+  product,
+  live = false,
+  liveReviews = [],
+  showSamples = true,
+}: {
+  product: Pick<ProductSummary, "id" | "name" | "rating" | "reviewCount">;
+  /** Firebase is on: the reviews come from the database and new ones wait for approval there */
+  live?: boolean;
+  /** the approved customer reviews of this toy (live shop) */
+  liveReviews?: Review[];
+  /** the starter shop's sample reviews are still on show (live shop) */
+  showSamples?: boolean;
+}) {
   const hydrated = useHydrated();
   const local = useAdminStore((s) => s.localReviews);
   const status = useAdminStore((s) => s.reviewStatus);
@@ -34,11 +47,14 @@ export function ReviewsSection({ product }: { product: Pick<ProductSummary, "id"
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [error, setError] = useState("");
 
+  // with real reviews the page shows only those; sample reviews appear only while the shop still has no real ones
+  const sampleShown = live ? liveReviews.length === 0 && showSamples && product.reviewCount > 0 : true;
   const all = useMemo<Review[]>(() => {
+    if (live) return liveReviews.length ? liveReviews : sampleShown ? reviewsFor(product, 10).filter((r) => r.status === "approved") : [];
     const sample = reviewsFor(product, 10);
     const mine = hydrated ? local.filter((r) => r.productId === product.id) : [];
     return [...mine, ...sample].map((r) => ({ ...r, status: status[r.id] ?? r.status })).filter((r) => r.status === "approved");
-  }, [product, local, status, hydrated]);
+  }, [product, local, status, hydrated, live, liveReviews, sampleShown]);
 
   const dist = ratingDistribution(product.rating, product.reviewCount);
 
@@ -49,8 +65,13 @@ export function ReviewsSection({ product }: { product: Pick<ProductSummary, "id"
     if (form.body.trim().length < 10) return setError("Please write a sentence or two about the toy.");
     setError("");
     setState("busy");
-    await reviewService.submit({ productId: product.id, author: form.name.trim(), city: "", rating: form.rating, title: form.title.trim() || "My review", body: form.body.trim() });
-    setState("done");
+    try {
+      await reviewService.submit({ productId: product.id, author: form.name.trim(), city: "", rating: form.rating, title: form.title.trim() || "My review", body: form.body.trim() });
+      setState("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That didn't work. Please try again.");
+      setState("idle");
+    }
   };
 
   const field = "w-full rounded-2xl bg-bone px-5 py-3.5 text-[0.95rem] outline-none ring-1 ring-ink/12 focus:ring-2 focus:ring-clay";
@@ -61,13 +82,18 @@ export function ReviewsSection({ product }: { product: Pick<ProductSummary, "id"
         <div>
           <p className="eyebrow mb-4 text-ink-soft">Reviews</p>
           <h2 id="reviews-title" className="display-md">What other families say</h2>
+          {product.reviewCount > 0 ? (
           <div className="mt-8 flex items-end gap-5">
             <p className="font-display text-[4.2rem] font-extrabold leading-none tracking-tight">{product.rating.toFixed(1)}</p>
             <div className="pb-2">
               <RatingStars value={product.rating} showValue={false} size={18} />
-              <p className="mt-1.5 text-sm text-ink-soft">{product.reviewCount} reviews</p>
+              <p className="mt-1.5 text-sm text-ink-soft">{product.reviewCount} {product.reviewCount === 1 ? "review" : "reviews"}</p>
             </div>
           </div>
+          ) : (
+            <p className="mt-8 max-w-[28ch] text-lg leading-snug text-ink/80">No reviews yet. Be the first to tell other families what you think.</p>
+          )}
+          {product.reviewCount > 0 && (
           <ul className="mt-8 space-y-2.5" aria-label="Rating breakdown">
             {dist.map((n, i) => (
               <li key={i} className="flex items-center gap-3 text-sm">
@@ -79,7 +105,8 @@ export function ReviewsSection({ product }: { product: Pick<ProductSummary, "id"
               </li>
             ))}
           </ul>
-          <p className="mt-8 rounded-2xl bg-ink/6 p-4 text-sm leading-relaxed text-ink-soft">These are sample reviews for the demo store, shown to demonstrate the layout. Real reviews will replace them once the shop is live.</p>
+          )}
+          {sampleShown && <p className="mt-8 rounded-2xl bg-ink/6 p-4 text-sm leading-relaxed text-ink-soft">These are sample reviews for the demo store, shown to demonstrate the layout. Real reviews will replace them once the shop is live.</p>}
         </div>
 
         <div>
@@ -95,7 +122,11 @@ export function ReviewsSection({ product }: { product: Pick<ProductSummary, "id"
                 <p className="mt-3 text-sm font-semibold">
                   {r.author}
                   {r.city && <span className="font-normal text-ink-soft"> · {r.city}</span>}
-                  <span className="ml-2 rounded-full bg-ink/8 px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-ink-soft">Sample review</span>
+                  {live && liveReviews.length > 0 ? (
+                    r.verified && <span className="ml-2 rounded-full bg-sage/40 px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-ink">Bought this toy</span>
+                  ) : (
+                    <span className="ml-2 rounded-full bg-ink/8 px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wider text-ink-soft">Sample review</span>
+                  )}
                 </p>
               </li>
             ))}
@@ -110,7 +141,7 @@ export function ReviewsSection({ product }: { product: Pick<ProductSummary, "id"
             <h3 className="display-sm">Write a review</h3>
             {state === "done" ? (
               <p className="mt-4 rounded-2xl bg-sage/35 p-5 font-semibold" role="status">
-                Thank you! Your review is waiting for approval. In this demo you can approve it under Admin → Reviews.
+                {live ? "Thank you! Your review will appear here once we have had a look at it." : "Thank you! Your review is waiting for approval. In this demo you can approve it under Admin → Reviews."}
               </p>
             ) : (
               <form onSubmit={submit} className="mt-5 grid gap-4" noValidate>

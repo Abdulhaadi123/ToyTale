@@ -2,13 +2,18 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { useBackendLive } from "@/components/backend/BackendProvider";
 import { cn } from "@/lib/cn";
 import { newsletterService } from "@/lib/services";
 
 /** Email sign-up. Demo: the address is only kept in this browser. */
 export function NewsletterForm({ tone = "dark", className }: { tone?: "dark" | "light"; className?: string }) {
   const [email, setEmail] = useState("");
+  const live = useBackendLive();
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [problem, setProblem] = useState("");
+  // a hidden field real visitors never see: bots fill it in, and the server then ignores the sign-up
+  const [website, setWebsite] = useState("");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,8 +22,14 @@ export function NewsletterForm({ tone = "dark", className }: { tone?: "dark" | "
       return;
     }
     setState("busy");
-    await newsletterService.subscribe(email);
-    setState("done");
+    setProblem("");
+    try {
+      await newsletterService.subscribe(email, website);
+      setState("done");
+    } catch (err) {
+      setProblem(err instanceof Error ? err.message : "That didn't work. Please try again.");
+      setState("error");
+    }
   };
 
   if (state === "done") {
@@ -27,7 +38,7 @@ export function NewsletterForm({ tone = "dark", className }: { tone?: "dark" | "
         <Check className="h-5 w-5 shrink-0 text-sage" />
         <span>
           You&rsquo;re on the list.
-          <span className="mt-1 block text-sm font-medium opacity-75">Demo only: the address is saved in this browser, and no email is sent.</span>
+          <span className="mt-1 block text-sm font-medium opacity-75">{live ? "We will write now and then. You can leave the list any time by emailing us." : "Demo only: the address is saved in this browser, and no email is sent."}</span>
         </span>
       </p>
     );
@@ -36,6 +47,7 @@ export function NewsletterForm({ tone = "dark", className }: { tone?: "dark" | "
   return (
     <form onSubmit={submit} className={className} noValidate>
       <div className="flex flex-col gap-3 sm:flex-row">
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
         <label htmlFor="newsletter-email" className="sr-only">
           Email address
         </label>
@@ -66,7 +78,7 @@ export function NewsletterForm({ tone = "dark", className }: { tone?: "dark" | "
       </div>
       {state === "error" && (
         <p id="newsletter-error" className="mt-3 text-sm font-semibold text-mustard" role="alert">
-          Please enter a valid email address.
+          {problem || "Please enter a valid email address."}
         </p>
       )}
     </form>

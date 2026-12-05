@@ -7,8 +7,10 @@ import { useAdminCatalog } from "@/lib/admin/catalog";
 import { useAdminStore } from "@/store/useAdminStore";
 import { ProductArt } from "@/components/product/art";
 import { AdminPage, Card, Pill, rowCls, tableWrap, td, th } from "./ui";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { LiveCategories } from "./live/LiveCategories";
 
-export function AdminCategories() {
+function DemoCategories() {
   const products = useAdminCatalog();
   const hidden = useAdminStore((s) => s.hiddenCategories);
   const setHidden = useAdminStore((s) => s.setCategoryHidden);
@@ -54,4 +56,9 @@ export function AdminCategories() {
       <p className="mt-5 max-w-[64ch] text-sm leading-relaxed text-ink-soft">Adding brand-new categories needs new pages and artwork, so it is a catalogue change rather than an admin form in this demo. In a connected shop this table would also create, rename and reorder categories.</p>
     </AdminPage>
   );
+}
+
+/** With Firebase on, the hidden categories are saved in the store settings; otherwise the browser-only demo. */
+export function AdminCategories() {
+  return useBackendLive() ? <LiveCategories /> : <DemoCategories />;
 }

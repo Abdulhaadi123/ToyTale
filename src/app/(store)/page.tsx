@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ProductSummary } from "@/data/catalog";
 import { getCatalog } from "@/server/catalog";
+import { getSettings } from "@/server/settings";
 import { BRAND } from "@/data/brand";
 import { getSiteUrl } from "@/lib/site";
 import { sortProducts } from "@/lib/commerce/filters";
@@ -51,7 +52,7 @@ const FAVOURITES = [
 ];
 
 export default async function HomePage() {
-  const catalog = await getCatalog();
+  const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
   const PRODUCTS = catalog.products;
   const popular = sortProducts(PRODUCTS, "popular");
   const favourites = take(catalog.pick(FAVOURITES), popular, 6);
@@ -94,7 +95,8 @@ export default async function HomePage() {
       <LearnBlock />
       <OffersBlock />
       <CollectionsBlock />
-      <Testimonials />
+      {/* made-up testimonials only while the shop still shows its sample content */}
+      {settings.sampleContent && <Testimonials />}
       <RecentlyViewed className="bg-paper section-y-sm" />
       <FinaleChapter eyebrow="Ready when you are" label="Fill the toy box" title="Fill the toy box." lead="Drag a toy onto the cart chest, then another. When it looks right, check out with cash on delivery." />
     </>

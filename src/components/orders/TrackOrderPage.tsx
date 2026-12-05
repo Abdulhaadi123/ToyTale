@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useBackendLive } from "@/components/backend/BackendProvider";
 import { Search } from "lucide-react";
 import { useOrdersStore } from "@/store/useOrdersStore";
 import { orderService } from "@/lib/services";
@@ -15,10 +16,14 @@ export function TrackOrderPage() {
   const [number, setNumber] = useState(params.get("order") ?? "");
   const [contact, setContact] = useState("");
   const [busy, setBusy] = useState(false);
+  const live = useBackendLive();
   const [foundId, setFoundId] = useState<string | null>(null);
+  // with Firebase on the order comes from the server and is kept only here, in memory
+  const [serverOrder, setServerOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
-  // always show the live copy so a status change in the admin appears here too
-  const order: Order | undefined = useOrdersStore((s) => s.orders.find((o) => o.id === foundId));
+  // in the demo, always show the live copy so a status change in the admin appears here too
+  const demoOrder: Order | undefined = useOrdersStore((s) => s.orders.find((o) => o.id === foundId));
+  const order = live ? (serverOrder ?? undefined) : demoOrder;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,10 +34,17 @@ export function TrackOrderPage() {
     setBusy(true);
     setError("");
     setFoundId(null);
-    const found = await orderService.track(number, contact);
-    setBusy(false);
-    if (!found) setError("We could not find an order with those details. Check the number and use the same email or phone as at checkout.");
-    else setFoundId(found.id);
+    setServerOrder(null);
+    try {
+      const found = await orderService.track(number, contact);
+      if (!found) setError("We could not find an order with those details. Check the number and use the same email or phone as at checkout.");
+      else if (live) setServerOrder(found);
+      else setFoundId(found.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const trySample = () => {
@@ -55,20 +67,25 @@ export function TrackOrderPage() {
         </div>
         {error && <p className="mt-4 text-sm font-semibold text-clay-deep" role="alert">{error}</p>}
         <p className="mt-5 text-sm text-ink-soft">
-          Your order number is in the confirmation page and in your account.{" "}
-          <button type="button" onClick={trySample} className="font-semibold text-ink underline underline-offset-4">
-            Fill in a sample order
-          </button>{" "}
-          to try the demo.
+          Your order number is on the confirmation page and in your account.
+          {!live && (
+            <>
+              {" "}
+              <button type="button" onClick={trySample} className="font-semibold text-ink underline underline-offset-4">
+                Fill in a sample order
+              </button>{" "}
+              to try the demo.
+            </>
+          )}
         </p>
       </form>
 
       {order ? (
         <div className="mt-8">
-          <OrderDetail order={order} />
+          <OrderDetail order={order} contact={live ? contact : undefined} onChange={live ? setServerOrder : undefined} />
         </div>
       ) : (
-        !error && <Notice tone="info" className="mt-8">Orders are kept in this browser in the demo store. Place one from the shop, or fill in a sample order above.</Notice>
+        !error && !live && <Notice tone="info" className="mt-8">Orders are kept in this browser in the demo store. Place one from the shop, or fill in a sample order above.</Notice>
       )}
     </div>
   );

@@ -52,7 +52,7 @@ export async function readBody<T>(req: Request, schema: ZodType<T>): Promise<T> 
  * Unsafe requests (anything but GET/HEAD) must come from this site. Browsers always send either
  * Sec-Fetch-Site or Origin, so a form on another website cannot make a visitor's browser change anything here.
  */
-function assertSameOrigin(req: Request): void {
+export function assertSameOrigin(req: Request): void {
   const method = req.method.toUpperCase();
   if (method === "GET" || method === "HEAD" || method === "OPTIONS") return;
   const site = req.headers.get("sec-fetch-site");
@@ -126,6 +126,13 @@ export function errorResponse(e: unknown): NextResponse {
         console.error("[auth] unexpected identity error:", e.raw);
     }
     return fail(503, "auth-unavailable", "Sign-in is not available right now. Please try again in a moment.");
+  }
+  // Firebase said "not found", "no permission" or "not signed in": almost always a setup slip (the database was never created,
+  // or the key belongs to another project), so say that instead of a vague error
+  const code = (e as { code?: unknown } | null)?.code;
+  if (code === 5 || code === 7 || code === 16 || (typeof code === "string" && /^auth\/(project-not-found|insufficient-permission|invalid-credential|internal-error)$/.test(code))) {
+    console.error("[firebase] the project could not be reached. Check that Firestore was created in the same project as the service-account key (docs/FIREBASE_SETUP.md, steps A2 and B1):", e);
+    return fail(503, "database-unavailable", "The shop can't reach its database yet. Check that Firestore was created in the same Firebase project as the key you added (steps A2 and B1 of the setup guide).");
   }
   console.error("[api] unexpected error:", e);
   return fail(500, "server-error", "Something went wrong on our side. Please try again.");

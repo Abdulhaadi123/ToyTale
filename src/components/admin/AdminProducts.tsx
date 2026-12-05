@@ -10,11 +10,13 @@ import { useAdminStore } from "@/store/useAdminStore";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { AdminPage, Card, Dialog, Pager, Pill, SmallButton, rowCls, smallInput, tableWrap, td, th } from "./ui";
 import { ProductDialog } from "./ProductDialog";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { LiveProducts } from "./live/LiveProducts";
 
 const PER = 10;
 type StatusFilter = "all" | "active" | "hidden" | "local" | "low" | "out";
 
-export function AdminProducts() {
+function DemoProducts() {
   const products = useAdminCatalog();
   const editProduct = useAdminStore((s) => s.editProduct);
   const removeCreated = useAdminStore((s) => s.removeCreated);
@@ -124,4 +126,9 @@ export function AdminProducts() {
       </Dialog>
     </AdminPage>
   );
+}
+
+/** With Firebase on, the real catalogue in Firestore; otherwise the browser-only demo. */
+export function AdminProducts() {
+  return useBackendLive() ? <LiveProducts /> : <DemoProducts />;
 }

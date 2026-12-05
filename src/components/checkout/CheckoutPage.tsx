@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
 import { useCartPricing } from "@/lib/commerce/live";
 import type { Address } from "@/lib/commerce/orders";
-import { orderService } from "@/lib/services";
+import { OrderError, orderService } from "@/lib/services";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useAccount } from "@/lib/account/useAccount";
 import type { Profile } from "@/lib/account/types";
@@ -28,6 +28,12 @@ type AddressForm = { fullName: string; phone: string; line1: string; line2: stri
 type Errors = Record<string, string>;
 
 const blankAddress = (): AddressForm => ({ fullName: "", phone: "", line1: "", line2: "", city: "", province: "", postalCode: "" });
+
+/** A random value that identifies one checkout attempt (see `requestId` where the order is sent). */
+function newRequestId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
 
 function validateAddress(a: AddressForm, p: string, needName: boolean): Errors {
   const e: Errors = {};
@@ -168,6 +174,8 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
   const [placing, setPlacing] = useState(false);
   const [done, setDone] = useState(false);
   const [savedId, setSavedId] = useState<string>(defaultAddress?.id ?? "new");
+  // one random value per checkout: if the same order is sent twice (a double click, a retry) the server places it once
+  const [requestId] = useState(newRequestId);
 
   const totals = useCartPricing({ city: ship.city.trim() || undefined });
   const expressOk = totals.expressAvailable;
@@ -198,6 +206,8 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
     setPlacing(true);
     try {
       const order = await orderService.place({
+        requestId,
+        expectedTotal: live ? totals.total : undefined,
         customer: { name: contact.name.trim(), email: contact.email.trim(), phone: contact.phone.trim() },
         shipping: toAddress(ship),
         billing: toAddress(billingSame ? ship : bill),
@@ -211,6 +221,11 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setPlacing(false);
+      if (err instanceof OrderError) {
+        // stock, prices or the coupon moved since the page was loaded: take the new numbers from the server and drop a coupon that no longer works
+        if (err.code === "coupon-invalid") useCartStore.getState().removeCoupon();
+        if (err.status === 409 || err.code === "coupon-invalid") router.refresh();
+      }
     }
   };
 
@@ -403,7 +418,7 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
             <Lock className="h-4 w-4" /> Place order
           </PrimaryButton>
           <p className="mt-4 text-xs leading-relaxed text-ink-soft">
-            Demo store: placing an order saves it in this browser so you can try order history, tracking and the admin. Nothing is sent to a shop and no money moves.
+            {live ? "Your order goes straight to us. You pay when it arrives (cash on delivery) or by bank transfer. No card is charged here." : "Demo store: placing an order saves it in this browser so you can try order history, tracking and the admin. Nothing is sent to a shop and no money moves."}
           </p>
         </div>
       </aside>
