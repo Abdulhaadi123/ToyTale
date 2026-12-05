@@ -4,9 +4,9 @@ import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "r
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
 import { brandName } from "@/data/catalog";
-import { POPULAR_SEARCHES } from "@/data/nav";
 import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
+import { useSiteLinks } from "@/components/backend/CatalogProvider";
 import { useLiveCatalog } from "@/lib/commerce/live";
 import { searchCategories, searchProducts } from "@/lib/commerce/search";
 import { trackSearch } from "@/lib/commerce/trackSearch";
@@ -29,6 +29,7 @@ interface Option {
 export function SearchBox({ className, autoFocus = false, onDone }: { className?: string; autoFocus?: boolean; onDone?: () => void }) {
   const router = useRouter();
   const catalog = useLiveCatalog();
+  const { popularSearches } = useSiteLinks();
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -45,7 +46,7 @@ export function SearchBox({ className, autoFocus = false, onDone }: { className?
   const options = useMemo<Option[]>(() => {
     const term = deferred.trim();
     if (!term) {
-      return POPULAR_SEARCHES.map((t) => ({ id: `t-${t}`, kind: "term" as const, href: `/search?q=${encodeURIComponent(t)}`, label: t }));
+      return popularSearches.map((t) => ({ id: `t-${t}`, kind: "term" as const, href: `/search?q=${encodeURIComponent(t)}`, label: t }));
     }
     const products = searchProducts(catalog, term, 6);
     const cats = searchCategories(term, 3);
@@ -54,7 +55,7 @@ export function SearchBox({ className, autoFocus = false, onDone }: { className?
       ...cats.map((c) => ({ id: `c-${c.id}`, kind: "category" as const, href: `/category/${c.id}`, label: c.name, hint: "Category" })),
       { id: "all", kind: "all" as const, href: `/search?q=${encodeURIComponent(term)}`, label: `See all results for “${term}”` },
     ];
-  }, [deferred, catalog]);
+  }, [deferred, catalog, popularSearches]);
 
   useEffect(() => {
     if (!open) return;

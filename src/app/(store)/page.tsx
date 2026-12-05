@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ProductSummary } from "@/data/catalog";
 import { getCatalog } from "@/server/catalog";
+import { getContent } from "@/server/content";
 import { getSettings } from "@/server/settings";
 import { BRAND } from "@/data/brand";
 import { getSiteUrl } from "@/lib/site";
@@ -41,21 +42,13 @@ function take(primary: ProductSummary[], fallback: ProductSummary[], n = 8): Pro
   return out;
 }
 
-/** Hand-picked for the sideways-scrolling row: one from every corner of the shop, none repeated from the hero or the grid above it. */
-const FAVOURITES = [
-  "coding-floor-robot",
-  "wooden-train-set",
-  "magnetic-tiles-60",
-  "first-microscope-set",
-  "little-chef-kitchen",
-  "rainbow-xylophone",
-];
-
 export default async function HomePage() {
-  const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
+  const [catalog, settings, content] = await Promise.all([getCatalog(), getSettings(), getContent()]);
   const PRODUCTS = catalog.products;
   const popular = sortProducts(PRODUCTS, "popular");
-  const favourites = take(catalog.pick(FAVOURITES), popular, 6);
+  // the owner's hand-picked toys for the sideways row (any that are sold out make way for popular ones, and the row is never short)
+  const picked = content.featured.productIds;
+  const favourites = take(catalog.pick(picked), popular, Math.max(4, Math.min(picked.length || 6, 12)));
   const tabs: ProductTab[] = [
     { id: "best", label: "Bestsellers", href: "/shop?sort=popular", products: take(popular.filter((p) => p.isBestseller), popular) },
     { id: "new", label: "New arrivals", href: "/shop?sort=newest", products: take(sortProducts(PRODUCTS.filter((p) => p.isNew), "newest"), sortProducts(PRODUCTS, "newest")) },
@@ -78,10 +71,10 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <HomeHero />
+      <HomeHero copy={content.hero} />
       <TrustBar />
       <HomeBento />
-      <FeaturedScroller products={favourites} eyebrow="Staff favourites" title="Toys worth the scroll" href="/shop" hrefLabel="Shop everything" />
+      <FeaturedScroller products={favourites} eyebrow={content.featured.eyebrow} title={content.featured.title} href="/shop" hrefLabel={content.featured.buttonLabel} />
       <CategoryGrid />
       <section className="bg-bone section-y-sm" aria-labelledby="best-title">
         <div className="page-container">

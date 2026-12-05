@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Plus } from "lucide-react";
-import { faqGroups } from "@/data/faq";
+import { contentTokens, fillFaq } from "@/data/content";
+import { plainText } from "@/lib/richtext";
+import { getContent } from "@/server/content";
 import { isBackendConfigured } from "@/server/firebase/config";
 import { getSettings } from "@/server/settings";
+import { RichText } from "@/components/ui/RichText";
 import { PageIntro } from "@/components/shop/PageIntro";
 import { TLink } from "@/components/shell/Transition";
 
@@ -15,11 +18,12 @@ export const metadata: Metadata = {
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
 
 export default async function FaqPage() {
-  const FAQ_GROUPS = faqGroups(await getSettings(), isBackendConfigured());
+  const [settings, content] = await Promise.all([getSettings(), getContent()]);
+  const FAQ_GROUPS = fillFaq(content.faq, contentTokens(settings, isBackendConfigured()));
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQ_GROUPS.flatMap((g) => g.items).map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
+    mainEntity: FAQ_GROUPS.flatMap((g) => g.items).map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: plainText(i.a) } })),
   };
   return (
     <>
@@ -52,7 +56,9 @@ export default async function FaqPage() {
                         <Plus className="h-4 w-4" strokeWidth={3} />
                       </span>
                     </summary>
-                    <p className="max-w-[62ch] pb-6 text-[1.02rem] leading-relaxed text-ink/80">{item.a}</p>
+                    <div className="max-w-[62ch] space-y-3 pb-6 text-[1.02rem] leading-relaxed text-ink/80 [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4 [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-6">
+                      <RichText text={item.a} />
+                    </div>
                   </details>
                 ))}
               </div>

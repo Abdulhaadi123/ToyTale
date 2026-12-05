@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { DEFAULT_SETTINGS, isSampleBank, type StoreSettings } from "@/data/settings";
+import { SOCIAL_LABELS } from "@/data/brand";
+import { DEFAULT_SETTINGS, SOCIAL_IDS, isSampleBank, type SocialProfiles, type StoreSettings } from "@/data/settings";
 import { adminApi, useAdminResource } from "@/lib/admin/liveApi";
 import { CheckField, Field, Notice, PrimaryButton } from "@/components/ui/Form";
 import { AdminPage, Card, Dialog, SmallButton } from "../ui";
@@ -26,6 +27,7 @@ interface FormState {
   accountTitle: string;
   accountNumber: string;
   iban: string;
+  social: SocialProfiles;
   policiesReviewed: boolean;
 }
 
@@ -40,6 +42,7 @@ function toState(s: StoreSettings): FormState {
     expressOn: !!exp, expressLabel: (exp ?? defExp).label, expressEta: (exp ?? defExp).eta, expressFee: String((exp ?? defExp).fee),
     expressCities: s.expressCities.join(", "),
     bankName: s.bank.bankName, accountTitle: s.bank.accountTitle, accountNumber: s.bank.accountNumber, iban: s.bank.iban,
+    social: { ...DEFAULT_SETTINGS.social, ...s.social },
     policiesReviewed: s.policiesReviewed,
   };
 }
@@ -82,6 +85,7 @@ function build(f: FormState, current: StoreSettings): { errors: Record<string, s
       delivery,
       expressCities: f.expressCities.split(",").map((c) => c.trim()).filter(Boolean),
       bank: { bankName: f.bankName.trim(), accountTitle: f.accountTitle.trim(), accountNumber: f.accountNumber.trim(), iban: f.iban.trim() },
+      social: Object.fromEntries(SOCIAL_IDS.map((id) => [id, f.social[id].trim()])) as SocialProfiles,
       policiesReviewed: f.policiesReviewed,
     },
   };
@@ -184,6 +188,24 @@ function SettingsForm({ initial }: { initial: StoreSettings }) {
               </div>
             )}
           </div>
+        </Card>
+
+        <Card title="Social profiles">
+          <div className="grid gap-5 sm:grid-cols-2">
+            {SOCIAL_IDS.map((id) => (
+              <Field
+                key={id}
+                label={SOCIAL_LABELS[id]}
+                optional
+                inputMode="url"
+                value={f.social[id]}
+                onChange={(e) => set({ social: { ...f.social, [id]: e.target.value } })}
+                error={errors[`social.${id}`]}
+                placeholder={`https://${id}.com/yourshop`}
+              />
+            ))}
+          </div>
+          <p className="mt-4 text-sm text-ink-soft">Paste the full address of each page. The ones you fill in appear in the footer and the menu. Leave a box empty to hide that network.</p>
         </Card>
 
         <Card title="Policy pages">

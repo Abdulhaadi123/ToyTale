@@ -2,11 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { SOCIALS } from "@/data/brand";
+import { socialLinks } from "@/data/brand";
 import { isStoryRoute } from "@/data/nav";
 import { useBackendLive } from "@/components/backend/BackendProvider";
-import { useSettings } from "@/components/backend/CatalogProvider";
-import { whatsappLinkFor } from "@/data/settings";
+import { useSettings, useSiteLinks } from "@/components/backend/CatalogProvider";
+import { contentTokens } from "@/data/content";
+import { bankTransferEnabled, whatsappLinkFor } from "@/data/settings";
+import { expandTokens } from "@/lib/richtext";
 import { CATEGORIES } from "@/data/catalog";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
 import { NewsletterForm } from "./NewsletterForm";
@@ -80,32 +82,6 @@ function FooterWordmark() {
   );
 }
 
-const SHOP_LINKS = [
-  { href: "/shop", label: "Shop all toys" },
-  { href: "/shop?sort=newest", label: "New arrivals" },
-  { href: "/shop?sale=1", label: "Offers" },
-  { href: "/collections", label: "Collections" },
-  { href: "/category/gifts-collections", label: "Gift sets" },
-] as const;
-
-const CARE_LINKS = [
-  { href: "/track-order", label: "Track your order" },
-  { href: "/shipping", label: "Shipping & delivery" },
-  { href: "/returns", label: "Returns & refunds" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Contact us" },
-] as const;
-
-const COMPANY_LINKS = [
-  { href: "/about", label: "About us" },
-  { href: "/story", label: "Our story" },
-  { href: "/world", label: "The Play Room" },
-  { href: "/characters", label: "The Cast" },
-  { href: "/gallery", label: "Picture Book" },
-  { href: "/stories", label: "Play guides" },
-  { href: "/account", label: "My account" },
-] as const;
-
 const TOP_CATEGORIES = CATEGORIES.slice(0, 8);
 
 function LinkColumn({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
@@ -130,9 +106,11 @@ export function SiteFooter() {
   const pathname = usePathname();
   const settings = useSettings();
   const live = useBackendLive();
+  const links = useSiteLinks();
+  const tokens = contentTokens(settings, live);
   const wa = whatsappLinkFor(settings);
-  // Only real profiles are shown. Until URLs are set in src/data/brand.ts there is nothing to list.
-  const socials = SOCIALS.filter((s) => s.url);
+  // Only the profiles the owner has filled in (admin, Settings) are shown.
+  const socials = socialLinks(settings);
   const story = isStoryRoute(pathname);
 
   return (
@@ -155,7 +133,7 @@ export function SiteFooter() {
               <Wordmark className="text-bone" style={{ fontSize: "2rem" }} />
             </TLink>
             <p className="body mt-6 max-w-[26rem] text-pretty text-bone/70">
-              Educational, STEM, Montessori and wooden toys for ages 0 to 14, delivered across Pakistan. Pay by cash on delivery or bank transfer.
+              {expandTokens(links.footerBlurb, tokens)}
             </p>
             <ul className="mt-6 space-y-2 text-[0.95rem] text-bone/75">
               <li>
@@ -176,7 +154,7 @@ export function SiteFooter() {
               <ul className="mt-6 flex flex-wrap gap-2.5" aria-label="Follow ToyTale">
                 {socials.map((s) => (
                   <li key={s.id}>
-                    <a href={s.url ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full bg-bone/10 px-4 py-2 font-display text-sm font-bold transition-colors hover:bg-bone hover:text-ink">
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full bg-bone/10 px-4 py-2 font-display text-sm font-bold transition-colors hover:bg-bone hover:text-ink">
                       {s.label}
                     </a>
                   </li>
@@ -186,7 +164,7 @@ export function SiteFooter() {
           </div>
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
-            <LinkColumn title="Shop" links={SHOP_LINKS} />
+            <LinkColumn title="Shop" links={links.shop} />
             <nav aria-label="Categories">
               <h3 className="eyebrow text-mustard">Categories</h3>
               <ul className="mt-6 space-y-3.5">
@@ -199,8 +177,8 @@ export function SiteFooter() {
                 ))}
               </ul>
             </nav>
-            <LinkColumn title="Customer care" links={CARE_LINKS} />
-            <LinkColumn title="Company" links={COMPANY_LINKS} />
+            <LinkColumn title="Customer care" links={links.care} />
+            <LinkColumn title="Company" links={links.company} />
           </div>
         </div>
 
@@ -209,7 +187,7 @@ export function SiteFooter() {
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-bone/12 pt-6">
           <ul className="flex flex-wrap items-center gap-2" aria-label="Payment methods">
             <li className="rounded-full bg-bone/10 px-3.5 py-1.5 text-xs font-bold">Cash on delivery</li>
-            <li className="rounded-full bg-bone/10 px-3.5 py-1.5 text-xs font-bold">Bank transfer</li>
+            {bankTransferEnabled(settings, live) && <li className="rounded-full bg-bone/10 px-3.5 py-1.5 text-xs font-bold">Bank transfer</li>}
             <li className="rounded-full bg-bone/10 px-3.5 py-1.5 text-xs font-bold">All prices in PKR</li>
           </ul>
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-bone/65">
@@ -228,7 +206,7 @@ export function SiteFooter() {
           <p>
             © <span suppressHydrationWarning>{new Date().getFullYear()}</span> ToyTale. All rights reserved.
           </p>
-          <p>{live ? "Prices in Pakistani rupees. Pay by cash on delivery or bank transfer." : "Demo storefront: products, prices, reviews and orders are sample data kept in your browser. Nothing is charged."}</p>
+          <p>{live ? `Prices in Pakistani rupees. Pay by ${tokens.paymentNamesOr}.` : "Demo storefront: products, prices, reviews and orders are sample data kept in your browser. Nothing is charged."}</p>
         </div>
       </div>
     </footer>

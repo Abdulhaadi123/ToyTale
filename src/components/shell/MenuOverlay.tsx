@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { useCatalog, useSettings } from "@/components/backend/CatalogProvider";
-import { SOCIALS } from "@/data/brand";
+import { socialLinks } from "@/data/brand";
 import { MENU_LINKS, QUICK_LINKS } from "@/data/nav";
 import { whatsappLinkFor } from "@/data/settings";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
@@ -42,7 +42,7 @@ export function MenuOverlay() {
   const wasOpen = useRef(false);
   const [hover, setHover] = useState(0);
   const wa = whatsappLinkFor(settings);
-  const socials = SOCIALS.filter((s) => s.url);
+  const socials = socialLinks(settings);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -178,7 +178,7 @@ export function MenuOverlay() {
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             {socials.map((s) => (
-              <a key={s.id} href={s.url ?? undefined} target="_blank" rel="noopener noreferrer" className="rounded-full bg-bone/12 px-3.5 py-1.5 font-semibold transition-colors hover:bg-bone hover:text-ink">
+              <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-bone/12 px-3.5 py-1.5 font-semibold transition-colors hover:bg-bone hover:text-ink">
                 {s.label}
               </a>
             ))}

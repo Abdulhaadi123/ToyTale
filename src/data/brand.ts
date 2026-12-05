@@ -1,10 +1,11 @@
 import { PAGE_LABELS } from "./nav";
+import { SOCIAL_IDS, type SocialId, type StoreSettings } from "./settings";
 
 /**
- * Brand-level content: story principles and social links.
+ * Brand-level content: story principles and the names of the social networks.
  *
- * Social links are deliberately EMPTY. Paste your real profile URLs here and they appear
- * in the footer and the menu. Until then nothing is shown, so the site never points
+ * The shop's own profile addresses are not kept here: the owner pastes them in the admin (Settings, "Social
+ * profiles") and they appear in the footer and the menu. An empty address shows nothing, so the site never points
  * visitors at a wrong account.
  */
 
@@ -17,17 +18,23 @@ export const BRAND = {
 } as const;
 
 export interface SocialLink {
-  id: "instagram" | "tiktok" | "youtube" | "pinterest";
+  id: SocialId;
   label: string;
-  url: string | null;
+  url: string;
 }
 
-export const SOCIALS: SocialLink[] = [
-  { id: "instagram", label: "Instagram", url: null },
-  { id: "tiktok", label: "TikTok", url: null },
-  { id: "youtube", label: "YouTube", url: null },
-  { id: "pinterest", label: "Pinterest", url: null },
-];
+export const SOCIAL_LABELS: Record<SocialId, string> = {
+  instagram: "Instagram",
+  facebook: "Facebook",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  pinterest: "Pinterest",
+};
+
+/** The profiles the owner has filled in, in a fixed order. */
+export function socialLinks(settings: Pick<StoreSettings, "social">): SocialLink[] {
+  return SOCIAL_IDS.filter((id) => settings.social?.[id]).map((id) => ({ id, label: SOCIAL_LABELS[id], url: settings.social[id] }));
+}
 
 export function pageNameFor(pathname: string): string {
   if (PAGE_LABELS[pathname]) return PAGE_LABELS[pathname];

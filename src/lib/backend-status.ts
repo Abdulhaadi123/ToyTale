@@ -12,6 +12,7 @@ export const BACKEND_CONNECTED = {
   messages: true,
   newsletter: true,
   searches: true,
+  content: true,
 } as const;
 
 export function connectedNow(c: Record<string, boolean>): string[] {

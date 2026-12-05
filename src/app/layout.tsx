@@ -14,6 +14,7 @@ import { DemoDataBootstrap } from "@/components/backend/DemoDataBootstrap";
 import { SessionBootstrap } from "@/components/backend/SessionBootstrap";
 import { WishlistSync } from "@/components/backend/WishlistSync";
 import { getCatalog } from "@/server/catalog";
+import { getContent } from "@/server/content";
 import { isBackendConfigured } from "@/server/firebase/config";
 import { getSettings } from "@/server/settings";
 
@@ -94,7 +95,7 @@ const BOOT_SCRIPT = `(function(){try{var d=document.documentElement;d.classList.
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
+  const [catalog, settings, content] = await Promise.all([getCatalog(), getSettings(), getContent()]);
   return (
     <html
       lang="en"
@@ -113,7 +114,7 @@ export default async function RootLayout({
           Skip to content
         </a>
         <BackendProvider live={isBackendConfigured()}>
-          <ShopDataProvider products={catalog.products} settings={settings}>
+          <ShopDataProvider products={catalog.products} settings={settings} links={content.links}>
             <SessionBootstrap />
             <WishlistSync />
             <DemoDataBootstrap />

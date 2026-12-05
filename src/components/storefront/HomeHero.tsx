@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowRight, Banknote, RotateCcw, Truck } from "lucide-react";
 import { useCatalog, useSettings } from "@/components/backend/CatalogProvider";
+import { useBackendLive } from "@/components/backend/BackendProvider";
+import { contentTokens, type HeroContent } from "@/data/content";
+import { expandTokens } from "@/lib/richtext";
 import { SPLIT_QUERY } from "@/lib/layout";
 import { formatPKR } from "@/lib/format";
 import { scrollToTarget } from "@/lib/scroll";
@@ -20,7 +23,7 @@ import { Button } from "@/components/ui/Button";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), { ssr: false });
 
-const PICKS = ["rainbow-stacker", "gear-builder-lab", "solar-puzzle"] as const;
+const CHIP_ICONS = [Banknote, Truck, RotateCcw] as const;
 
 /** Each layer drifts with the pointer and slides as the page scrolls. Plain CSS variables: `--px/--py` (pointer), `--p` (scroll). */
 const layer = (x: number, scroll: number) => ({
@@ -33,9 +36,11 @@ const layer = (x: number, scroll: number) => ({
  * words of a shop. Scroll and the camera flies over the blocks while the copy lifts away; move the pointer and the
  * layers drift. The 3D loads once the browser is idle, so the headline and buttons are on screen first.
  */
-export function HomeHero() {
+export function HomeHero({ copy }: { copy: HeroContent }) {
   const catalog = useCatalog();
   const settings = useSettings();
+  const live = useBackendLive();
+  const words = (text: string) => expandTokens(text, contentTokens(settings, live));
   const sectionRef = useRef<HTMLElement>(null);
   const webgl = useWebGLSupport();
   const inView = useInView(sectionRef, "0px");
@@ -71,7 +76,7 @@ export function HomeHero() {
     };
   }, [fine, reduce]);
 
-  const picks = catalog.pick(PICKS);
+  const picks = catalog.pick(copy.picks);
 
   return (
     <section
@@ -120,32 +125,39 @@ export function HomeHero() {
             <div className="max-w-[34rem] text-ink split:max-w-[min(38rem,calc(48vw-var(--gutter)))]">
               {/* The opening words use a plain CSS entrance (not the GSAP reveals), so the headline paints with the first frame. */}
               <p className="eyebrow rise mb-5 hidden text-ink-soft sm:block [@media(max-height:500px)]:hidden" style={{ ["--d" as string]: "0.1s" }}>
-                Educational toys · delivered across Pakistan
+                {words(copy.eyebrow)}
               </p>
               <h1
                 id="home-title"
                 className="rise font-display font-extrabold leading-[0.95] tracking-tight"
                 style={{ fontSize: "clamp(2.5rem, min(6vw, 10.5svh), 6.2rem)", fontStretch: "84%", ["--d" as string]: "0.15s" }}
               >
-                Toys that make children curious.
+                {words(copy.title)}
               </h1>
               <p className="rise story-voice mt-6 max-w-[34ch] text-[clamp(1.15rem,1rem+0.45vw,1.5rem)] leading-snug text-ink-soft [@media(max-height:500px)]:hidden" style={{ ["--d" as string]: "0.35s" }}>
-                Educational, STEM, Montessori and wooden toys for ages 0 to 14. Cash on delivery{settings.freeShippingThreshold > 0 ? `, free delivery over ${formatPKR(settings.freeShippingThreshold)}` : ""}.
+                {words(copy.subtitle)}
               </p>
               <div className="rise pointer-events-auto mt-8 flex flex-wrap items-center gap-3 sm:gap-4 [@media(max-height:500px)]:mt-5" style={{ ["--d" as string]: "0.5s" }}>
-                <Button href="/shop" variant="mustard" size={roomy ? "lg" : "md"} icon={roomy ? <ArrowRight className="h-5 w-5" /> : undefined} data-cursor="Shop">
-                  Shop all toys
+                <Button href={copy.primaryHref} variant="mustard" size={roomy ? "lg" : "md"} icon={roomy ? <ArrowRight className="h-5 w-5" /> : undefined} data-cursor="Shop">
+                  {words(copy.primaryLabel)}
                 </Button>
-                <span className="inline-flex [@media(max-height:500px)]:hidden">
-                  <Button onClick={() => scrollToTarget("#shop-by-age", { duration: 1.8 })} variant="ghost" size={roomy ? "lg" : "md"}>
-                    Shop by age
-                  </Button>
-                </span>
+                {copy.secondaryLabel && (
+                  <span className="inline-flex [@media(max-height:500px)]:hidden">
+                    <Button onClick={() => scrollToTarget("#shop-by-age", { duration: 1.8 })} variant="ghost" size={roomy ? "lg" : "md"}>
+                      {words(copy.secondaryLabel)}
+                    </Button>
+                  </span>
+                )}
               </div>
               <ul className="rise pointer-events-auto mt-6 hidden flex-wrap gap-x-6 gap-y-2 text-[0.88rem] font-semibold text-ink/80 sm:flex [@media(max-height:560px)]:hidden" style={{ ["--d" as string]: "0.65s" }}>
-                <li className="flex items-center gap-2"><Banknote className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> Cash on delivery</li>
-                <li className="flex items-center gap-2"><Truck className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> Delivery across Pakistan</li>
-                <li className="flex items-center gap-2"><RotateCcw className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> {settings.returnWindowDays}-day returns</li>
+                {copy.chips.map((chip, i) => {
+                  const Icon = CHIP_ICONS[i % CHIP_ICONS.length];
+                  return (
+                    <li key={`${i}-${chip}`} className="flex items-center gap-2">
+                      <Icon className="h-[1.1rem] w-[1.1rem] text-sage-deep" /> {words(chip)}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>

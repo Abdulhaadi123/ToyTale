@@ -30,6 +30,7 @@ export async function getSettings(): Promise<StoreSettings> {
 
 const money = z.number().int().min(0).max(1_000_000);
 const text = (max: number) => z.string().trim().max(max);
+const socialUrl = text(200).refine((v) => v === "" || /^https:\/\/[^\s]+\.[^\s]+$/i.test(v), "Paste the full address of the page, starting with https://");
 
 export const settingsSchema = z.object({
   name: text(60).min(2),
@@ -53,6 +54,7 @@ export const settingsSchema = z.object({
     .min(1)
     .max(2),
   expressCities: z.array(text(60).min(2)).max(60),
+  social: z.object({ instagram: socialUrl, facebook: socialUrl, tiktok: socialUrl, youtube: socialUrl, pinterest: socialUrl }),
   hiddenCategories: z.array(z.string().max(60)).max(60),
   sampleContent: z.boolean(),
   policiesReviewed: z.boolean(),

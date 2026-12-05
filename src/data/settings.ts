@@ -5,6 +5,11 @@ import { DEFAULT_DELIVERY, DEFAULT_EXPRESS_CITIES, DEFAULT_STORE, type DeliveryO
  * (`settings/store`) and are edited in the admin under "Store settings". The values in src/data/store.ts are only the
  * starting point used until the shop saves its own.
  */
+export const SOCIAL_IDS = ["instagram", "facebook", "tiktok", "youtube", "pinterest"] as const;
+export type SocialId = (typeof SOCIAL_IDS)[number];
+export type SocialProfiles = Record<SocialId, string>;
+const NO_SOCIAL: SocialProfiles = { instagram: "", facebook: "", tiktok: "", youtube: "", pinterest: "" };
+
 export interface StoreSettings {
   name: string;
   email: string;
@@ -17,6 +22,8 @@ export interface StoreSettings {
   bank: { bankName: string; accountTitle: string; accountNumber: string; iban: string };
   delivery: DeliveryOption[];
   expressCities: string[];
+  /** the shop's own pages on social networks (full https:// addresses). Empty ones are not shown. */
+  social: SocialProfiles;
   /** category ids the shop owner has switched off (they disappear from menus and the shop) */
   hiddenCategories: string[];
   /** the made-up star ratings, sample reviews and testimonials of the starter shop are still showing */
@@ -35,6 +42,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   bank: { ...DEFAULT_STORE.bank },
   delivery: DEFAULT_DELIVERY.map((d) => ({ ...d })),
   expressCities: [...DEFAULT_EXPRESS_CITIES],
+  social: { ...NO_SOCIAL },
   hiddenCategories: [],
   sampleContent: true,
   policiesReviewed: false,
@@ -50,6 +58,7 @@ export function mergeSettings(saved: Partial<StoreSettings> | null | undefined):
     bank: { ...DEFAULT_SETTINGS.bank, ...(saved.bank ?? {}) },
     delivery,
     expressCities: Array.isArray(saved.expressCities) ? saved.expressCities : DEFAULT_SETTINGS.expressCities,
+    social: { ...NO_SOCIAL, ...(saved.social ?? {}) },
     hiddenCategories: Array.isArray(saved.hiddenCategories) ? saved.hiddenCategories : [],
     sampleContent: typeof saved.sampleContent === "boolean" ? saved.sampleContent : DEFAULT_SETTINGS.sampleContent,
     policiesReviewed: saved.policiesReviewed === true,

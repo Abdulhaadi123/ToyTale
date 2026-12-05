@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { ProductDoc } from "@/data/catalog/doc";
+import type { ContentKey, SiteContent } from "@/data/content";
 import type { Coupon } from "@/data/coupons";
 import type { Review, ReviewStatus } from "@/data/reviews";
 import type { StoreSettings } from "@/data/settings";
@@ -81,6 +82,14 @@ export interface SubscriberRow {
   source: string;
 }
 
+/** The page text as the admin sees it: what the shop shows now, the original wording, and which parts were changed. */
+export interface ContentView {
+  content: SiteContent;
+  defaults: SiteContent;
+  saved: Partial<Record<ContentKey, string>>;
+  tokens: { name: string; label: string; value: string }[];
+}
+
 /** What visitors search for, for one period (0 days = all time). */
 export interface SearchRow {
   id: string;
@@ -131,6 +140,9 @@ export const adminApi = {
   removeMessage: (id: string) => api<{ ok: true }>("DELETE", `/api/admin/messages/${encodeURIComponent(id)}`),
   subscribers: () => api<{ subscribers: SubscriberRow[] }>("GET", "/api/admin/subscribers"),
   removeSubscriber: (id: string) => api<{ ok: true }>("DELETE", `/api/admin/subscribers/${encodeURIComponent(id)}`),
+  content: () => api<ContentView>("GET", "/api/admin/content"),
+  saveContent: (key: ContentKey, data: unknown) => api<{ ok: true; data: unknown }>("PUT", `/api/admin/content/${encodeURIComponent(key)}`, data),
+  resetContent: (key: ContentKey) => api<{ ok: true }>("DELETE", `/api/admin/content/${encodeURIComponent(key)}`),
   searches: (days: number) => api<SearchReport>("GET", `/api/admin/searches?days=${days}`),
   removeSearch: (id: string) => api<{ ok: true }>("DELETE", `/api/admin/searches/${encodeURIComponent(id)}`),
   clearSearches: () => api<{ removed: number }>("DELETE", "/api/admin/searches"),
