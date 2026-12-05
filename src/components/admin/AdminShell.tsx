@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Boxes, ExternalLink, FileText, Inbox, LayoutDashboard, LogOut, MessageSquareText, Package, RotateCcw, Search, Settings, ShoppingCart, Tags, TicketPercent, Users } from "lucide-react";
+import { Boxes, ExternalLink, FileText, Inbox, Layers, LayoutDashboard, LogOut, MessageSquareText, Package, RotateCcw, Search, Settings, ShoppingCart, Tags, TicketPercent, Users } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAdminStore } from "@/store/useAdminStore";
 import { useOrdersStore } from "@/store/useOrdersStore";
@@ -20,6 +20,7 @@ const NAV = [
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/inventory", label: "Inventory", icon: Boxes },
   { href: "/admin/categories", label: "Categories", icon: Tags },
+  { href: "/admin/collections", label: "Collections", icon: Layers },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
   { href: "/admin/reviews", label: "Reviews", icon: MessageSquareText },

@@ -1,7 +1,7 @@
 import type { CardShape } from "@/data/toys";
 import type { ArtKind } from "@/components/product/art/kinds";
 import { mixHex } from "@/lib/color";
-import { COLLECTIONS } from "./collections";
+import { DEFAULT_COLLECTIONS } from "./collections";
 import { BRANDS, PAL, SKILLS, ageBandsFor, formatAge } from "./taxonomy";
 import type { ProductDef, ProductDetail, ProductMedia, ProductSummary, Spec } from "./types";
 
@@ -81,7 +81,7 @@ export function summariseDef(d: ProductDef, opts: { createdAt?: string; now?: nu
     shape: d.shape ?? (d.art ? ART_SHAPE[d.art] : undefined) ?? "squircle",
     media,
     variants: d.variants,
-    collections: COLLECTIONS.filter((c) => c.productIds.includes(d.id)).map((c) => c.id),
+    collections: DEFAULT_COLLECTIONS.filter((c) => c.productIds.includes(d.id)).map((c) => c.id),
   };
 }
 

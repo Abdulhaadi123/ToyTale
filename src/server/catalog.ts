@@ -7,6 +7,7 @@ import { docToDetail, docToSummary, type ProductDoc } from "@/data/catalog/doc";
 import type { ProductDetail, ProductSummary } from "@/data/catalog/types";
 import { CACHE_SECONDS } from "./cache";
 import { getCategories } from "./categories";
+import { getCollections } from "./collections";
 import { db } from "./firebase/admin";
 import { isBackendConfigured } from "./firebase/config";
 
@@ -41,8 +42,10 @@ export async function storedProducts(): Promise<ProductDoc[] | null> {
 
 /** What the shop shows: published products only. */
 export async function getCatalog(): Promise<Catalog> {
-  const [docs, categories] = await Promise.all([storedProducts(), getCategories()]);
-  if (!docs) return makeCatalog([...PRODUCTS], categories);
+  const [docs, categories, collections] = await Promise.all([storedProducts(), getCategories(), getCollections()]);
+  // which collections a toy is in follows the owner's collections, not the ones written in code
+  const inSets = (list: ProductSummary[]) => list.map((p) => ({ ...p, collections: collections.filter((c) => c.productIds.includes(p.id)).map((c) => c.id) }));
+  if (!docs) return makeCatalog(inSets([...PRODUCTS]), categories, collections);
   const now = Date.now();
   const shown = docs.filter((d) => d.published).map((d) => docToSummary(d, now));
   // The six story toys power the Characters, Play Room and Picture Book pages, so they are always present even if
@@ -50,7 +53,7 @@ export async function getCatalog(): Promise<Catalog> {
   for (const toy of TOY_CATALOG) {
     if (!shown.some((p) => p.id === toy.id) && PRODUCT_BY_ID[toy.id]) shown.push(PRODUCT_BY_ID[toy.id]);
   }
-  return makeCatalog(shown, categories);
+  return makeCatalog(inSets(shown), categories, collections);
 }
 
 export interface ProductPage {

@@ -1,5 +1,5 @@
 import { DEFAULT_CATEGORIES } from "./categories";
-import { COLLECTIONS } from "./collections";
+import { DEFAULT_COLLECTIONS } from "./collections";
 import { DEFS_A } from "./defs-a";
 import { DEFS_B } from "./defs-b";
 import { DEFS_C } from "./defs-c";
@@ -43,7 +43,7 @@ export function validateCatalog(): string[] {
     slugs.add(p.slug);
     for (const c of p.categories) if (!known.has(c)) problems.push(`${p.id}: unknown category ${c}`);
   }
-  for (const col of COLLECTIONS) for (const id of col.productIds) if (!PRODUCT_BY_ID[id]) problems.push(`collection ${col.id}: unknown product ${id}`);
+  for (const col of DEFAULT_COLLECTIONS) for (const id of col.productIds) if (!PRODUCT_BY_ID[id]) problems.push(`collection ${col.id}: unknown product ${id}`);
   for (const cat of known) {
     const n = PRODUCTS.filter((p) => p.categories.includes(cat)).length;
     if (n < 6) problems.push(`category ${cat} has only ${n} products`);

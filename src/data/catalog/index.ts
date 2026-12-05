@@ -1,11 +1,10 @@
 export * from "./types";
 export * from "./taxonomy";
 export * from "./categories";
-export { COLLECTIONS, type Collection } from "./collections";
+export { DEFAULT_COLLECTIONS, DEFAULT_COLLECTION_DEFS, withCollectionPalette, type Collection, type CollectionDef } from "./collections";
 export { makeCatalog, type Catalog } from "./catalog";
 
 import { BRANDS } from "./taxonomy";
-import { COLLECTIONS } from "./collections";
 import type { ProductSummary } from "./types";
 
 /*
@@ -13,8 +12,6 @@ import type { ProductSummary } from "./types";
  * demo) and reach pages through the server (`getCatalog()` in src/server/catalog.ts) and the browser through
  * `useCatalog()`. This file keeps only what does not depend on which products exist.
  */
-export const collectionById = (id: string) => COLLECTIONS.find((c) => c.id === id);
-
 /** The price a customer pays right now for one unit (sale price when there is one). */
 export const unitPrice = (p: Pick<ProductSummary, "price" | "salePrice">, delta = 0) =>
   (p.salePrice ?? p.price) + delta;

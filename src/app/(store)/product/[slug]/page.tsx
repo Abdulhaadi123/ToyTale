@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { collectionById, brandName } from "@/data/catalog";
+import { brandName } from "@/data/catalog";
 import { toyById } from "@/data/toys";
 import { getSiteUrl } from "@/lib/site";
 import { relatedProducts } from "@/lib/commerce/related";
@@ -71,7 +71,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   // a toy always shows one of its categories (the first one that still exists)
   const category = product.categories.map((id) => catalog.categoryById(id)).find(Boolean) ?? catalog.categories[0];
   const related = relatedProducts(product, catalog.products, 10);
-  const collection = product.collections[0] ? collectionById(product.collections[0]) : undefined;
+  const collection = catalog.collections.find((c) => c.productIds.includes(product.id));
   const site = getSiteUrl();
   const image = product.media.kind === "photo" && !product.media.svg ? `${site}${product.media.src}` : `${site}/opengraph-image`;
 

@@ -13,6 +13,8 @@ export const BACKEND_CONNECTED = {
   newsletter: true,
   searches: true,
   content: true,
+  categories: true,
+  collections: true,
 } as const;
 
 export function connectedNow(c: Record<string, boolean>): string[] {

@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react";
-import { COLLECTIONS } from "@/data/catalog";
 import { getCatalog } from "@/server/catalog";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { TLink } from "@/components/shell/Transition";
@@ -8,8 +7,9 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 /** Featured collections: curated groups with three real toys from each. */
 export async function CollectionsBlock() {
   const catalog = await getCatalog();
-  const featured = COLLECTIONS.slice(0, 3);
-  const more = COLLECTIONS.slice(3, 7);
+  if (catalog.collections.length === 0) return null; // the owner has switched them all off
+  const featured = catalog.collections.slice(0, 3);
+  const more = catalog.collections.slice(3, 7);
   return (
     <section className="bg-paper-deep section-y-sm" aria-labelledby="collections-title">
       <div className="page-container">
