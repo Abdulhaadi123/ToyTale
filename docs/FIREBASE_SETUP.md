@@ -22,6 +22,20 @@ You do **not** need to write any code. It takes about 30 minutes, and every step
 | Searches | The words visitors search for are counted (nothing about the visitor is kept) and shown in Admin → Searches, with the ones that found nothing, so you know which toys to add. |
 | Page text | Admin → Pages & text. Words in double curly brackets, like `{{returnDays}}`, fill themselves in from your Settings. Each part can go back to the original text. |
 
+### What the admin cannot change (yet)
+
+Everything a shop owner changes day to day is in the admin. These parts are still written in the code, because they are
+design and storytelling rather than shop content, and changing them needs a developer:
+
+* The **About**, **Our story**, **The Cast**, **The Play Room** and **Picture Book** pages (their words, drawings and 3D scenes).
+* The **play guides** under Stories (the articles).
+* The layout, animations and 3D scenes of every page, and the drawn pictures used for categories and collections
+  (you choose from the pictures that exist; new pictures need a developer).
+* The wording of the cart, checkout, account and tracking screens.
+
+**Payment:** cash on delivery and bank transfer only. There is no card or wallet payment yet: that needs a payment
+provider account (for example JazzCash, Easypaisa, PayFast or Safepay in Pakistan) and a small integration.
+
 ## What you need
 
 * A Google account (it will own the data).
