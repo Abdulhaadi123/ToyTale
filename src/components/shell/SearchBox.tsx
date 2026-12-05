@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
 import { useLiveCatalog } from "@/lib/commerce/live";
 import { searchCategories, searchProducts } from "@/lib/commerce/search";
+import { trackSearch } from "@/lib/commerce/trackSearch";
 import { useUIStore } from "@/store/useUIStore";
 import { ProductThumb } from "@/components/product/ProductThumb";
 
@@ -64,7 +65,9 @@ export function SearchBox({ className, autoFocus = false, onDone }: { className?
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open]);
 
-  const go = (href: string) => {
+  const go = (href: string, opt?: Option) => {
+    // picking a suggestion skips the results page, so count the words typed here (the results page counts the others)
+    if (opt && (opt.kind === "product" || opt.kind === "category") && deferred.trim()) trackSearch(deferred, Math.max(1, options.filter((o) => o.kind === "product").length));
     setOpen(false);
     setActive(-1);
     setSearchOpen(false);
@@ -91,7 +94,7 @@ export function SearchBox({ className, autoFocus = false, onDone }: { className?
     } else if (e.key === "Enter") {
       e.preventDefault();
       const opt = options[active];
-      if (opt) go(opt.href);
+      if (opt) go(opt.href, opt);
       else if (q.trim()) go(`/search?q=${encodeURIComponent(q.trim())}`);
     }
   };
@@ -154,7 +157,7 @@ export function SearchBox({ className, autoFocus = false, onDone }: { className?
                 aria-selected={i === active}
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => go(o.href)}
+                onClick={() => go(o.href, o)}
                 className={cn(
                   "flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors",
                   i === active ? "bg-ink/7" : "hover:bg-ink/5",

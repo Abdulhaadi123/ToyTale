@@ -59,7 +59,7 @@ describe("the database cannot be read or changed directly", () => {
     for (const path of paths()) {
       assert.equal((await call("GET", path)).status, 403, `read ${path}`);
     }
-    for (const collection of ["products", "orders", "users", "coupons", "reviews", "messages", "newsletter"]) {
+    for (const collection of ["products", "orders", "users", "coupons", "reviews", "messages", "newsletter", "searches"]) {
       assert.equal((await call("GET", collection)).status, 403, `list ${collection}`);
     }
   });

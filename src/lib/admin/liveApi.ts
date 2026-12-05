@@ -81,6 +81,21 @@ export interface SubscriberRow {
   source: string;
 }
 
+/** What visitors search for, for one period (0 days = all time). */
+export interface SearchRow {
+  id: string;
+  term: string;
+  count: number;
+  noResults: number;
+  lastResults: number;
+  lastAt: string;
+}
+export interface SearchReport {
+  days: number;
+  rows: SearchRow[];
+  totals: { searches: number; terms: number; noResults: number };
+}
+
 export interface AccountRow {
   id: string;
   name: string;
@@ -116,6 +131,9 @@ export const adminApi = {
   removeMessage: (id: string) => api<{ ok: true }>("DELETE", `/api/admin/messages/${encodeURIComponent(id)}`),
   subscribers: () => api<{ subscribers: SubscriberRow[] }>("GET", "/api/admin/subscribers"),
   removeSubscriber: (id: string) => api<{ ok: true }>("DELETE", `/api/admin/subscribers/${encodeURIComponent(id)}`),
+  searches: (days: number) => api<SearchReport>("GET", `/api/admin/searches?days=${days}`),
+  removeSearch: (id: string) => api<{ ok: true }>("DELETE", `/api/admin/searches/${encodeURIComponent(id)}`),
+  clearSearches: () => api<{ removed: number }>("DELETE", "/api/admin/searches"),
   customers: () => api<{ customers: AccountRow[] }>("GET", "/api/admin/customers"),
   coupons: () => api<{ coupons: CouponRow[] }>("GET", "/api/admin/coupons"),
   createCoupon: (input: CouponForm) => api<{ coupon: CouponRow }>("POST", "/api/admin/coupons", input),

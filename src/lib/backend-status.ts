@@ -9,6 +9,9 @@ export const BACKEND_CONNECTED = {
   orders: true,
   reviews: true,
   coupons: true,
+  messages: true,
+  newsletter: true,
+  searches: true,
 } as const;
 
 export function connectedNow(c: Record<string, boolean>): string[] {

@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import * as z from "zod";
+import { toCsv } from "./csv";
 import { db } from "./firebase/admin";
 import { ApiError } from "./http";
 
@@ -48,8 +49,7 @@ export async function removeSubscriber(id: string): Promise<void> {
 
 /** A spreadsheet-friendly list for the shop owner (opens in Excel and Google Sheets). */
 export function subscribersCsv(list: SubscriberDoc[]): string {
-  const cell = (s: string) => `"${s.replace(/"/g, '""')}"`;
-  return ["email,subscribed,source", ...list.map((s) => [cell(s.email), s.subscribedAt.slice(0, 10), s.source].join(","))].join("\r\n") + "\r\n";
+  return toCsv(["email", "subscribed", "source"], list.map((s) => [s.email, s.subscribedAt.slice(0, 10), s.source]));
 }
 
 /* --------------------------------------------------------------- messages */

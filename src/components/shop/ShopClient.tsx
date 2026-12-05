@@ -14,6 +14,7 @@ import {
   type ShopFilters, type SortId,
 } from "@/lib/commerce/filters";
 import { searchProducts } from "@/lib/commerce/search";
+import { trackSearch } from "@/lib/commerce/trackSearch";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ActiveFilters } from "./ActiveFilters";
 import { FilterPanel } from "./FilterPanel";
@@ -55,6 +56,11 @@ export function ShopClient({ lockedCats, restrictIds, emptyHint }: ShopClientPro
 
   // a search narrows the pool first (ranked by relevance), then the filters apply on top
   const searched = useMemo(() => (filters.q ? searchProducts(pool, filters.q, 300) : pool), [pool, filters.q]);
+  // tell the shop what people look for (the words only; it does nothing in the offline demo)
+  const searchedCount = searched.length;
+  useEffect(() => {
+    if (filters.q) trackSearch(filters.q, searchedCount);
+  }, [filters.q, searchedCount]);
   const noQ = useMemo(() => ({ ...filters, q: "" }), [filters]);
   const results = useMemo(() => {
     const filtered = filterProducts(searched, noQ);

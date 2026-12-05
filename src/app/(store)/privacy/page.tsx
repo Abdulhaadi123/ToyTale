@@ -40,6 +40,11 @@ export default async function Page() {
               <li>
                 <strong>Newsletter:</strong> your email address, if you sign up.
               </li>
+              {live && (
+                <li>
+                  <strong>Searches:</strong> the words typed into the search box, counted together with everyone else&rsquo;s so we can see which toys people look for. Nothing about who searched is kept.
+                </li>
+              )}
             </ul>
           ),
         },
