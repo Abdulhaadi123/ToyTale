@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { CATEGORIES } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { useAdminCatalog } from "@/lib/admin/catalog";
 import { useAdminStore } from "@/store/useAdminStore";
 import { ProductArt } from "@/components/product/art";
@@ -11,6 +11,7 @@ import { useBackendLive } from "@/components/backend/BackendProvider";
 import { LiveCategories } from "./live/LiveCategories";
 
 function DemoCategories() {
+  const { categories } = useCatalog();
   const products = useAdminCatalog();
   const hidden = useAdminStore((s) => s.hiddenCategories);
   const setHidden = useAdminStore((s) => s.setCategoryHidden);
@@ -26,7 +27,7 @@ function DemoCategories() {
             <caption className="sr-only">Categories</caption>
             <thead><tr><th className={th}>Category</th><th className={th}>Products</th><th className={th}>In menu and filters</th><th className={th}><span className="sr-only">Links</span></th></tr></thead>
             <tbody>
-              {CATEGORIES.map((c) => {
+              {categories.map((c) => {
                 const n = counts(c.id);
                 const off = !!hidden[c.id];
                 return (

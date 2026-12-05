@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Search } from "lucide-react";
-import { CATEGORY_BY_ID } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { docToSummary, type ProductDoc } from "@/data/catalog/doc";
 import { adminApi, useAdminResource } from "@/lib/admin/liveApi";
 import { Notice } from "@/components/ui/Form";
@@ -36,6 +36,7 @@ function StockInput({ product, onSet, busy }: { product: ProductDoc; onSet: (id:
 
 /** Stock levels once Firebase is on: every change is saved to Firestore straight away. */
 export function LiveInventory() {
+  const { categoryById } = useCatalog();
   const load = useCallback(() => adminApi.list(), []);
   const { state, reload, mutate } = useAdminResource(load);
   const [q, setQ] = useState("");
@@ -117,7 +118,7 @@ export function LiveInventory() {
                     {rows.map((p) => (
                       <tr key={p.id} className={rowCls}>
                         <td className={td}><div className="flex items-center gap-3.5"><span className="block w-11 shrink-0 overflow-hidden rounded-xl"><ProductThumb product={docToSummary(p)} sizes="44px" /></span><span className="max-w-[18rem] truncate font-bold">{p.name}</span></div></td>
-                        <td className={td}>{CATEGORY_BY_ID[p.cats[0]]?.name}</td>
+                        <td className={td}>{categoryById(p.cats[0])?.name}</td>
                         <td className={td}><Pill tone={stockOf(p) <= 0 ? "bad" : stockOf(p) <= LOW_STOCK ? "warn" : "good"}>{stockOf(p) <= 0 ? "Sold out" : stockOf(p) <= LOW_STOCK ? "Low" : "OK"}</Pill></td>
                         <td className={td}><StockInput product={p} onSet={setStock} busy={busy === p.id || busy === "all"} /></td>
                       </tr>

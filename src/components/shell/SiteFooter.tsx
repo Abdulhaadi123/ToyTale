@@ -9,7 +9,7 @@ import { useSettings, useSiteLinks } from "@/components/backend/CatalogProvider"
 import { contentTokens } from "@/data/content";
 import { bankTransferEnabled, whatsappLinkFor } from "@/data/settings";
 import { expandTokens } from "@/lib/richtext";
-import { CATEGORIES } from "@/data/catalog";
+import { useVisibleCategories } from "@/lib/commerce/useCategories";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
 import { NewsletterForm } from "./NewsletterForm";
 import { LogoMark, Wordmark } from "@/components/ui/Logo";
@@ -82,8 +82,6 @@ function FooterWordmark() {
   );
 }
 
-const TOP_CATEGORIES = CATEGORIES.slice(0, 8);
-
 function LinkColumn({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
   return (
     <nav aria-label={title}>
@@ -107,6 +105,7 @@ export function SiteFooter() {
   const settings = useSettings();
   const live = useBackendLive();
   const links = useSiteLinks();
+  const topCategories = useVisibleCategories().slice(0, 8);
   const tokens = contentTokens(settings, live);
   const wa = whatsappLinkFor(settings);
   // Only the profiles the owner has filled in (admin, Settings) are shown.
@@ -168,7 +167,7 @@ export function SiteFooter() {
             <nav aria-label="Categories">
               <h3 className="eyebrow text-mustard">Categories</h3>
               <ul className="mt-6 space-y-3.5">
-                {TOP_CATEGORIES.map((c) => (
+                {topCategories.map((c) => (
                   <li key={c.id}>
                     <TLink href={`/category/${c.id}`} className="font-display text-[1rem] font-semibold text-bone/80 underline-offset-4 transition-colors hover:text-mustard hover:underline">
                       {c.name}

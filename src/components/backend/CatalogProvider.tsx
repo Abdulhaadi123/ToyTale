@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import type { Category } from "@/data/catalog/categories";
 import { makeCatalog, type Catalog } from "@/data/catalog/catalog";
 import type { ProductSummary } from "@/data/catalog/types";
 import type { LinksContent } from "@/data/content";
@@ -16,8 +17,8 @@ const LinksContext = createContext<LinksContent | null>(null);
  * The shop's products, settings and menu links, handed down once from the server layout. Everything in the browser
  * that needs to look a product up (the cart, wishlist, search, menus) reads them here instead of bundling the catalogue.
  */
-export function ShopDataProvider({ products, settings, links, children }: { products: ProductSummary[]; settings: StoreSettings; links: LinksContent; children: ReactNode }) {
-  const catalog = useMemo(() => makeCatalog(products), [products]);
+export function ShopDataProvider({ products, categories, settings, links, children }: { products: ProductSummary[]; categories: Category[]; settings: StoreSettings; links: LinksContent; children: ReactNode }) {
+  const catalog = useMemo(() => makeCatalog(products, categories), [products, categories]);
   const live = useBackendLive();
   useEffect(() => setClientShop(catalog, live, settings), [catalog, live, settings]);
   return (

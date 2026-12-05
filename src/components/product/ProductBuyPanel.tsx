@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ShoppingBag } from "lucide-react";
-import { brandName, CATEGORY_BY_ID, SKILLS, type ProductSummary } from "@/data/catalog";
+import { brandName, SKILLS, type ProductSummary } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { toyById } from "@/data/toys";
 import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
@@ -25,7 +26,7 @@ export function ProductBuyPanel({ product: base, extra }: { product: ProductSumm
   const product = live ?? base;
   const [variantId, setVariantId] = useState<string | undefined>(base.variants?.options[0]?.id);
   const story = product.hasStory ? toyById(product.id) : undefined;
-  const category = CATEGORY_BY_ID[product.categories[0]];
+  const category = useCatalog().categoryById(product.categories[0]);
   const buyRef = useRef<HTMLDivElement>(null);
   const [past, setPast] = useState(false);
   const hydrated = useHydrated();
@@ -62,7 +63,7 @@ export function ProductBuyPanel({ product: base, extra }: { product: ProductSumm
         <div className="min-w-0 lg:pt-2">
           <p className="eyebrow flex flex-wrap items-center gap-x-2.5 gap-y-1 text-ink-soft">
             <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: product.accent }} />
-            {brandName(product.brand)} · {category.name}
+            {brandName(product.brand)}{category ? ` · ${category.name}` : ""}
           </p>
           <h1 className="display-lg mt-4" style={{ ["--fs" as string]: "clamp(2rem, 3.3vw, 3rem)" }}>
             {product.name}

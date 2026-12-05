@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { CATEGORIES, CATEGORY_IDS, categoryById, type CategoryId } from "@/data/catalog";
+import type { CategoryId } from "@/data/catalog";
 import { getCatalog } from "@/server/catalog";
+import { getCategories } from "@/server/categories";
 import { isBackendConfigured } from "@/server/firebase/config";
 import { getSettings } from "@/server/settings";
 import { getSiteUrl } from "@/lib/site";
@@ -13,17 +14,17 @@ import { ShopClient } from "@/components/shop/ShopClient";
 import { ShopFallback } from "@/components/shop/ShopFallback";
 import { TLink } from "@/components/shell/Transition";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return CATEGORY_IDS.map((slug) => ({ slug }));
+// The categories are the owner's to change, so a category added later is built the first time someone opens it.
+export async function generateStaticParams() {
+  return (await getCategories()).map((c) => ({ slug: c.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const c = categoryById(slug);
+  const catalog = await getCatalog();
+  const c = catalog.categoryById(slug);
   if (!c) return {};
-  const n = (await getCatalog()).inCategory(c.id).length;
+  const n = catalog.inCategory(c.id).length;
   return {
     title: `${c.name} for kids`,
     description: `${c.blurb} Shop ${n} ${c.name.toLowerCase()} with cash on delivery across Pakistan.`,
@@ -33,15 +34,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const c = categoryById(slug);
+  const catalog = await getCatalog();
+  const c = catalog.categoryById(slug);
   const settings = await getSettings();
   // a category the shop owner switched off disappears completely (its products stay on sale elsewhere)
   if (!c || (isBackendConfigured() && settings.hiddenCategories.includes(c.id))) notFound();
 
-  const catalog = await getCatalog();
   const inCat = catalog.inCategory(c.id);
   const first = sortProducts(inCat, "featured").slice(0, 24);
-  const others = CATEGORIES.filter((x) => x.id !== c.id && !settings.hiddenCategories.includes(x.id)).slice(0, 10);
+  const others = catalog.categories.filter((x) => x.id !== c.id && !settings.hiddenCategories.includes(x.id)).slice(0, 10);
   const site = getSiteUrl();
   const jsonLd = {
     "@context": "https://schema.org",

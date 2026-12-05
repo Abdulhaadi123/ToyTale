@@ -114,7 +114,7 @@ export default async function RootLayout({
           Skip to content
         </a>
         <BackendProvider live={isBackendConfigured()}>
-          <ShopDataProvider products={catalog.products} settings={settings} links={content.links}>
+          <ShopDataProvider products={catalog.products} categories={catalog.categories.map((c) => ({ ...c, guide: ["", ""] as [string, string] }))} settings={settings} links={content.links}>
             <SessionBootstrap />
             <WishlistSync />
             <DemoDataBootstrap />

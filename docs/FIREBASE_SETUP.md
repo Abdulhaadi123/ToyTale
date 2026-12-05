@@ -16,7 +16,7 @@ You do **not** need to write any code. It takes about 30 minutes, and every step
 | Customers | Sign up and log in with email and password. Saved addresses, order history and wishlist follow the account to any device. Password-reset and "verify your email" emails are sent by Firebase. |
 | Checkout | Guests can still check out without an account. Prices, delivery fees, coupons and stock are decided by the server, so nobody can change them from their browser. Stock can never be oversold. |
 | Orders | Real order numbers (TT-100241, TT-100242 …), tracking by number plus email or phone, customer cancellation until the order is packed (stock goes back on the shelf). |
-| Admin (`/admin`) | Only you can enter. Products (add, edit, hide, delete, photos), inventory, categories, orders, customers, coupons, reviews, contact messages, newsletter list, **Searches** (what visitors typed into the search box, and which searches found nothing), **Pages & text** (the home page opening, FAQ, shipping/returns/privacy/terms pages, footer links and search suggestions) and store settings (including your social profile links). Every change is live straight away. |
+| Admin (`/admin`) | Only you can enter. Products (add, edit, hide, delete, photos), inventory, **categories** (add your own, rename, reorder, hide or delete), orders, customers, coupons, reviews, contact messages, newsletter list, **Searches** (what visitors typed into the search box, and which searches found nothing), **Pages & text** (the home page opening, FAQ, shipping/returns/privacy/terms pages, footer links and search suggestions) and store settings (including your social profile links). Every change is live straight away. |
 | Reviews | Customers write reviews, you approve them, star ratings are worked out from the approved ones. |
 | Contact form and newsletter | Saved for you in the admin (Messages, and the list under Customers). |
 | Searches | The words visitors search for are counted (nothing about the visitor is kept) and shown in Admin → Searches, with the ones that found nothing, so you know which toys to add. |
@@ -178,6 +178,7 @@ Instead of `FIREBASE_SERVICE_ACCOUNT` you may set `FIREBASE_PROJECT_ID`, `FIREBA
 | `coupons` | Discount codes with their rules and how often they were used. |
 | `settings` | Your store settings (one document, `store`). |
 | `reviews`, `messages`, `newsletter` | Customer reviews, contact messages and the mailing list. |
+| `categories` | The categories you added or edited, and their order (`_order`). The 20 that come with the shop are not stored until you change one. |
 | `searches` | What visitors search for: the words, how many times, how many found nothing, and a count per day. No visitor details. |
 | `content` | The page text you changed in Admin → Pages & text (one document per part). Parts you never changed are not stored. |
 | `counters` | The next order number and product code. |

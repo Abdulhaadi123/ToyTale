@@ -1,9 +1,9 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import * as z from "zod";
-import { CATEGORY_IDS } from "@/data/catalog/categories";
 import { COUPONS, type Coupon } from "@/data/coupons";
-import { CACHE_SECONDS } from "./catalog";
+import { CACHE_SECONDS } from "./cache";
+import { CATEGORY_ID, assertKnownCategories } from "./categories";
 import { db } from "./firebase/admin";
 import { isBackendConfigured } from "./firebase/config";
 import { ApiError } from "./http";
@@ -98,7 +98,7 @@ const base = z.object({
   value: int(0, 1_000_000),
   minSubtotal: int(0, 10_000_000),
   maxDiscount: int(1, 10_000_000).nullish(),
-  categories: z.array(z.enum(CATEGORY_IDS as unknown as [string, ...string[]])).max(20).nullish(),
+  categories: z.array(z.string().regex(CATEGORY_ID).max(40)).max(40).nullish(),
   active: z.boolean(),
   usageLimit: int(1, 1_000_000).nullish(),
   expiresAt: z
@@ -134,6 +134,7 @@ function clean(input: Partial<CouponInput>): Record<string, unknown> {
 }
 
 export async function createCoupon(input: CouponInput): Promise<CouponDoc> {
+  if (input.categories?.length) await assertKnownCategories(input.categories, "categories");
   const ref = coupons().doc(input.code);
   const now = new Date().toISOString();
   const doc = { ...clean(input), usageCount: 0, createdAt: now, updatedAt: now } as unknown as CouponDoc;
@@ -147,6 +148,7 @@ export async function createCoupon(input: CouponInput): Promise<CouponDoc> {
 }
 
 export async function updateCoupon(code: string, patch: CouponPatch): Promise<CouponDoc> {
+  if (patch.categories?.length) await assertKnownCategories(patch.categories, "categories");
   const ref = coupons().doc(normaliseCode(code));
   const snap = await ref.get();
   if (!snap.exists) throw new ApiError(404, "not-found", "That coupon no longer exists.");

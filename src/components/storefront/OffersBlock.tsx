@@ -1,5 +1,4 @@
 import { ArrowRight, Gift, Percent, Truck } from "lucide-react";
-import { CATEGORY_BY_ID } from "@/data/catalog";
 import { couponBadge, couponDetail } from "@/data/coupons";
 import { getCatalog } from "@/server/catalog";
 import { advertisedCoupons } from "@/server/coupons";
@@ -16,7 +15,7 @@ export async function OffersBlock() {
   const [catalog, settings, offers] = await Promise.all([getCatalog(), getSettings(), advertisedCoupons()]);
   const welcome = offers.WELCOME10;
   const stem = offers.STEM15;
-  const stemFor = stem?.categories?.map((id) => CATEGORY_BY_ID[id]?.name).filter(Boolean).join(" & ");
+  const stemFor = stem?.categories?.map((id) => catalog.categoryById(id)?.name).filter(Boolean).join(" & ");
   const onSale = sortProducts(catalog.products.filter((p) => p.salePrice && p.stock > 0), "discount").slice(0, 10);
   return (
     <section className="bg-paper section-y-sm" aria-labelledby="offers-title">

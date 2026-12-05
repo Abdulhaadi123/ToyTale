@@ -1,4 +1,4 @@
-import { CATEGORY_BY_ID } from "./categories";
+import { DEFAULT_CATEGORIES } from "./categories";
 import { COLLECTIONS } from "./collections";
 import { DEFS_A } from "./defs-a";
 import { DEFS_B } from "./defs-b";
@@ -36,15 +36,16 @@ export function getAllDetails(): ProductDetail[] {
 /** Dev-time sanity checks: no duplicate slugs, valid categories, valid collection ids. Returns problems. */
 export function validateCatalog(): string[] {
   const problems: string[] = [];
+  const known = new Set<string>(DEFAULT_CATEGORIES.map((c) => c.id));
   const slugs = new Set<string>();
   for (const p of PRODUCTS) {
     if (slugs.has(p.slug)) problems.push(`duplicate slug ${p.slug}`);
     slugs.add(p.slug);
-    for (const c of p.categories) if (!CATEGORY_BY_ID[c]) problems.push(`${p.id}: unknown category ${c}`);
+    for (const c of p.categories) if (!known.has(c)) problems.push(`${p.id}: unknown category ${c}`);
   }
   for (const col of COLLECTIONS) for (const id of col.productIds) if (!PRODUCT_BY_ID[id]) problems.push(`collection ${col.id}: unknown product ${id}`);
-  for (const cat of Object.keys(CATEGORY_BY_ID)) {
-    const n = PRODUCTS.filter((p) => p.categories.includes(cat as never)).length;
+  for (const cat of known) {
+    const n = PRODUCTS.filter((p) => p.categories.includes(cat)).length;
     if (n < 6) problems.push(`category ${cat} has only ${n} products`);
   }
   return problems;

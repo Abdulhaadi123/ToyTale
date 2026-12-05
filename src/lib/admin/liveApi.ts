@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { ProductDoc } from "@/data/catalog/doc";
+import type { CategoryDef } from "@/data/catalog/categories";
 import type { ContentKey, SiteContent } from "@/data/content";
 import type { Coupon } from "@/data/coupons";
 import type { Review, ReviewStatus } from "@/data/reviews";
@@ -82,6 +83,23 @@ export interface SubscriberRow {
   source: string;
 }
 
+/** A category as the admin sees it. */
+export interface CategoryRow extends CategoryDef {
+  /** made by the owner (it can be deleted); the shipped ones can be hidden or put back to normal instead */
+  custom: boolean;
+  /** a shipped category the owner has edited */
+  modified: boolean;
+  productCount: number;
+}
+export interface CategoryForm {
+  name: string;
+  blurb: string;
+  guide: [string, string];
+  art: string;
+  pal: string;
+  tint: string;
+}
+
 /** The page text as the admin sees it: what the shop shows now, the original wording, and which parts were changed. */
 export interface ContentView {
   content: SiteContent;
@@ -140,6 +158,11 @@ export const adminApi = {
   removeMessage: (id: string) => api<{ ok: true }>("DELETE", `/api/admin/messages/${encodeURIComponent(id)}`),
   subscribers: () => api<{ subscribers: SubscriberRow[] }>("GET", "/api/admin/subscribers"),
   removeSubscriber: (id: string) => api<{ ok: true }>("DELETE", `/api/admin/subscribers/${encodeURIComponent(id)}`),
+  categories: () => api<{ categories: CategoryRow[]; hidden: string[] }>("GET", "/api/admin/categories"),
+  createCategory: (input: CategoryForm) => api<{ category: CategoryRow }>("POST", "/api/admin/categories", input),
+  updateCategory: (id: string, patch: Partial<CategoryForm>) => api<{ ok: true }>("PUT", `/api/admin/categories/${encodeURIComponent(id)}`, patch),
+  removeCategory: (id: string) => api<{ ok: true; result: "deleted" | "reset" }>("DELETE", `/api/admin/categories/${encodeURIComponent(id)}`),
+  reorderCategories: (ids: string[]) => api<{ ok: true }>("PUT", "/api/admin/category-order", { ids }),
   content: () => api<ContentView>("GET", "/api/admin/content"),
   saveContent: (key: ContentKey, data: unknown) => api<{ ok: true; data: unknown }>("PUT", `/api/admin/content/${encodeURIComponent(key)}`, data),
   resetContent: (key: ContentKey) => api<{ ok: true }>("DELETE", `/api/admin/content/${encodeURIComponent(key)}`),

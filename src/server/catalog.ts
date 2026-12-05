@@ -5,17 +5,14 @@ import { PRODUCTS, PRODUCT_BY_ID, PRODUCT_BY_SLUG, getProductDetail } from "@/da
 import { TOY_CATALOG } from "@/data/toys";
 import { docToDetail, docToSummary, type ProductDoc } from "@/data/catalog/doc";
 import type { ProductDetail, ProductSummary } from "@/data/catalog/types";
+import { CACHE_SECONDS } from "./cache";
+import { getCategories } from "./categories";
 import { db } from "./firebase/admin";
 import { isBackendConfigured } from "./firebase/config";
 
 export const CATALOG_TAG = "catalog";
 
-/**
- * How long the cached product and settings lists may be reused before they are read again. Saving in the admin (and
- * every order) refreshes them at once; this is only the safety net for changes made outside the website, for example
- * by hand in the Firebase console.
- */
-export const CACHE_SECONDS = 300;
+export { CACHE_SECONDS } from "./cache";
 
 /** Every product document, newest first. Cached for five minutes and refreshed the moment the admin saves anything. */
 const readDocs = unstable_cache(
@@ -44,8 +41,8 @@ export async function storedProducts(): Promise<ProductDoc[] | null> {
 
 /** What the shop shows: published products only. */
 export async function getCatalog(): Promise<Catalog> {
-  const docs = await storedProducts();
-  if (!docs) return makeCatalog([...PRODUCTS]);
+  const [docs, categories] = await Promise.all([storedProducts(), getCategories()]);
+  if (!docs) return makeCatalog([...PRODUCTS], categories);
   const now = Date.now();
   const shown = docs.filter((d) => d.published).map((d) => docToSummary(d, now));
   // The six story toys power the Characters, Play Room and Picture Book pages, so they are always present even if
@@ -53,7 +50,7 @@ export async function getCatalog(): Promise<Catalog> {
   for (const toy of TOY_CATALOG) {
     if (!shown.some((p) => p.id === toy.id) && PRODUCT_BY_ID[toy.id]) shown.push(PRODUCT_BY_ID[toy.id]);
   }
-  return makeCatalog(shown);
+  return makeCatalog(shown, categories);
 }
 
 export interface ProductPage {

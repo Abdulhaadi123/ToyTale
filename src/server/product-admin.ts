@@ -1,11 +1,11 @@
 import "server-only";
 import * as z from "zod";
-import { CATEGORY_IDS } from "@/data/catalog/categories";
 import type { ProductDoc } from "@/data/catalog/doc";
 import { kebab } from "@/data/catalog/summarise";
 import { BRANDS, PAL, PURPOSES, SKILLS } from "@/data/catalog/taxonomy";
 import { ART_KINDS } from "@/components/product/art/kinds";
 import { toyById } from "@/data/toys";
+import { CATEGORY_ID, assertKnownCategories } from "./categories";
 import { db } from "./firebase/admin";
 import { ApiError } from "./http";
 
@@ -49,7 +49,7 @@ export const productInputSchema = z
     name: z.string().trim().min(3, "Please enter a product name.").max(120),
     tag: z.string().trim().min(3, "Add a short line that describes it.").max(160),
     brand: ids(BRANDS.map((b) => b.id)),
-    cats: z.array(ids(CATEGORY_IDS)).min(1, "Choose at least one category.").max(6),
+    cats: z.array(z.string().regex(CATEGORY_ID).max(40)).min(1, "Choose at least one category.").max(6),
     age: z.tuple([z.number().min(0).max(16), z.number().min(0).max(16)]).refine(([a, b]) => b > a, "The top age must be above the bottom age."),
     price: int(1, 10_000_000),
     sale: int(1, 10_000_000).nullish(),
@@ -150,6 +150,7 @@ async function nextSku(): Promise<string> {
 }
 
 export async function createProduct(input: ProductInput): Promise<ProductDoc> {
+  await assertKnownCategories(input.cats);
   const slug = await uniqueSlug(input.slug ?? input.name);
   const id = `p-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
   const doc = toDoc(input, null, id, slug, await nextSku());
@@ -158,6 +159,7 @@ export async function createProduct(input: ProductInput): Promise<ProductDoc> {
 }
 
 export async function updateProduct(id: string, input: ProductInput): Promise<ProductDoc> {
+  await assertKnownCategories(input.cats);
   const existing = await getProductDoc(id);
   if (!existing) throw new ApiError(404, "not-found", "That product no longer exists.");
   if (isStoryToy(id) && !input.published) throw new ApiError(409, "locked", "This toy is part of the ToyTale story pages, so it can't be hidden. You can still change its price and stock.");

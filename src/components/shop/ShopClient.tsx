@@ -8,6 +8,7 @@ import type { CategoryId } from "@/data/catalog";
 import { cn } from "@/lib/cn";
 import { trapFocus } from "@/lib/focus";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { useLiveCatalog } from "@/lib/commerce/live";
 import {
   EMPTY_FILTERS, SORTS, activeFilterCount, facetCounts, filterProducts, parseFilters, serializeFilters, sortProducts,
@@ -39,14 +40,15 @@ export function ShopClient({ lockedCats, restrictIds, emptyHint }: ShopClientPro
   const pathname = usePathname();
   const params = useSearchParams();
   const catalog = useLiveCatalog();
+  const catalogData = useCatalog();
   const [sheet, setSheet] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const [limit, setLimit] = useState<{ key: string; n: number }>({ key: "", n: PAGE });
 
   const filters = useMemo<ShopFilters>(() => {
-    const f = parseFilters(params);
+    const f = parseFilters(params, catalogData.categories);
     return lockedCats ? { ...f, cats: lockedCats } : f;
-  }, [params, lockedCats]);
+  }, [params, lockedCats, catalogData.categories]);
 
   // the pool the filters work on: the whole catalog, or just this collection
   const pool = useMemo(() => {
@@ -55,7 +57,7 @@ export function ShopClient({ lockedCats, restrictIds, emptyHint }: ShopClientPro
   }, [catalog, restrictIds]);
 
   // a search narrows the pool first (ranked by relevance), then the filters apply on top
-  const searched = useMemo(() => (filters.q ? searchProducts(pool, filters.q, 300) : pool), [pool, filters.q]);
+  const searched = useMemo(() => (filters.q ? searchProducts(pool, filters.q, 300, catalogData.categories) : pool), [pool, filters.q, catalogData.categories]);
   // tell the shop what people look for (the words only; it does nothing in the offline demo)
   const searchedCount = searched.length;
   useEffect(() => {
@@ -66,7 +68,7 @@ export function ShopClient({ lockedCats, restrictIds, emptyHint }: ShopClientPro
     const filtered = filterProducts(searched, noQ);
     return filters.q && filters.sort === "featured" ? filtered : sortProducts(filtered, filters.sort);
   }, [searched, noQ, filters.q, filters.sort]);
-  const counts = useMemo(() => facetCounts(searched, noQ), [searched, noQ]);
+  const counts = useMemo(() => facetCounts(searched, noQ, catalogData.categories), [searched, noQ, catalogData.categories]);
 
   const key = serializeFilters(filters);
   const shown = limit.key === key ? limit.n : PAGE;

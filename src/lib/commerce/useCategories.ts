@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 import { useBackendLive } from "@/components/backend/BackendProvider";
-import { useSettings } from "@/components/backend/CatalogProvider";
-import { CATEGORIES, type Category } from "@/data/catalog";
+import { useCatalog, useSettings } from "@/components/backend/CatalogProvider";
+import type { Category } from "@/data/catalog";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useAdminStore } from "@/store/useAdminStore";
 
@@ -14,13 +14,14 @@ import { useAdminStore } from "@/store/useAdminStore";
 export function useVisibleCategories(): Category[] {
   const live = useBackendLive();
   const settings = useSettings();
+  const { categories } = useCatalog();
   const hydrated = useHydrated();
   const demoHidden = useAdminStore((s) => s.hiddenCategories);
   return useMemo(() => {
     if (live) {
       const off = new Set(settings.hiddenCategories);
-      return CATEGORIES.filter((c) => !off.has(c.id));
+      return categories.filter((c) => !off.has(c.id));
     }
-    return hydrated ? CATEGORIES.filter((c) => !demoHidden[c.id]) : CATEGORIES;
-  }, [live, settings.hiddenCategories, hydrated, demoHidden]);
+    return hydrated ? categories.filter((c) => !demoHidden[c.id]) : categories;
+  }, [live, categories, settings.hiddenCategories, hydrated, demoHidden]);
 }

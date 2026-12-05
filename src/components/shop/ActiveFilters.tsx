@@ -1,14 +1,16 @@
 "use client";
 
 import { X } from "lucide-react";
-import { AGE_BANDS, BRANDS, CATEGORIES, PURPOSES, SKILLS } from "@/data/catalog";
+import { AGE_BANDS, BRANDS, PURPOSES, SKILLS } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { formatPKR } from "@/lib/format";
 import { activeFilterCount, type ShopFilters } from "@/lib/commerce/filters";
 
 /** The filters that are on, as removable chips. */
 export function ActiveFilters({ filters, onChange, onClear }: { filters: ShopFilters; onChange: (next: Partial<ShopFilters>) => void; onClear: () => void }) {
+  const { categories } = useCatalog();
   const chips: { key: string; label: string; remove: () => void }[] = [];
-  for (const c of filters.cats) chips.push({ key: `c-${c}`, label: CATEGORIES.find((x) => x.id === c)?.name ?? c, remove: () => onChange({ cats: filters.cats.filter((x) => x !== c) }) });
+  for (const c of filters.cats) chips.push({ key: `c-${c}`, label: categories.find((x) => x.id === c)?.name ?? c, remove: () => onChange({ cats: filters.cats.filter((x) => x !== c) }) });
   for (const a of filters.ages) chips.push({ key: `a-${a}`, label: `Ages ${AGE_BANDS.find((x) => x.id === a)?.short ?? a}`, remove: () => onChange({ ages: filters.ages.filter((x) => x !== a) }) });
   for (const b of filters.brands) chips.push({ key: `b-${b}`, label: BRANDS.find((x) => x.id === b)?.name ?? b, remove: () => onChange({ brands: filters.brands.filter((x) => x !== b) }) });
   for (const p of filters.purposes) chips.push({ key: `p-${p}`, label: PURPOSES.find((x) => x.id === p)?.label ?? p, remove: () => onChange({ purposes: filters.purposes.filter((x) => x !== p) }) });

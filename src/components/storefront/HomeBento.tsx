@@ -1,5 +1,5 @@
 import { ArrowRight, Star } from "lucide-react";
-import { CATEGORY_BY_ID, type ProductSummary } from "@/data/catalog";
+import type { ProductSummary } from "@/data/catalog";
 import { couponBadge, couponDetail } from "@/data/coupons";
 import { getCatalog } from "@/server/catalog";
 import { advertisedCoupons } from "@/server/coupons";
@@ -98,14 +98,14 @@ export async function HomeBento() {
           </Tile>
 
           {/* two ways in */}
-          <Tile href="/category/educational-toys" label={CATEGORY_BY_ID["educational-toys"].name} className="min-h-[7.2rem] bg-sky/70 lg:col-span-2 lg:min-h-0">
+          <Tile href="/category/educational-toys" label={catalog.categoryById("educational-toys")?.name ?? "Educational toys"} className="min-h-[7.2rem] bg-sky/70 lg:col-span-2 lg:min-h-0">
             <span className="relative z-10 flex flex-col justify-center p-4 pr-[34%] sm:p-5 sm:pr-[34%]">
               <span className="display-sm leading-tight" style={{ ["--fs" as string]: "clamp(1rem, 1.35vw, 1.2rem)" }}>Educational toys</span>
               <span className="mt-1.5 inline-flex items-center gap-1 text-[0.82rem] font-bold">Shop <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
             </span>
             <Sticker product={catalog.byId["sensory-cube"]} sizes="6rem" className="-right-3 top-1/2 w-[34%] -translate-y-1/2 -rotate-6" />
           </Tile>
-          <Tile href="/category/stem-toys" label={CATEGORY_BY_ID["stem-toys"].name} className="min-h-[7.2rem] bg-blush lg:col-span-2 lg:min-h-0">
+          <Tile href="/category/stem-toys" label={catalog.categoryById("stem-toys")?.name ?? "STEM toys"} className="min-h-[7.2rem] bg-blush lg:col-span-2 lg:min-h-0">
             <span className="relative z-10 flex flex-col justify-center p-4 pr-[34%] sm:p-5 sm:pr-[34%]">
               <span className="display-sm leading-tight" style={{ ["--fs" as string]: "clamp(1rem, 1.35vw, 1.2rem)" }}>STEM &amp; science</span>
               <span className="mt-1.5 inline-flex items-center gap-1 text-[0.82rem] font-bold">Shop <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>

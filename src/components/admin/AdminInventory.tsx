@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { CATEGORY_BY_ID } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { LOW_STOCK, useAdminCatalog } from "@/lib/admin/catalog";
 import { useAdminStore } from "@/store/useAdminStore";
 import { ProductThumb } from "@/components/product/ProductThumb";
@@ -33,6 +33,7 @@ function StockInput({ id, name, value }: { id: string; name: string; value: numb
 }
 
 function DemoInventory() {
+  const { categoryById } = useCatalog();
   const products = useAdminCatalog();
   const setStock = useAdminStore((s) => s.setStock);
   const [q, setQ] = useState("");
@@ -87,7 +88,7 @@ function DemoInventory() {
               {rows.map((p) => (
                 <tr key={p.id} className={rowCls}>
                   <td className={td}><div className="flex items-center gap-3.5"><span className="block w-11 shrink-0 overflow-hidden rounded-xl"><ProductThumb product={p} sizes="44px" /></span><span className="max-w-[18rem] truncate font-bold">{p.name}</span></div></td>
-                  <td className={td}>{CATEGORY_BY_ID[p.categories[0]]?.name}</td>
+                  <td className={td}>{categoryById(p.categories[0])?.name}</td>
                   <td className={td}><Pill tone={p.stock <= 0 ? "bad" : p.stock <= LOW_STOCK ? "warn" : "good"}>{p.stock <= 0 ? "Sold out" : p.stock <= LOW_STOCK ? "Low" : "OK"}</Pill></td>
                   <td className={td}><StockInput id={p.id} name={p.name} value={p.stock} /></td>
                 </tr>

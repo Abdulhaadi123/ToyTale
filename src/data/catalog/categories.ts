@@ -1,31 +1,35 @@
 import type { ArtKind, Palette } from "@/components/product/art/kinds";
-import { PAL } from "./taxonomy";
+import { PAL, type PaletteName } from "./taxonomy";
 
-export const CATEGORY_IDS = [
-  "educational-toys", "stem-toys", "science-kits", "building-blocks", "wooden-toys",
-  "montessori-toys", "puzzle-games", "board-games", "creative-art-toys", "learning-development",
-  "baby-toddler", "preschool-toys", "remote-control-toys", "dolls-action-figures",
-  "outdoor-sports", "musical-toys", "pretend-play", "sensory-toys", "kids-learning-kits",
-  "gifts-collections",
-] as const;
-export type CategoryId = (typeof CATEGORY_IDS)[number];
+/** A category's id is its web address (/category/{id}). The ones that come with the shop are listed in DEFAULT_CATEGORIES. */
+export type CategoryId = string;
 
-export interface Category {
+/** A category as it is stored: plain words and names, so it can be saved in the database and edited in the admin. */
+export interface CategoryDef {
   id: CategoryId;
   name: string;
   /** one line for tiles and menus */
   blurb: string;
   /** a short buying guide shown on the category page (also useful for SEO) */
   guide: [string, string];
+  /** which drawn picture stands for the category */
   art: ArtKind;
-  palette: Palette;
+  /** the name of the colour set of that picture (see PAL) */
+  pal: PaletteName;
   /** stage colour behind the art */
   tint: string;
 }
 
-export const CATEGORIES: Category[] = [
+/** A category as the pages use it: the stored form plus the colours of its palette. */
+export interface Category extends CategoryDef {
+  palette: Palette;
+}
+
+export const withPalette = (def: CategoryDef): Category => ({ ...def, palette: PAL[def.pal] ?? PAL.sunrise });
+
+export const DEFAULT_CATEGORY_DEFS: CategoryDef[] = [
   {
-    id: "educational-toys", name: "Educational Toys", art: "abacus", palette: PAL.sunrise, tint: "#f5dc9a",
+    id: "educational-toys", name: "Educational Toys", art: "abacus", pal: "sunrise", tint: "#f5dc9a",
     blurb: "Counting, letters, time and first ideas, learned through play.",
     guide: [
       "Educational toys work best when they feel like play first. Look for toys with more than one way to use them, so a child can come back to the same toy at three, five and seven.",
@@ -33,7 +37,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "stem-toys", name: "STEM Toys", art: "gears", palette: PAL.ocean, tint: "#cfe0ee",
+    id: "stem-toys", name: "STEM Toys", art: "gears", pal: "ocean", tint: "#cfe0ee",
     blurb: "Gears, circuits and code for young engineers.",
     guide: [
       "STEM toys turn big ideas such as force, energy and logic into something you can hold. The best ones let a child test a guess and see what happens.",
@@ -41,7 +45,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "science-kits", name: "Science Kits", art: "microscope", palette: PAL.mint, tint: "#d3ecdf",
+    id: "science-kits", name: "Science Kits", art: "microscope", pal: "mint", tint: "#d3ecdf",
     blurb: "Experiments, microscopes and discovery sets.",
     guide: [
       "A good science kit has clear steps, a few real tools and room to ask what if. Many are best done side by side with a grown-up.",
@@ -49,7 +53,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "building-blocks", name: "Building Blocks", art: "bricks", palette: PAL.primary, tint: "#f7d9cf",
+    id: "building-blocks", name: "Building Blocks", art: "bricks", pal: "primary", tint: "#f7d9cf",
     blurb: "Bricks, planks, magnetic tiles and chunky foam blocks.",
     guide: [
       "Blocks are the original open-ended toy. They grow with a child, from knocking a tower over to planning a castle with a working drawbridge.",
@@ -57,7 +61,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "wooden-toys", name: "Wooden Toys", art: "blocks", palette: PAL.sand, tint: "#f3dfc2",
+    id: "wooden-toys", name: "Wooden Toys", art: "blocks", pal: "sand", tint: "#f3dfc2",
     blurb: "Beechwood classics built to be passed on.",
     guide: [
       "Wooden toys have weight, grain and a satisfying knock. They tend to be simple, which leaves more room for a child's imagination.",
@@ -65,7 +69,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "montessori-toys", name: "Montessori Toys", art: "stackcubes", palette: PAL.forest, tint: "#d5e4d6",
+    id: "montessori-toys", name: "Montessori Toys", art: "stackcubes", pal: "forest", tint: "#d5e4d6",
     blurb: "Calm, hands-on materials that build independence.",
     guide: [
       "Montessori-style toys are simple, real-feeling and made for one clear job, such as threading, sorting, pouring or matching.",
@@ -73,7 +77,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "puzzle-games", name: "Puzzle Games", art: "jigsaw", palette: PAL.candy, tint: "#f9d9e3",
+    id: "puzzle-games", name: "Puzzle Games", art: "jigsaw", pal: "candy", tint: "#f9d9e3",
     blurb: "Jigsaws, peg puzzles, mazes and brain teasers.",
     guide: [
       "Puzzles teach patience in the nicest way: there is always a next piece to try. Match the piece count to your child's age, and level up when it starts to feel easy.",
@@ -81,7 +85,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "board-games", name: "Board Games", art: "boardgame", palette: PAL.berry, tint: "#ecd9ea",
+    id: "board-games", name: "Board Games", art: "boardgame", pal: "berry", tint: "#ecd9ea",
     blurb: "Family games for turns, tactics and giggles.",
     guide: [
       "Board games are a screen-free way to practise taking turns, losing kindly and thinking a few moves ahead.",
@@ -89,7 +93,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "creative-art-toys", name: "Creative & Art Toys", art: "easel", palette: PAL.sunrise, tint: "#f9e2bd",
+    id: "creative-art-toys", name: "Creative & Art Toys", art: "easel", pal: "sunrise", tint: "#f9e2bd",
     blurb: "Easels, crayons, clay and paint for little artists.",
     guide: [
       "Creative play is about the making, not the masterpiece. Give a child good basic tools and a place to leave things half finished.",
@@ -97,7 +101,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "learning-development", name: "Learning & Development", art: "faces", palette: PAL.lavender, tint: "#e4def5",
+    id: "learning-development", name: "Learning & Development", art: "faces", pal: "lavender", tint: "#e4def5",
     blurb: "Toys that grow fine motor, focus and feelings.",
     guide: [
       "Development toys are chosen for what they let a child practise: gripping, matching, sorting, naming feelings or staying with a task.",
@@ -105,7 +109,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "baby-toddler", name: "Baby & Toddler Toys", art: "rattle", palette: PAL.mint, tint: "#dcefe4",
+    id: "baby-toddler", name: "Baby & Toddler Toys", art: "rattle", pal: "mint", tint: "#dcefe4",
     blurb: "Soft, sturdy first toys for ages 0 to 3.",
     guide: [
       "Babies learn through their mouths, hands and ears. Choose toys that are light, easy to grasp and made of a single, simple material.",
@@ -113,7 +117,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "preschool-toys", name: "Preschool Toys", art: "train", palette: PAL.primary, tint: "#fbe6d0",
+    id: "preschool-toys", name: "Preschool Toys", art: "train", pal: "primary", tint: "#fbe6d0",
     blurb: "Pretend play, early maths and first words, ages 3 to 5.",
     guide: [
       "Preschoolers love to copy grown-ups, count everything and tell long, winding stories. Toys that support all three are a safe bet.",
@@ -121,7 +125,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "remote-control-toys", name: "Remote Control Toys", art: "rc", palette: PAL.ocean, tint: "#d3e3f1",
+    id: "remote-control-toys", name: "Remote Control Toys", art: "rc", pal: "ocean", tint: "#d3e3f1",
     blurb: "Crawlers, trucks, drones and boats you can drive.",
     guide: [
       "Remote control toys build hand-eye coordination and a feel for cause and effect. Start with a sturdy, slower model for first drivers.",
@@ -129,7 +133,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "dolls-action-figures", name: "Dolls & Action Figures", art: "doll", palette: PAL.candy, tint: "#fadde6",
+    id: "dolls-action-figures", name: "Dolls & Action Figures", art: "doll", pal: "candy", tint: "#fadde6",
     blurb: "Rag dolls, plush friends and figures with a story.",
     guide: [
       "Dolls and figures are how children rehearse the world: caring, adventuring, arguing and making up. Simple designs leave the most room for stories.",
@@ -137,7 +141,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "outdoor-sports", name: "Outdoor & Sports Toys", art: "ball", palette: PAL.moss, tint: "#dfe9cf",
+    id: "outdoor-sports", name: "Outdoor & Sports Toys", art: "ball", pal: "moss", tint: "#dfe9cf",
     blurb: "Bikes, scooters, kites and balls for the garden or park.",
     guide: [
       "Outdoor play is where children build strength, balance and confidence. Start with a balance bike or scooter, then add games for friends.",
@@ -145,7 +149,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "musical-toys", name: "Musical Toys", art: "xylophone", palette: PAL.sunrise, tint: "#f8e0bb",
+    id: "musical-toys", name: "Musical Toys", art: "xylophone", pal: "sunrise", tint: "#f8e0bb",
     blurb: "Xylophones, drums and ukuleles for small musicians.",
     guide: [
       "Music toys let children explore rhythm and pitch long before they can read a note. Real wooden and metal tones sound better and last longer than electronic beeps.",
@@ -153,7 +157,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "pretend-play", name: "Pretend Play Toys", art: "kitchen", palette: PAL.clay, tint: "#f6d9cc",
+    id: "pretend-play", name: "Pretend Play Toys", art: "kitchen", pal: "clay", tint: "#f6d9cc",
     blurb: "Kitchens, doctor kits, tea sets and tool benches.",
     guide: [
       "Pretend play builds language, empathy and planning. Real-feeling props such as pots, a stethoscope or a hammer invite children to act out what they have seen.",
@@ -161,7 +165,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "sensory-toys", name: "Sensory Toys", art: "sensoryballs", palette: PAL.lavender, tint: "#e6e0f4",
+    id: "sensory-toys", name: "Sensory Toys", art: "sensoryballs", pal: "lavender", tint: "#e6e0f4",
     blurb: "Textures, pop panels and calm-down jars.",
     guide: [
       "Sensory toys give hands and eyes something interesting to explore and can help children settle. Textures, gentle sounds and slow movement are all useful.",
@@ -169,7 +173,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "kids-learning-kits", name: "Kids' Learning Kits", art: "kitbox", palette: PAL.ocean, tint: "#cfdff0",
+    id: "kids-learning-kits", name: "Kids' Learning Kits", art: "kitbox", pal: "ocean", tint: "#cfdff0",
     blurb: "Everything in one box: letters, numbers, time and more.",
     guide: [
       "Learning kits bundle cards, tiles and a guide into one box, which makes it easy to start and easy to tidy up.",
@@ -177,7 +181,7 @@ export const CATEGORIES: Category[] = [
     ],
   },
   {
-    id: "gifts-collections", name: "Gifts & Special Collections", art: "giftbox", palette: PAL.berry, tint: "#f1d6e1",
+    id: "gifts-collections", name: "Gifts & Special Collections", art: "giftbox", pal: "berry", tint: "#f1d6e1",
     blurb: "Gift sets and hampers for every birthday and welcome.",
     guide: [
       "Gift sets take the guesswork out of choosing. Each one pairs toys that work well together, from a newborn welcome box to a builder's birthday bundle.",
@@ -186,8 +190,5 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-export const CATEGORY_BY_ID: Record<CategoryId, Category> = Object.fromEntries(
-  CATEGORIES.map((c) => [c.id, c])
-) as Record<CategoryId, Category>;
-
-export const categoryById = (id: string): Category | undefined => CATEGORY_BY_ID[id as CategoryId];
+/** The categories that come with the shop. The live list (with the owner's changes) is on the catalog: `catalog.categories`. */
+export const DEFAULT_CATEGORIES: Category[] = DEFAULT_CATEGORY_DEFS.map(withPalette);

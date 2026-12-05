@@ -4,7 +4,7 @@ import * as z from "zod";
 import { CONTENT_KEYS, TOKEN_HELP, contentTokens, withContent, type ContentKey, type PolicyContent, type PolicyId, type SiteContent } from "@/data/content";
 import { defaultContent } from "@/data/content-defaults";
 import { safeHref } from "@/lib/richtext";
-import { CACHE_SECONDS } from "./catalog";
+import { CACHE_SECONDS } from "./cache";
 import { db } from "./firebase/admin";
 import { isBackendConfigured } from "./firebase/config";
 import { ApiError } from "./http";

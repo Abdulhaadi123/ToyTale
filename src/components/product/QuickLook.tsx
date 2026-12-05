@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { brandName, CATEGORY_BY_ID, SKILLS, type ProductSummary } from "@/data/catalog";
+import { brandName, SKILLS, type ProductSummary } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 import { trapFocus } from "@/lib/focus";
 import { useLiveCatalog } from "@/lib/commerce/live";
@@ -29,7 +30,7 @@ export function useQuickLook(): QuickLookApi {
 function QuickLookBody({ product, onClose }: { product: ProductSummary; onClose: () => void }) {
   const [variantId, setVariantId] = useState<string | undefined>(product.variants?.options[0]?.id);
   const story = product.hasStory ? toyById(product.id) : undefined;
-  const category = CATEGORY_BY_ID[product.categories[0]];
+  const category = useCatalog().categoryById(product.categories[0]);
   return (
     <div data-lenis-prevent className="grid min-h-0 flex-1 gap-8 overflow-y-auto overscroll-contain p-5 sm:p-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12">
       <ProductGallery key={`gallery-${product.id}`} product={product} story={story} variantId={variantId} variant="modal" draggable={false} className="min-w-0" />
@@ -37,7 +38,7 @@ function QuickLookBody({ product, onClose }: { product: ProductSummary; onClose:
       <div key={`info-${product.id}`} className="fade-up flex min-w-0 flex-col justify-start gap-6 py-1 lg:pr-2 lg:pt-2">
         <div>
           <p className="eyebrow" style={{ color: product.accent }}>
-            {brandName(product.brand)} · {category.name}
+            {brandName(product.brand)}{category ? ` · ${category.name}` : ""}
           </p>
           <h2 id="quicklook-title" className="display-lg mt-3" style={{ ["--fs" as string]: "clamp(1.7rem, 2.6vw, 2.4rem)" }}>
             {product.name}

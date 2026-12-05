@@ -2,7 +2,7 @@ import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import * as z from "zod";
 import { DEFAULT_SETTINGS, mergeSettings, type StoreSettings } from "@/data/settings";
-import { CACHE_SECONDS } from "./catalog";
+import { CACHE_SECONDS } from "./cache";
 import { db } from "./firebase/admin";
 import { isBackendConfigured } from "./firebase/config";
 

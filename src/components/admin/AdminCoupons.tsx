@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { CATEGORIES, type CategoryId } from "@/data/catalog";
+import type { CategoryId } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import type { Coupon } from "@/data/coupons";
 import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
@@ -20,6 +21,7 @@ const blank = (): Draft => ({ code: "", label: "", type: "percent", value: "10",
 const toDraft = (c: Coupon): Draft => ({ code: c.code, label: c.label, type: c.type, value: String(c.value), minSubtotal: String(c.minSubtotal), maxDiscount: c.maxDiscount ? String(c.maxDiscount) : "", categories: c.categories ?? [], active: c.active });
 
 function CouponForm({ initial, existing, onClose }: { initial: Draft; existing?: string; onClose: () => void }) {
+  const { categories } = useCatalog();
   const coupons = useAdminStore((s) => s.coupons);
   const upsert = useAdminStore((s) => s.upsertCoupon);
   const [d, setD] = useState(initial);
@@ -58,7 +60,7 @@ function CouponForm({ initial, existing, onClose }: { initial: Draft; existing?:
       <fieldset className="sm:col-span-2">
         <legend className="mb-2 text-sm font-semibold">Only for these categories <span className="font-medium text-ink-soft">(none selected = everything)</span></legend>
         <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
-          {CATEGORIES.map((c) => {
+          {categories.map((c) => {
             const on = d.categories.includes(c.id);
             return <button key={c.id} type="button" aria-pressed={on} onClick={() => set({ categories: on ? d.categories.filter((x) => x !== c.id) : [...d.categories, c.id] })} className={cn("h-9 rounded-full px-3.5 text-sm font-bold ring-1 transition-colors", on ? "bg-ink text-bone ring-ink" : "ring-ink/20 hover:ring-ink")}>{c.name}</button>;
           })}
@@ -74,6 +76,7 @@ function CouponForm({ initial, existing, onClose }: { initial: Draft; existing?:
 }
 
 function DemoCoupons() {
+  const { categoryById } = useCatalog();
   const coupons = useAdminStore((s) => s.coupons);
   const upsert = useAdminStore((s) => s.upsertCoupon);
   const remove = useAdminStore((s) => s.removeCoupon);
@@ -97,7 +100,7 @@ function DemoCoupons() {
                   <td className={`${td} font-extrabold tracking-wider`}>{c.code}</td>
                   <td className={td}>{describe(c)}{c.maxDiscount ? <span className="block text-xs text-ink-soft">up to {formatPKR(c.maxDiscount)}</span> : null}<span className="block max-w-[16rem] truncate text-xs text-ink-soft">{c.label}</span></td>
                   <td className={`${td} tabular-nums`}>{c.minSubtotal ? formatPKR(c.minSubtotal) : "None"}</td>
-                  <td className={td}>{c.categories?.length ? c.categories.map((id) => CATEGORIES.find((x) => x.id === id)?.name).join(", ") : "Everything"}</td>
+                  <td className={td}>{c.categories?.length ? c.categories.map((id) => categoryById(id)?.name).join(", ") : "Everything"}</td>
                   <td className={td}>
                     <button type="button" role="switch" aria-checked={c.active} aria-label={`${c.code} is ${c.active ? "active" : "inactive"}`} onClick={() => upsert({ ...c, active: !c.active })} className="rounded-full"><Pill tone={c.active ? "good" : "neutral"}>{c.active ? "Active" : "Inactive"}</Pill></button>
                   </td>

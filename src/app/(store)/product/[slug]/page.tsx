@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CATEGORY_BY_ID, collectionById, brandName } from "@/data/catalog";
+import { collectionById, brandName } from "@/data/catalog";
 import { toyById } from "@/data/toys";
 import { getSiteUrl } from "@/lib/site";
 import { relatedProducts } from "@/lib/commerce/related";
@@ -40,8 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = (await getProductPage(slug))?.detail;
   if (!p) return { title: "Product", robots: { index: false, follow: false } };
-  const category = CATEGORY_BY_ID[p.categories[0]];
-  const title = `${p.name} · ${category.name}`;
+  const category = (await getCatalog()).categoryById(p.categories[0]);
+  const title = category ? `${p.name} · ${category.name}` : p.name;
   const description = `${p.tagline}. ${firstSentences(p.description, 120)} Ages ${p.ageLabel}. Cash on delivery across Pakistan.`;
   return {
     title,
@@ -65,10 +65,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     notFound();
   }
 
-  const category = CATEGORY_BY_ID[product.categories[0]];
   const story = product.hasStory ? toyById(product.id) : undefined;
   const live = isBackendConfigured();
   const [catalog, settings, liveReviews] = await Promise.all([getCatalog(), getSettings(), live ? approvedReviews(product.id) : Promise.resolve([])]);
+  // a toy always shows one of its categories (the first one that still exists)
+  const category = product.categories.map((id) => catalog.categoryById(id)).find(Boolean) ?? catalog.categories[0];
   const related = relatedProducts(product, catalog.products, 10);
   const collection = product.collections[0] ? collectionById(product.collections[0]) : undefined;
   const site = getSiteUrl();

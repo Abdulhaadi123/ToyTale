@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BRANDS, CATEGORIES, PAL, SKILLS, ageBandsFor, formatAge, type BrandId, type CategoryId, type PaletteName, type SkillId } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
+import { BRANDS, PAL, SKILLS, ageBandsFor, formatAge, type BrandId, type CategoryId, type PaletteName, type SkillId } from "@/data/catalog";
 import { ART_KINDS, type ArtKind } from "@/components/product/art/kinds";
 import { ProductArt } from "@/components/product/art";
 import { mixHex } from "@/lib/color";
@@ -20,9 +21,9 @@ interface FormState {
   description: string; box: string; skills: SkillId[]; art: ArtKind; palette: PaletteName; hidden: boolean;
 }
 
-function initial(p?: AdminProduct, detail?: { description: string; box: string[] }): FormState {
+function initial(firstCategory: string, p?: AdminProduct, detail?: { description: string; box: string[] }): FormState {
   return {
-    name: p?.name ?? "", tagline: p?.tagline ?? "", category: p?.categories[0] ?? CATEGORIES[0].id, brand: p?.brand ?? "toytale",
+    name: p?.name ?? "", tagline: p?.tagline ?? "", category: p?.categories[0] ?? firstCategory, brand: p?.brand ?? "toytale",
     ageMin: String(p?.ageMin ?? 3), ageMax: String(p?.ageMax ?? 8), price: p ? String(p.price) : "", salePrice: p?.salePrice ? String(p.salePrice) : "",
     stock: p ? String(p.stock) : "20", description: detail?.description ?? "", box: detail?.box.join("\n") ?? "", skills: p?.skills ?? ["creativity"],
     art: p?.media.kind === "art" ? p.media.art : "blocks", palette: "sunrise", hidden: p?.hidden ?? false,
@@ -35,13 +36,14 @@ export function ProductDialog({ open, onClose, product }: { open: boolean; onClo
 }
 
 function Form({ onClose, product }: { onClose: () => void; product?: AdminProduct }) {
+  const { categories } = useCatalog();
   const createProduct = useAdminStore((s) => s.createProduct);
   const updateCreated = useAdminStore((s) => s.updateCreated);
   const editProduct = useAdminStore((s) => s.editProduct);
   const setStock = useAdminStore((s) => s.setStock);
   const created = useAdminStore((s) => s.created.find((c) => c.id === product?.id));
   const builtIn = !!product && !product.local;
-  const [f, setF] = useState<FormState>(() => initial(product, created ? { description: created.description, box: created.box } : undefined));
+  const [f, setF] = useState<FormState>(() => initial(categories[0].id, product, created ? { description: created.description, box: created.box } : undefined));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (patch: Partial<FormState>) => setF((x) => ({ ...x, ...patch }));
   const palette = PAL[f.palette];
@@ -100,7 +102,7 @@ function Form({ onClose, product }: { onClose: () => void; product?: AdminProduc
         {builtIn && <p className="rounded-2xl bg-ink/6 p-4 text-sm leading-relaxed text-ink-soft sm:col-span-2">This is a built-in catalog product. Changes are saved as overrides in this browser, and its pictures and description stay as they are.</p>}
         <Field label="Product name" className="sm:col-span-2" value={f.name} onChange={(e) => set({ name: e.target.value })} error={errors.name} />
         <Field label="Short tagline" className="sm:col-span-2" value={f.tagline} onChange={(e) => set({ tagline: e.target.value })} error={errors.tagline} />
-        <SelectField label="Category" options={CATEGORIES.map((c) => ({ value: c.id, label: c.name }))} value={f.category} onChange={(e) => set({ category: e.target.value as CategoryId })} />
+        <SelectField label="Category" options={categories.map((c) => ({ value: c.id, label: c.name }))} value={f.category} onChange={(e) => set({ category: e.target.value as CategoryId })} />
         {!builtIn ? <SelectField label="Brand" options={BRANDS.map((b) => ({ value: b.id, label: b.name }))} value={f.brand} onChange={(e) => set({ brand: e.target.value as BrandId })} /> : <span />}
         <Field label="Price (PKR)" type="number" inputMode="numeric" min={1} value={f.price} onChange={(e) => set({ price: e.target.value })} error={errors.price} />
         <Field label="Sale price (PKR)" optional type="number" inputMode="numeric" min={1} value={f.salePrice} onChange={(e) => set({ salePrice: e.target.value })} error={errors.salePrice} />

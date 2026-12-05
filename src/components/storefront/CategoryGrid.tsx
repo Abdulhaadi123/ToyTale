@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
-import { CATEGORIES } from "@/data/catalog";
 import { getCatalog } from "@/server/catalog";
+import { isBackendConfigured } from "@/server/firebase/config";
+import { getSettings } from "@/server/settings";
 import { ProductArt } from "@/components/product/art";
 import { TLink } from "@/components/shell/Transition";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -9,8 +10,9 @@ const SHOWN = 10;
 
 /** Shop by category: ten illustrated tiles and a link to the rest. */
 export async function CategoryGrid() {
-  const catalog = await getCatalog();
-  const tiles = CATEGORIES.slice(0, SHOWN);
+  const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
+  const categories = catalog.categories.filter((c) => !(isBackendConfigured() && settings.hiddenCategories.includes(c.id)));
+  const tiles = categories.slice(0, SHOWN);
   return (
     <section className="bg-paper section-y-sm" aria-labelledby="cats-title">
       <div className="page-container">
@@ -20,7 +22,7 @@ export async function CategoryGrid() {
          
           actions={
             <TLink href="/shop" className="group inline-flex items-center gap-2 font-display font-bold underline-offset-4 hover:underline">
-              All {CATEGORIES.length} categories <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              All {categories.length} categories <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </TLink>
           }
         />
@@ -38,7 +40,7 @@ export async function CategoryGrid() {
           ))}
         </ul>
         <ul className="no-scrollbar -mx-[var(--gutter)] mt-7 flex gap-2.5 overflow-x-auto px-[var(--gutter)] pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0" aria-label="More categories">
-          {CATEGORIES.slice(SHOWN).map((c) => (
+          {categories.slice(SHOWN).map((c) => (
             <li key={c.id} className="shrink-0">
               <TLink href={`/category/${c.id}`} className="inline-flex h-11 items-center rounded-full bg-bone px-5 font-display text-sm font-bold shadow-paper transition-all hover:-translate-y-0.5 hover:bg-ink hover:text-bone">
                 {c.name}

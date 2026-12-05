@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { CATEGORY_BY_ID, CATEGORIES } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { formatPKR } from "@/lib/format";
 import { LOW_STOCK, useAdminCatalog, type AdminProduct } from "@/lib/admin/catalog";
 import { useAdminStore } from "@/store/useAdminStore";
@@ -17,6 +17,7 @@ const PER = 10;
 type StatusFilter = "all" | "active" | "hidden" | "local" | "low" | "out";
 
 function DemoProducts() {
+  const { categories, categoryById } = useCatalog();
   const products = useAdminCatalog();
   const editProduct = useAdminStore((s) => s.editProduct);
   const removeCreated = useAdminStore((s) => s.removeCreated);
@@ -61,7 +62,7 @@ function DemoProducts() {
           <label><span className="sr-only">Category</span>
             <select value={cat} onChange={(e) => { setCat(e.target.value); reset(); }} className={smallInput}>
               <option value="all">All categories</option>
-              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </label>
           <label><span className="sr-only">Status</span>
@@ -91,7 +92,7 @@ function DemoProducts() {
                       </div>
                     </div>
                   </td>
-                  <td className={td}>{CATEGORY_BY_ID[p.categories[0]]?.name}</td>
+                  <td className={td}>{categoryById(p.categories[0])?.name}</td>
                   <td className={`${td} tabular-nums`}>{p.salePrice ? <><span className="font-bold text-clay-deep">{formatPKR(p.salePrice)}</span><s className="block text-xs text-ink-soft">{formatPKR(p.price)}</s></> : <span className="font-bold">{formatPKR(p.price)}</span>}</td>
                   <td className={td}><Pill tone={p.stock <= 0 ? "bad" : p.stock <= LOW_STOCK ? "warn" : "good"}>{p.stock <= 0 ? "Sold out" : `${p.stock} in stock`}</Pill></td>
                   <td className={td}>

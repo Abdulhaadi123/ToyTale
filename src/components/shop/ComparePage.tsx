@@ -1,7 +1,8 @@
 "use client";
 
 import { Scale, X } from "lucide-react";
-import { AGE_BANDS, CATEGORY_BY_ID, PURPOSES, SKILLS, brandName } from "@/data/catalog";
+import { AGE_BANDS, PURPOSES, SKILLS, brandName } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { useLiveProducts } from "@/lib/commerce/live";
 import { useHydrated } from "@/hooks/useHydrated";
 import { COMPARE_MAX, useCompareStore } from "@/store/useShopperStore";
@@ -18,6 +19,7 @@ export function ComparePage() {
   const remove = useCompareStore((s) => s.remove);
   const clear = useCompareStore((s) => s.clear);
   const products = useLiveProducts(ids);
+  const { categoryById } = useCatalog();
 
   if (!hydrated) return <div className="h-72 animate-pulse rounded-[2rem] bg-ink/6" aria-busy="true" />;
   if (products.length === 0) {
@@ -38,7 +40,7 @@ export function ComparePage() {
     { label: "Rating", render: (i) => <RatingStars value={products[i].rating} count={products[i].reviewCount} /> },
     { label: "Availability", render: (i) => <StockNote stock={products[i].stock} /> },
     { label: "Brand", render: (i) => brandName(products[i].brand) },
-    { label: "Category", render: (i) => CATEGORY_BY_ID[products[i].categories[0]].name },
+    { label: "Category", render: (i) => categoryById(products[i].categories[0])?.name ?? "" },
     { label: "Age", render: (i) => `${products[i].ageLabel}` },
     { label: "Age bands", render: (i) => products[i].ageBands.map((b) => AGE_BANDS.find((a) => a.id === b)?.short).join(", ") },
     { label: "Skills", render: (i) => products[i].skills.map((s) => SKILLS.find((x) => x.id === s)?.label).join(", ") },

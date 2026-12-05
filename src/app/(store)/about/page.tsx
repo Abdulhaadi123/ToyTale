@@ -4,7 +4,7 @@ import { ArrowRight, Brush, GraduationCap, Play, Sparkles, Sprout } from "lucide
 import { AGE_CHAPTERS, TOY_CATALOG } from "@/data/toys";
 import { ABOUT_CHAPTERS } from "@/data/about";
 import { HONESTY_NOTE, PRINCIPLES } from "@/data/brand";
-import { AGE_BANDS, BRANDS, CATEGORIES, PAL, type ProductSummary } from "@/data/catalog";
+import { AGE_BANDS, BRANDS, PAL, type ProductSummary } from "@/data/catalog";
 import { getCatalog } from "@/server/catalog";
 import { BRAND } from "@/data/brand";
 import { sortProducts } from "@/lib/commerce/filters";
@@ -127,7 +127,7 @@ export default async function AboutPage() {
   const together = popular([...catalog.inCategory("board-games"), ...catalog.inCategory("pretend-play")]);
   const facts = [
     { n: catalog.products.length, label: "toys on the shelf" },
-    { n: CATEGORIES.length, label: "categories" },
+    { n: catalog.categories.length, label: "categories" },
     { n: AGE_BANDS.length, label: "age stages, 0 to 14+" },
     { n: BRANDS.length, label: "brands" },
   ];

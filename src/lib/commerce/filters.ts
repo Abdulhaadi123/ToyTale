@@ -1,6 +1,6 @@
 import {
-  AGE_BANDS, BRANDS, PRICE_BUCKETS, PURPOSES, SKILLS, CATEGORIES,
-  type AgeBandId, type BrandId, type CategoryId, type ProductSummary, type PurposeId, type SkillId,
+  AGE_BANDS, BRANDS, PRICE_BUCKETS, PURPOSES, SKILLS,
+  type AgeBandId, type Category, type BrandId, type CategoryId, type ProductSummary, type PurposeId, type SkillId,
 } from "@/data/catalog";
 
 export const SORTS = [
@@ -43,11 +43,11 @@ const num = (v: string | null) => {
 const valid = <T extends string>(values: string[], allowed: readonly T[]): T[] =>
   values.filter((v): v is T => (allowed as readonly string[]).includes(v));
 
-export function parseFilters(sp: { get(name: string): string | null }): ShopFilters {
+export function parseFilters(sp: { get(name: string): string | null }, categories: readonly Pick<Category, "id">[]): ShopFilters {
   const sort = sp.get("sort") as SortId | null;
   return {
     q: (sp.get("q") ?? "").slice(0, 80),
-    cats: valid(list(sp.get("cat")), CATEGORIES.map((c) => c.id)),
+    cats: valid(list(sp.get("cat")), categories.map((c) => c.id)),
     ages: valid(list(sp.get("age")), AGE_BANDS.map((a) => a.id)),
     brands: valid(list(sp.get("brand")), BRANDS.map((b) => b.id)),
     skills: valid(list(sp.get("skill")), SKILLS.map((s) => s.id)),
@@ -132,11 +132,11 @@ export function applyFilters(products: ProductSummary[], f: ShopFilters): Produc
 }
 
 /** Counts for each filter option, ignoring that facet's own selection so options stay clickable. */
-export function facetCounts(products: ProductSummary[], f: ShopFilters) {
+export function facetCounts(products: ProductSummary[], f: ShopFilters, categories: readonly Pick<Category, "id">[]) {
   const count = (skip: FacetKey, test: (p: ProductSummary) => boolean) =>
     products.filter((p) => matches(p, f, skip) && test(p)).length;
   return {
-    cats: Object.fromEntries(CATEGORIES.map((c) => [c.id, count("cats", (p) => p.categories.includes(c.id))])) as Record<CategoryId, number>,
+    cats: Object.fromEntries(categories.map((c) => [c.id, count("cats", (p) => p.categories.includes(c.id))])) as Record<CategoryId, number>,
     ages: Object.fromEntries(AGE_BANDS.map((a) => [a.id, count("ages", (p) => p.ageBands.includes(a.id))])) as Record<AgeBandId, number>,
     brands: Object.fromEntries(BRANDS.map((b) => [b.id, count("brands", (p) => p.brand === b.id)])) as Record<BrandId, number>,
     skills: Object.fromEntries(SKILLS.map((s) => [s.id, count("skills", (p) => p.skills.includes(s.id))])) as Record<SkillId, number>,

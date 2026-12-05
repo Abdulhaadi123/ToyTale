@@ -1,4 +1,4 @@
-import type { CategoryId } from "./categories";
+import { DEFAULT_CATEGORIES, type Category, type CategoryId } from "./categories";
 import { COLLECTIONS } from "./collections";
 import type { ProductSummary } from "./types";
 
@@ -8,6 +8,9 @@ import type { ProductSummary } from "./types";
  */
 export interface Catalog {
   products: ProductSummary[];
+  /** every category, in the order the owner set (hidden ones included: the settings say which are hidden) */
+  categories: Category[];
+  categoryById: (id: string) => Category | undefined;
   byId: Record<string, ProductSummary>;
   bySlug: Record<string, ProductSummary>;
   inCategory: (id: CategoryId) => ProductSummary[];
@@ -16,7 +19,7 @@ export interface Catalog {
   pick: (ids: readonly string[]) => ProductSummary[];
 }
 
-export function makeCatalog(products: ProductSummary[]): Catalog {
+export function makeCatalog(products: ProductSummary[], categories: Category[] = DEFAULT_CATEGORIES): Catalog {
   const byId: Record<string, ProductSummary> = {};
   const bySlug: Record<string, ProductSummary> = {};
   for (const p of products) {
@@ -24,8 +27,11 @@ export function makeCatalog(products: ProductSummary[]): Catalog {
     bySlug[p.slug] = p;
   }
   const pick = (ids: readonly string[]) => ids.map((id) => byId[id]).filter((p): p is ProductSummary => !!p);
+  const categoryIndex = new Map(categories.map((c) => [c.id, c]));
   return {
     products,
+    categories,
+    categoryById: (id) => categoryIndex.get(id),
     byId,
     bySlug,
     inCategory: (id) => products.filter((p) => p.categories.includes(id)),

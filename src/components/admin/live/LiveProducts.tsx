@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { Eye, EyeOff, Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { CATEGORIES, CATEGORY_BY_ID } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { docToSummary, type ProductDoc } from "@/data/catalog/doc";
 import { toyById } from "@/data/toys";
 import { adminApi, useAdminResource, type ImportResult } from "@/lib/admin/liveApi";
@@ -115,6 +115,7 @@ interface BodyProps {
 }
 
 function Body({ products, imported, q, setQ, cat, setCat, status, setStatus, page, setPage, busy, message, dismiss, onEdit, onDelete, onToggle, onImported, dialog }: BodyProps) {
+  const { categories, categoryById } = useCatalog();
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return products.filter((p) => {
@@ -162,7 +163,7 @@ function Body({ products, imported, q, setQ, cat, setCat, status, setStatus, pag
             <label><span className="sr-only">Category</span>
               <select value={cat} onChange={(e) => { setCat(e.target.value); reset(); }} className={smallInput}>
                 <option value="all">All categories</option>
-                {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </label>
             <label><span className="sr-only">Status</span>
@@ -195,7 +196,7 @@ function Body({ products, imported, q, setQ, cat, setCat, status, setStatus, pag
                           </div>
                         </div>
                       </td>
-                      <td className={td}>{CATEGORY_BY_ID[p.cats[0]]?.name}</td>
+                      <td className={td}>{categoryById(p.cats[0])?.name}</td>
                       <td className={`${td} tabular-nums`}>{p.sale ? <><span className="font-bold text-clay-deep">{formatPKR(p.sale)}</span><s className="block text-xs text-ink-soft">{formatPKR(p.price)}</s></> : <span className="font-bold">{formatPKR(p.price)}</span>}</td>
                       <td className={td}><Pill tone={stock <= 0 ? "bad" : stock <= LOW_STOCK ? "warn" : "good"}>{stock <= 0 ? "Sold out" : `${stock} in stock`}</Pill></td>
                       <td className={td}>

@@ -6,7 +6,7 @@ import { ArrowRight, Search, X } from "lucide-react";
 import { brandName } from "@/data/catalog";
 import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
-import { useSiteLinks } from "@/components/backend/CatalogProvider";
+import { useCatalog, useSiteLinks } from "@/components/backend/CatalogProvider";
 import { useLiveCatalog } from "@/lib/commerce/live";
 import { searchCategories, searchProducts } from "@/lib/commerce/search";
 import { trackSearch } from "@/lib/commerce/trackSearch";
@@ -30,6 +30,7 @@ export function SearchBox({ className, autoFocus = false, onDone }: { className?
   const router = useRouter();
   const catalog = useLiveCatalog();
   const { popularSearches } = useSiteLinks();
+  const { categories } = useCatalog();
   const uid = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -48,14 +49,14 @@ export function SearchBox({ className, autoFocus = false, onDone }: { className?
     if (!term) {
       return popularSearches.map((t) => ({ id: `t-${t}`, kind: "term" as const, href: `/search?q=${encodeURIComponent(t)}`, label: t }));
     }
-    const products = searchProducts(catalog, term, 6);
-    const cats = searchCategories(term, 3);
+    const products = searchProducts(catalog, term, 6, categories);
+    const cats = searchCategories(term, 3, categories);
     return [
       ...products.map((p) => ({ id: `p-${p.id}`, kind: "product" as const, href: `/product/${p.slug}`, label: p.name, hint: formatPKR(p.salePrice ?? p.price), product: p })),
       ...cats.map((c) => ({ id: `c-${c.id}`, kind: "category" as const, href: `/category/${c.id}`, label: c.name, hint: "Category" })),
       { id: "all", kind: "all" as const, href: `/search?q=${encodeURIComponent(term)}`, label: `See all results for “${term}”` },
     ];
-  }, [deferred, catalog, popularSearches]);
+  }, [deferred, catalog, categories, popularSearches]);
 
   useEffect(() => {
     if (!open) return;

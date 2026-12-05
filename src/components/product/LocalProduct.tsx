@@ -1,7 +1,6 @@
 "use client";
 
 import { PackageSearch } from "lucide-react";
-import { CATEGORY_BY_ID } from "@/data/catalog";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useAdminStore } from "@/store/useAdminStore";
 import { relatedProducts } from "@/lib/commerce/related";
@@ -42,7 +41,7 @@ export function LocalProduct({ slug }: { slug: string }) {
     );
   }
 
-  const category = CATEGORY_BY_ID[product.categories[0]];
+  const category = catalog.categoryById(product.categories[0]);
   const related = relatedProducts(product, catalog.products, 8);
   return (
     <article>
@@ -53,7 +52,7 @@ export function LocalProduct({ slug }: { slug: string }) {
             crumbs={[
               { label: "Home", href: "/" },
               { label: "Shop", href: "/shop" },
-              { label: category.name, href: `/category/${category.id}` },
+              ...(category ? [{ label: category.name, href: `/category/${category.id}` }] : []),
               { label: product.name },
             ]}
           />

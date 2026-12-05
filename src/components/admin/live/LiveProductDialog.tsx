@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { ImagePlus, Plus, Trash2, Upload } from "lucide-react";
-import { BRANDS, CATEGORIES, PAL, PURPOSES, SKILLS } from "@/data/catalog";
+import { BRANDS, PAL, PURPOSES, SKILLS } from "@/data/catalog";
+import { useCatalog } from "@/components/backend/CatalogProvider";
 import { docToSummary, type ProductDoc } from "@/data/catalog/doc";
 import { ART_KINDS } from "@/components/product/art/kinds";
 import { ProductArt } from "@/components/product/art";
@@ -214,6 +215,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 
 /** Add a product or edit one: every field the shop shows, the option picker, and the photo. */
 export function LiveProductDialog({ product, storage, onClose, onSaved }: { product?: ProductDoc; storage: boolean; onClose: () => void; onSaved: (p: ProductDoc, created: boolean) => void }) {
+  const { categories } = useCatalog();
   const [f, setF] = useState<FormState>(() => initial(product));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
@@ -303,7 +305,7 @@ export function LiveProductDialog({ product, storage, onClose, onSaved }: { prod
             <Field label="Age to (years)" type="number" step="0.5" min={0} max={16} value={f.ageMax} onChange={(e) => set({ ageMax: e.target.value })} />
           </fieldset>
           <div className="sm:col-span-2">
-            <Chips legend="Categories (the first one you pick is the main one)" options={CATEGORIES.map((c) => ({ id: c.id, label: c.name }))} value={f.cats} onChange={(v) => set({ cats: v })} error={errors.cats} max={6} />
+            <Chips legend="Categories (the first one you pick is the main one)" options={categories.map((c) => ({ id: c.id, label: c.name }))} value={f.cats} onChange={(v) => set({ cats: v })} error={errors.cats} max={6} />
           </div>
         </Section>
 
