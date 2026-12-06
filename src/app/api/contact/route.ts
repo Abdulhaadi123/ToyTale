@@ -1,3 +1,4 @@
+import * as z from "zod";
 import { saveMessage } from "@/server/community";
 import { isBackendConfigured } from "@/server/firebase/config";
 import { ApiError, assertSameOrigin } from "@/server/http";
@@ -16,7 +17,9 @@ import { currentUser } from "@/server/session";
 const TOPICS_LIST = ["A question about a toy", "Gift ideas", "Something's not right", "Just saying hello"] as const;
 const TOPICS = new Set<string>(TOPICS_LIST);
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// the same email check the rest of the shop uses; a looser pattern let "?", "&" and "#" through, which would add extra
+// parts (such as a hidden copy address) to the "Reply" link the owner clicks in the admin
+const EMAIL = z.email();
 
 function clean(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
   const topic = clean(body.topic, 60);
 
   if (!name) return Response.json({ ok: false, error: "Please add your name." }, { status: 422 });
-  if (!EMAIL.test(email)) {
+  if (!EMAIL.safeParse(email).success) {
     return Response.json({ ok: false, error: "That email doesn't look right." }, { status: 422 });
   }
   if (message.length < 10) {

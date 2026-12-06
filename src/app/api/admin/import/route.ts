@@ -6,9 +6,12 @@ import { importStarterData } from "@/server/seed";
 import { SETTINGS_TAG } from "@/server/settings";
 import { revalidateTag } from "next/cache";
 
-const schema = z.object({ samples: z.boolean().default(true), overwrite: z.boolean().default(false) });
+const schema = z.object({ samples: z.boolean().default(true), overwrite: z.boolean().default(false), toys: z.enum(["all", "story"]).default("all") });
 
-/** One-time import of the starter products, coupons and settings into Firestore. Running it again never undoes edits unless "overwrite" is on. */
+/**
+ * One-time import of the starter products, coupons and settings into Firestore. Running it again never undoes edits unless
+ * "overwrite" is on. `toys: "story"` is a clean start: only the six story toys, no sample coupons, no made-up ratings.
+ */
 export const POST = adminHandle(async (req, _ctx, admin) => {
   const options = await readBody(req, schema);
   const result = await importStarterData(options, admin.email);

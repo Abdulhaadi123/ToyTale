@@ -65,7 +65,7 @@ export function LiveMessages() {
                       <p className="mt-1 max-w-[70ch] whitespace-pre-line text-[0.95rem] leading-relaxed text-ink/80">{m.message}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <a href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.topic}`)}`} className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-bone transition-transform hover:scale-105"><Mail className="h-4 w-4" /> Reply</a>
+                      <a href={`mailto:${encodeURIComponent(m.email).replace(/%40/g, "@")}?subject=${encodeURIComponent(`Re: ${m.topic}`)}`} className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-bold text-bone transition-transform hover:scale-105"><Mail className="h-4 w-4" /> Reply</a>
                       {m.status === "new" ? (
                         <SmallButton onClick={() => void mark(m, "done")}><Check className="h-4 w-4" /> Mark answered</SmallButton>
                       ) : (

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DatabaseZap } from "lucide-react";
 import { adminApi, type ImportResult } from "@/lib/admin/liveApi";
-import { CheckField, Notice } from "@/components/ui/Form";
+import { CheckField, Notice, SelectField } from "@/components/ui/Form";
 import { Card, Dialog, SmallButton } from "../ui";
 
 /**
@@ -12,6 +12,8 @@ import { Card, Dialog, SmallButton } from "../ui";
  */
 export function ImportCard({ imported, onDone }: { imported: boolean; onDone: (result: ImportResult) => void }) {
   const [samples, setSamples] = useState(true);
+  const [toys, setToys] = useState<"all" | "story">("all");
+  const cleanStart = toys === "story";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmReset, setConfirmReset] = useState(false);
@@ -19,7 +21,7 @@ export function ImportCard({ imported, onDone }: { imported: boolean; onDone: (r
   const run = async (overwrite: boolean) => {
     setBusy(true);
     setError("");
-    const res = await adminApi.importStarter({ samples, overwrite });
+    const res = await adminApi.importStarter({ samples: cleanStart ? false : samples, overwrite, toys });
     setBusy(false);
     setConfirmReset(false);
     if (!res.ok) return setError(res.error);
@@ -41,9 +43,25 @@ export function ImportCard({ imported, onDone }: { imported: boolean; onDone: (r
               manage them here: change prices and stock, add pictures, hide or delete them, and add your own toys. Your four live coupons and the store settings come across too.
             </p>
           )}
+          <SelectField
+            className="mt-5"
+            label="Which toys?"
+            value={toys}
+            onChange={(e) => setToys(e.target.value === "story" ? "story" : "all")}
+            options={[
+              { value: "all", label: "All 97 starter toys" },
+              { value: "story", label: "A clean start: only the 6 story toys" },
+            ]}
+            hint={
+              cleanStart
+                ? "The six toys the site's story pages are built around (they have to exist). The other 91 starter toys and the sample coupons are not added; you add your own toys here."
+                : "Good for trying the shop out with a full set of toys."
+            }
+          />
           <CheckField
             className="mt-5"
-            checked={samples}
+            checked={cleanStart ? false : samples}
+            disabled={cleanStart}
             onChange={(e) => setSamples(e.target.checked)}
             label="Keep the sample star ratings"
             hint="The starter toys carry made-up ratings (clearly sample content). Untick to start every toy with no ratings."
@@ -63,7 +81,7 @@ export function ImportCard({ imported, onDone }: { imported: boolean; onDone: (r
       </div>
       <Dialog open={confirmReset} onClose={() => setConfirmReset(false)} title="Reset the starter toys?">
         <p className="text-[0.95rem] leading-relaxed text-ink-soft">
-          This puts all 97 starter toys back to how they came with the site. Every change you made to them (prices, stock, pictures, descriptions) is lost. Toys you added yourself are not touched.
+          This puts {cleanStart ? "the 6 story toys" : "all 97 starter toys"} back to how they came with the site. Every change you made to them (prices, stock, pictures, descriptions) is lost. Toys you added yourself are not touched.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <SmallButton tone="danger" onClick={() => run(true)} disabled={busy}>{busy ? "Resetting…" : "Yes, reset them"}</SmallButton>

@@ -12,9 +12,23 @@ import { useBackendLive } from "@/components/backend/BackendProvider";
 import { TLink } from "@/components/shell/Transition";
 import { CheckField, Field, Notice, PrimaryButton } from "@/components/ui/Form";
 
-/** Only allow same-site paths as a place to go after logging in. */
+/**
+ * Only allow same-site paths as a place to go after logging in. The address is resolved the way a browser reads it
+ * (a backslash counts as a slash, and tabs and new lines are ignored), so tricks such as "/\evil.com" or "/\t/evil.com",
+ * which a plain "starts with a single slash" check lets through, end up on another site and are refused.
+ */
 function safeNext(value: string | null): string {
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/account";
+  if (!value || !value.startsWith("/")) return "/account";
+  try {
+    const site = "http://same.site";
+    const url = new URL(value, site);
+    if (url.origin !== site) return "/account";
+    const path = url.pathname + url.search + url.hash;
+    // "/..//evil.com" tidies up to "//evil.com", which would be another site, so read the tidied address once more
+    return new URL(path, site).origin === site ? path : "/account";
+  } catch {
+    return "/account";
+  }
 }
 
 function AuthShell({ title, intro, children, footer }: { title: string; intro: string; children: ReactNode; footer: ReactNode }) {

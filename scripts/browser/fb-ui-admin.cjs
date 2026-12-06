@@ -85,7 +85,7 @@ async function createAdmin() {
   await add.getByLabel("Units in stock").fill("10");
   await add.getByLabel("About this toy").fill("A set of chunky wooden blocks added from the admin to prove that new products go live at once.");
   await add.getByLabel("Made of").fill("Beechwood");
-  await page.setInputFiles("#photo-file", "/home/user/ToyTale/public/images/sensory-cube.jpg");
+  await page.setInputFiles("#photo-file", require("node:path").join(__dirname, "..", "..", "public", "images", "sensory-cube.jpg"));
   await page.waitForFunction(() => document.querySelector('[role="dialog"] img[src*="127.0.0.1"], [role="dialog"] img[src*="127.0.0.1%3A9199"]'), null, { timeout: 20000 }).catch(() => {});
   await page.waitForTimeout(1500);
   const previewSrc = await add.locator("img").first().getAttribute("src").catch(() => "");

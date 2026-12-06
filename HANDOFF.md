@@ -451,7 +451,7 @@ Guard legend: **public** = anyone (still same-origin and rate limited where note
 | `/api/admin/collections`, `/[id]`, `/api/admin/collection-order` | GET, POST / PUT, DELETE / PUT | admin | Collections. |
 | `/api/admin/content`, `/[key]` | GET / PUT, DELETE | admin | Page text (save or reset a part). |
 | `/api/admin/settings` | GET, PUT | admin | Store settings. |
-| `/api/admin/import` | POST | admin | Import the starter toys, coupons and settings (safe to repeat). |
+| `/api/admin/import` | POST | admin | Import the starter toys, coupons and settings (safe to repeat). Body: `samples`, `overwrite`, and `toys` (`"all"` default, or `"story"` = a clean start with only the six story toys, no sample coupons, no made-up ratings). |
 | `/api/admin/sample-content` | POST | admin | Remove the made-up ratings, reviews and testimonials. |
 | `/api/admin/upload` | POST | admin (120/h) | Upload a product photo. |
 
@@ -560,6 +560,8 @@ Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh
 * **Demo regression:** passed on a production build with no Firebase variables.
 * **Repo copies of the browser scripts** were smoke-run on 2026-12-06 from `scripts/browser/` against a dev server: `fb-ui-search` 11/11, `fb-ui-collections` 9/9, `fb-ui-auth` 21/21, no console errors.
 * **Typecheck and lint** (2026-12-06, just before the handoff commit): `tsc --noEmit -p .` and `eslint src scripts` both finished with exit code 0 and no messages.
+
+* **Added later, not yet run (no emulators in that session):** `scripts/backend/tests/import-scope.test.mjs` (2 tests for the clean-start import).
 
 **What this does NOT prove:** nothing was run against a real Firebase project; the emulators do not enforce indexes, quotas or real email delivery; human screen-reader testing was never done (only axe); no load testing.
 
@@ -696,6 +698,7 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 | Search tracking stores only committed, non-personal terms | Useful for the owner, no privacy cost | `server/searches.ts` |
 | Bank transfer hidden in live mode until real bank details exist | Never show customers a made-up account | `bankTransferEnabled` |
 | Starter data imported on demand, never automatically | The owner decides when; re-import never undoes their edits | `server/seed.ts` |
+| Import has a "clean start" choice (`toys: "story"`): only the six story toys | A real shop does not want 91 made-up toys; the six story toys must exist because the Characters, Play Room and Picture Book pages are built around them. The code fallback that shows all 97 toys before any import stays (a backend test relies on it) | `server/seed.ts`, `ImportCard.tsx`, `import-scope.test.mjs` |
 | Photos optional | Needs the paid Firebase plan; 9 photographed toys already ship in `/public/images` | `FIREBASE_STORAGE_BUCKET` |
 | No payment gateway pretended | No credentials exist; fake gateways would mislead customers | README, setup guide |
 | All Firebase work on a separate branch | Owner's instruction: do not touch `main` | section 3 |

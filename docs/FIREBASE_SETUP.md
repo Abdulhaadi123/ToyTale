@@ -108,6 +108,7 @@ You will copy three things from Firebase into Vercel.
 2. Firebase emails you a link: *"Verify your email"*. Check the spam folder too. Click it. (Only a **verified** address can open the admin.)
 3. Log in. You will see an **Admin** link in your account menu, or go straight to `/admin`.
 4. **Admin → Products → Import the starter toys.** This copies the 97 starter toys and the 4 starter coupons into your database, and saves the default store settings. It is safe to click again: it never undoes edits you made.
+   Want a clean start with no sample toys? In the **Which toys?** box choose **A clean start: only the 6 story toys** first. That copies just the six toys the site's story pages need (they have to exist), no sample coupons and no made-up star ratings, and saves the default store settings. You then add your own toys under Admin → Products. You can still add the other 91 starter toys later by choosing **All 97 starter toys** and clicking again.
 5. **Admin → Settings.** Replace the sample details with your own:
    * contact email, WhatsApp number (digits with country code, e.g. `923001234567`), opening hours,
    * delivery fees, the free-delivery limit, return window, express cities,
