@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // plain Node scripts that drive a browser (see scripts/browser/README.md); they are not part of the app
+    "scripts/browser/**",
   ]),
 ]);
 

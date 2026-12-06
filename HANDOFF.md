@@ -1,0 +1,779 @@
+# ToyTale: project handoff
+
+> **For the next engineer or AI assistant.** Written on 2026-12-06 by the assistant that built most of this project.
+> It says what the project is, every step that was taken, what is finished, what is still open, what to do next, and everything
+> about the git branches. Read it all before you change anything. Where something was **not verified**, it says so.
+
+## Contents
+
+0. [How to use this file](#0-how-to-use-this-file)
+1. [Status at a glance](#1-status-at-a-glance)
+2. [Golden rules](#2-golden-rules)
+3. [Branches and git](#3-branches-and-git-everything)
+4. [What the project is](#4-what-the-project-is)
+5. [How we got here (history and the owner's instructions)](#5-how-we-got-here)
+6. [Architecture](#6-architecture)
+7. [Data model (Firestore)](#7-data-model-firestore)
+8. [API catalogue](#8-api-catalogue)
+9. [Repository map and "where do I change X?"](#9-repository-map-and-where-do-i-change-x)
+10. [Environment variables](#10-environment-variables)
+11. [Running things locally](#11-running-things-locally)
+12. [Testing: what exists, last results, how to run](#12-testing)
+13. [Environment and tooling gotchas](#13-environment-and-tooling-gotchas)
+14. [Done / pending board](#14-done--pending-board)
+15. [Pending work in detail, and next steps](#15-pending-work-in-detail-and-next-steps)
+16. [Known limitations and risks](#16-known-limitations-and-risks)
+17. [Decisions log](#17-decisions-log)
+18. [Open questions for the owner](#18-open-questions-for-the-owner)
+19. [Things that look like bugs but are not](#19-things-that-look-like-bugs-but-are-not)
+20. [Checklists](#20-checklists)
+21. [Glossary](#21-glossary)
+
+---
+
+## 0. How to use this file
+
+**Reading order.** Section 1 (status), 2 (rules), 3 (branches), then whatever you need. Sections 6 to 9 are the reference for the code.
+Sections 14 and 15 say what is left. `README.md` (what the site is), `docs/FIREBASE_SETUP.md` (the owner's click-by-click guide)
+and `scripts/browser/README.md` (the browser tests) are the other documents; this file links to them instead of repeating them.
+
+**A prompt the owner can paste to another assistant together with this file:**
+
+```text
+You are taking over the ToyTale online toy shop (Next.js 16, Firebase). Before doing anything:
+1. Read HANDOFF.md in the repository root completely, then AGENTS.md and docs/FIREBASE_SETUP.md.
+2. Work only on the git branch claude/firebase-backend-179645964320645. Never push to main, never merge into main,
+   never force-push, and do not open a pull request unless I ask.
+3. Never ask me to paste Firebase keys into chat and never write keys into files. Keys go into Vercel environment variables.
+4. Keep sample data honestly labelled, and report test results exactly as they came out.
+5. First tell me in a few plain sentences what you understood and what you will do first. Ask me only the questions in
+   section 18 of HANDOFF.md that actually block your work.
+```
+
+**Who "the owner" is.** The person who runs the shop and gives the instructions. They write informal English. They are not a developer:
+explain things in plain words, say what you are doing, and avoid long silent waits. Their name and email are deliberately **not**
+written in this repository; keep it that way.
+
+---
+
+## 1. Status at a glance
+
+ToyTale is an online toy shop for Pakistan (prices in PKR, cash on delivery and bank transfer). The website is finished and tested
+for everything agreed so far **except** online card/wallet payment, customer emails and the optional play-guide editor.
+Those need decisions or accounts only the owner can provide.
+
+Two facts matter more than any others:
+
+1. **Everything was tested against the local Firebase emulators. It has never run against a real Firebase project.** The owner has not
+   created one yet. They said: *"i will provide keys or any thing of firebase once the code sidde is complete"*. Expect small fixes on the
+   first real run (section 15, item A2).
+2. **`main` is still the old frontend-only site and is deliberately not touched.** All Firebase work is on
+   `claude/firebase-backend-179645964320645`. The owner's instruction: *"like psuh al changes to new branch not merge with main"*.
+
+| Area | State | Verified how |
+| --- | --- | --- |
+| Storefront: shop, filters, search, product pages, cart, checkout, accounts, wishlist, compare | **Done** (demo and live) | browser flows, axe, production build |
+| Immersive layer: 3D hero, story mode, About, custom cursor, smooth scroll, page turns, drag-to-cart | **Done** | browser scripts, demo regression |
+| Firebase login, sessions, admin gate | **Done** | API tests + browser, on emulators |
+| Products, stock, store settings in Firestore | **Done** | same |
+| Orders (server-side pricing, stock transaction, coupons, tracking, cancel) | **Done** | same |
+| Reviews, wishlist, newsletter, contact form | **Done** | same |
+| Admin: 13 screens (overview, orders, products, inventory, categories, collections, customers, coupons, reviews, messages, searches, pages and text, settings) | **Done** | same |
+| What visitors search for, saved and shown in the admin | **Done** | same |
+| Page text editor (home opening, featured toys, footer links, FAQ, 4 policy pages, social links) | **Done** | same |
+| Categories and collections editable (add, rename, reorder, hide, delete, pick toys) | **Done** | same |
+| Real Firebase project and keys | **Not done. Owner's job.** | n/a |
+| Online payment (cards, JazzCash, Easypaisa...) | **Not started. Needs the owner to choose a provider.** | n/a |
+| Emails to customers (order confirmation, shipped) | **Not built.** Only Firebase's own auth emails exist. | n/a |
+| Admin editor for the play guides (the `/stories` articles) | **Not built** (optional, offered, not requested) | n/a |
+| About, Story, Cast, Play Room, Picture Book words and 3D scenes | Stay in code on purpose | n/a |
+| Merging the Firebase work into `main` / going live | **Not done, by the owner's choice** | n/a |
+
+**Only the owner can unblock:** (1) create the Firebase project and put the variables into Vercel, (2) choose a payment provider and open a
+merchant account, (3) say when to merge into `main`.
+
+---
+
+## 2. Golden rules
+
+1. **Branches.** All work and pushes go to `claude/firebase-backend-179645964320645`. Never push to `main`. Never merge into `main`
+   unless the owner says so in plain words. Never force-push. Do not open a pull request unless asked. Details in section 3.
+2. **Secrets.** Firebase keys, service-account JSON, provider keys: never in chat, never committed. `.env*` is git-ignored except
+   `.env.example`. They go into Vercel (Settings, Environment Variables, Production and Preview). Server-only variables must not start
+   with `NEXT_PUBLIC_`.
+3. **Privacy.** Do not put the owner's name, email or other personal details into this repository, commit messages, or requests to outside services.
+4. **Honesty.** Prices, stock, ratings, reviews, testimonials and brands in the starter catalogue are **sample data** and are labelled so
+   in the UI. No certification or safety standard is claimed anywhere. Do not present emulator tests as proof the real project works.
+   Do not invent facts about payment providers or Firebase pricing; check the current documentation.
+5. **This is not the Next.js you know.** `AGENTS.md` says it: this is Next 16.4.6 with breaking changes. Read the relevant guide in
+   `node_modules/next/dist/docs/` before writing Next code. The project uses `unstable_cache` with tags,
+   `revalidateTag(tag, { expire: 0 })`, async `cookies()` and `after()`. Do not edit the managed block inside `AGENTS.md`
+   (`<!-- BEGIN:nextjs-agent-rules -->`); `next dev` rewrites it.
+6. **Server only.** The browser never talks to Firebase. There is no Firebase client SDK in the project. Every write goes through a route
+   handler wrapped by `handle` or `adminHandle` (section 6.3). Firestore and Storage rules deny all direct access, so adding a client SDK would not work.
+7. **Demo mode must keep working.** With no Firebase variables the whole site must still run as the browser-only demo. Run the demo regression (section 12) after changes to shared code.
+8. **Talking to the owner.** Short, plain answers. Say what you are doing. Recommend one option instead of surveying five. Ask only what only
+   they can answer (provider choice, keys, billing, wording of policies). If a command will take minutes, run it in the background and tell them.
+9. **Commit style.** Plain English, one summary line plus a short paragraph. Earlier sessions added two trailer lines because their tooling
+   required it (`Co-Authored-By: ...` and a session link). Follow the attribution rules of whatever tool you use. Do not name an AI model inside code, comments or docs.
+
+---
+
+## 3. Branches and git (everything)
+
+### 3.1 The three branches on `origin` (the GitHub repository shown by `git remote -v`)
+
+| Branch | Tip when this file was written | What it is | Rule |
+| --- | --- | --- | --- |
+| `main` | `5eae415` "Fix accessibility issues found by an automated audit" | The frontend-only e-commerce site: 11 commits, no Firebase, no backend. **Vercel's production branch.** | Do not push. Do not merge into it until the owner says so. |
+| `claude/brave-goldberg-l1smio` | `16905c8` "Move the product catalogue and store settings to Firestore" | An earlier working branch. **Stale.** It stops at the catalogue move. | Leave untouched. |
+| `claude/firebase-backend-179645964320645` | `f3c272b` "Setup guide: say plainly what the admin cannot change yet, and how payment works", plus the commit that added this file | **The branch of record.** Everything: `main` plus 9 Firebase commits plus this handoff. | All work and pushes go here. |
+
+Find the exact current tips with `git ls-remote --heads origin`. After the handoff commit the new branch is one commit ahead of `f3c272b`.
+
+### 3.2 How they relate
+
+History is one straight line. There are no forks and no diverged commits:
+
+```text
+main (5eae415) --- a6c3777 --- aaac185 --- 16905c8 --- 8b16bff --- 6c7baa9 --- a5cf4bc --- 44191b0 --- 80dc786 --- f3c272b --- (handoff)
+                                              ^
+                                claude/brave-goldberg-l1smio (remote stops here)
+```
+
+* `origin/main` is an ancestor of the new branch: **0 commits only on `main`, 9 only on the new branch** (before this file), so a later merge is a plain fast-forward with no conflicts.
+* Size of the difference between `main` and the new branch: **244 files changed, 14,489 insertions, 1,262 deletions**.
+* `8b16bff` ("Run orders, coupons, reviews, community and the admin screens on Firebase") exists on the **local** `claude/brave-goldberg-l1smio` of the first container, one commit ahead of its remote. It was never pushed there on purpose. It is contained in the new branch, so nothing is lost. A fresh clone will not have that local branch.
+
+### 3.3 Why the new branch exists (the instruction sequence)
+
+The environment that ran the first sessions named `claude/brave-goldberg-l1smio` as the development branch. During the Firebase work the owner changed course three times:
+
+1. *"just dont push changes except do everything u r doing"*: keep working, push nothing.
+2. *"go ahead of what u r doing just don tpush"*: same.
+3. *"like psuh al changes to new branch not merge with main"*: push everything to **a new branch**, do **not** merge with `main`.
+
+So `claude/firebase-backend-179645964320645` was created, all the unpushed work went there, and it has been the only branch pushed since.
+The harness of a Claude Code session may still print "commit and push" reminders or name the old branch. **The owner's instruction wins.** If the owner later changes the rule (for example "merge it into main now"), their latest plain instruction wins; if you are unsure, ask.
+
+### 3.4 Commit history (oldest first)
+
+| Commit | Date | Summary | What it contains |
+| --- | --- | --- | --- |
+| `f81a054` | 12-02 | Complete ToyTale website redesign | The owner's own starting commit (the only one not made by the assistant). |
+| `dd4686d` | 12-02 | Rebuild ToyTale as an immersive pop-up storybook | The 7-chapter 3D scroll storybook, Toy Box (drag a toy into a chest), story pages. |
+| `82f21f3` | 12-02 | Make the site Vercel-ready | Site-URL resolution, security headers, Node pin, env docs, README. |
+| `43757f1` | 12-03 | Redesign products, story mode and the Toy Box; add a spacing system | Design tokens, product cards and pages, Instagram-style story viewer. |
+| `21f0188` | 12-03 | Finish the chapter polish: story caption card, spacing tokens everywhere | Polish. |
+| `974a27c` | 12-03 | Polish the last two home chapters and the footer; fix clipped text | Polish. |
+| `08cfb74` | 12-04 | Turn ToyTale into a product-first e-commerce frontend | **The big pivot:** PKR, 20 categories, 97 products, filters, search, cart, checkout (COD and bank transfer), accounts (browser only), order tracking, a demo admin, SEO. |
+| `9db5274` | 12-04 | Keep the mobile add-to-cart label on one line | Fix. |
+| `4023d42` | 12-04 | Bring the storybook feel back into the shop | Floating header, 3D scroll home, cursor, smooth scroll, page turns, play room. |
+| `2bd0111` | 12-04 | Speed up the immersive shop | Performance (lazy 3D/GSAP/Lenis, lighter markup). |
+| `5eae415` | 12-04 | Fix accessibility issues found by an automated audit | **End of `main`.** |
+| `a6c3777` | 12-04 | Add Firebase login: server foundation, accounts and a real admin gate | Admin SDK wiring, sessions, register/login/logout/forgot/verify, `/admin` gate, rules, setup guide. |
+| `aaac185` | 12-04 | Add npm scripts for the Firebase emulators and backend tests | `npm run emulators`, `npm run test:backend`. |
+| `16905c8` | 12-04 | Move the product catalogue and store settings to Firestore | Products and settings from Firestore, import of the starter toys, caching with tags. |
+| `8b16bff` | 12-05 | Run orders, coupons, reviews, community and the admin screens on Firebase | Orders transaction, coupons, reviews, wishlist, newsletter, contact, all admin screens live. |
+| `6c7baa9` | 12-05 | Save what visitors search for and show it to the shop owner | `searches` collection, Admin → Searches, CSV export. |
+| `a5cf4bc` | 12-05 | Let the shop owner edit the words on the pages, and set social profiles | Content system, Admin → Pages and text, footer links, social profiles. |
+| `44191b0` | 12-05 | Make categories editable: add, rename, reorder, hide and delete | Categories CMS. |
+| `80dc786` | 12-05 | Make collections editable: add, pick toys, reorder, switch off, delete | Collections CMS. |
+| `f3c272b` | 12-05 | Setup guide: say plainly what the admin cannot change yet, and how payment works | Docs. |
+| (next) | 12-06 | Add the project handoff and keep the browser test scripts in the repo | This file, `scripts/browser/`, README fixes. |
+
+### 3.5 Git procedure on this project
+
+```bash
+git fetch origin claude/firebase-backend-179645964320645     # fetch branches by name
+git checkout claude/firebase-backend-179645964320645
+# ...work, commit...
+git push -u origin claude/firebase-backend-179645964320645   # retry network errors up to 4 times with backoff
+```
+
+* If a push is rejected because the remote has commits you lack: **do not force-push or rebase.** `git fetch origin <branch> && git merge --no-edit FETCH_HEAD`, push again, and tell the owner.
+* After a push, check that the remote SHA equals your local SHA (`git ls-remote --heads origin`) and that `main` is still `5eae415`.
+* Do not open a pull request, and do not comment on GitHub, unless the owner asks. If they ask for a PR later: base `main`, head `claude/firebase-backend-179645964320645`.
+
+### 3.6 How the branch gets to production (when the owner decides)
+
+1. The owner creates the Firebase project and sets the variables in Vercel (`docs/FIREBASE_SETUP.md`, parts A and B), for **Preview** as well as Production.
+2. Vercel builds non-production branches as **preview deployments** (standard Vercel behaviour; **not re-checked** in the last sessions whether this repo's Vercel project builds this branch). Test the whole shop on the preview URL against the real project first (checklist 20.1).
+3. Only when the owner says "merge", fast-forward or merge into `main`. Vercel then redeploys production.
+4. **Safety property worth knowing:** if `main` is deployed with **no** Firebase variables, the site behaves as the demo, as before (`isBackendConfigured()` is false, the demo regression passes on a production build without variables). Real accounts, orders and the admin only switch on once the variables exist.
+
+---
+
+## 4. What the project is
+
+**ToyTale** sells educational, STEM, Montessori, wooden and creative toys (ages 0 to 14) in Pakistan, priced in **PKR**, paid by **cash on delivery** or **bank transfer**. It is a real shop (catalogue, cart, checkout, accounts, admin) that keeps the feel of the original ToyTale "pop-up storybook": a floating header, smooth scrolling, a custom cursor, page-turn transitions, a 3D hero, 3D toy characters, a play room, and drag-a-toy-onto-the-cart-chest. The story lives on `/story` and `/about` and never takes over the home page.
+
+**Stack:** Next.js 16.4.6 (App Router, Turbopack) · React 19.3 · TypeScript (strict) · Tailwind CSS v4 · Zustand 5 · Framer Motion 14 · GSAP, Lenis, React Three Fiber / three.js (all loaded after first paint) · zod 4 · firebase-admin 14 · Node 22 · deployed on Vercel (production branch `main`).
+
+**Two modes, one codebase:**
+
+| | Demo (no Firebase variables) | Live (Firebase variables set) |
+| --- | --- | --- |
+| Data | 97 starter toys from `src/data/catalog`; everything else in the visitor's browser (`localStorage` through Zustand persist) | Firestore, through server routes |
+| Accounts | A browser-only profile, no password check | Firebase Authentication, email and password |
+| Orders | Made in the browser; **no payment is taken** | Server re-prices, takes stock in a transaction, numbers and stores them |
+| Admin `/admin` | Open demo that saves to the browser ("Reset demo data" button) | Only allow-listed, verified admin emails |
+
+The switch is automatic: `isBackendConfigured()` in `src/server/firebase/config.ts`.
+
+**Routes.** Shop: `/`, `/shop`, `/category/[slug]`, `/collections`, `/collections/[slug]`, `/product/[slug]`, `/search`. Buying: `/cart`, `/checkout`, `/order-confirmation`, `/track-order`, `/wishlist`, `/compare`. Account: `/login`, `/register`, `/forgot-password`, `/account` (+ `/orders`, `/orders/[id]`, `/addresses`, `/settings`). Information: `/faq`, `/contact`, `/shipping`, `/returns`, `/privacy`, `/terms`. Brand and story: `/about`, `/story`, `/characters`, `/world`, `/gallery`, `/stories`, `/stories/[slug]`. Admin: `/admin` and 12 screens under it. Old addresses redirect: `/toys` → `/shop`, `/toys/[slug]` → `/product/[slug]`, `/our-story` → `/about`.
+
+**Business decisions already made by the owner** (do not re-ask):
+
+* PKR only. Cash on delivery and bank transfer. Pakistan only.
+* Login: **email and password only** (no Google or phone login). **Guest checkout stays.**
+* Products live in **Firestore** and are managed from the admin.
+* **Data migration:** only the starter data goes to Firestore: the 97 products, the 4 live coupons (`WELCOME10`, `FREESHIP`, `SAVE500`, `STEM15`), the default store settings and the sample reviews (flagged as sample). The demo's pretend orders (38) and customers, and everything in visitors' browsers, are **not** migrated. The 9 photographed toys keep their pictures in `/public/images`.
+* Photo upload to Firebase Storage is optional and gated on `FIREBASE_STORAGE_BUCKET`. It needs Google's pay-as-you-go plan (Blaze). The owner answered the paid-plan question with *"i prvoide u ss for this"* and it was never followed up, so whether they will enable it is **still unknown**.
+
+**Honesty rules in the product itself:** the catalogue's brands are fictional; ratings, reviews and testimonials are sample until the owner clicks "Remove the sample content"; product JSON-LD omits ratings and reviews on purpose; policy pages show a "sample policy" notice until the owner confirms they reviewed them; bank transfer is hidden in live mode until real bank details are saved.
+
+---
+
+## 5. How we got here
+
+### 5.1 Phases
+
+1. **Redesign and storybook (12-02).** The owner's own redesign commit was the starting point. The assistant rebuilt it as an immersive pop-up storybook (7 chapters, 3D, Toy Box), then made it Vercel-ready (site URL from Vercel system variables, security headers, Node pin, clean-checkout build test). It was pushed to a dev branch and `main` was fast-forwarded (no force).
+2. **Design system and polish (12-03).** Spacing and type tokens, product redesign, Instagram-style story mode, height-aware chapter layouts, QA at 8 viewports.
+3. **E-commerce pivot (12-04).** The owner gave a large **frontend-only** brief: turn the storybook into a real, product-first shop. Done in 14 steps: architecture audit, catalogue (PKR, 20 categories, 97 products, procedural product art), commerce logic and stores, store shell, shop/category/collection/search with filters, product page, home, cart and checkout, accounts, story as its own experience, info pages, admin UI, SEO and QA. Then: a more professional home hero, About as a deep story mode, a performance audit (LCP from about 3.5 s to under 0.3 s), restoring the immersive feel inside the shop, and an automated accessibility fix pass. This is what `main` contains.
+4. **Firebase decision (12-04).** The owner asked whether to use Firebase for authentication, storage and the database, then asked for Firebase "through all the website". The assistant asked questions; the owner answered: email and password; guest checkout stays; products in Firestore; the paid-plan question for photo storage is still open. The owner then asked for the **entire implementation done professionally, integrated, tested and working**, and asked to confirm what happens to existing data (section 4). They will provide keys after the code side is complete. They also asked: *"did u complete al fucntly or step by step u r doing then test then next? first tel me this then u can contune"*; the answer was step by step, each step tested.
+5. **Firebase implementation (12-04 to 12-05).** In order: foundation and login → catalogue and settings → orders, stock, coupons → reviews, wishlist, newsletter, contact and the admin screens → final verification → pushed to the new branch (section 3.3).
+6. **"Is the whole website dynamic?" (12-05).** The owner asked whether everything is handled by the admin, whether what visitors search is stored and shown to the admin, whether anything is still static, and about payment. The assistant answered honestly and built what was missing: **Searches**, **Pages and text**, **Categories**, **Collections** (sections 6.7 to 6.9). It explained what stays in code and that payment needs a provider (section 15).
+7. **Final verification and this handoff (12-05 to 12-06).** 156 API tests, browser suites on a production build, axe on 80 pages, the demo regression, and the browser test scripts were copied into the repo (`scripts/browser/`) so the next person can rerun them.
+
+### 5.2 Owner messages that shaped the work (verbatim, informal English)
+
+* The big brief (12-04): a **frontend-only** e-commerce build (no backend then).
+* *"So, should we use Firebase for authentication, storage, and the database as well? ..."* and *"i want firebase to be implemented through al website do u have any question about it then telll?"*
+* *"Please handle the entire implementation professionally, including all required functionality, not just the code. Make sure everything is properly integrated, tested, and working as expected. Also, please confirm whether you will migrate the existing data to Firebase as part of this process. i will provide keys or any thing of firebase once the code sidde is complete"*
+* *"just dont push changes except do everything u r doing"* → *"go ahead of what u r doing just don tpush"* → *"like psuh al changes to new branch not merge with main"*
+* *"did whole website becomd dynamic and now evrything is handled by admin also what user search does that also store in db and admin? if these are not then do also al things ahve to ebocme dynamic and evrything whch is website all fucntly should be wokring not a single static i juust or what about payment"*
+* *"now read deeply what u did in overal project and what is pending what nextsteps so when i give to another llm he will knew everystep we did in this project and whats pending al put it in one file ... al about branches knowlwedg in it in that file also"* → **this file**.
+
+---
+
+## 6. Architecture
+
+### 6.1 The picture
+
+```text
+Browser (React, Zustand)                         Server (Next route handlers, Node 22 on Vercel)              Firebase
+-------------------------                        ------------------------------------------------              --------
+pages (server components) --- getCatalog() ----> src/server/catalog.ts  (unstable_cache, tag "catalog") -----> Firestore
+root layout --> ShopDataProvider                 src/server/settings.ts / categories.ts / collections.ts /
+  (products, categories, settings, links)          content.ts / reviews.ts   (each cached with its own tag)
+useAccount(), service layer, liveApi ----fetch--> src/app/api/**/route.ts                                      Auth (Identity Toolkit
+  (cookie tt_session is HttpOnly)                   handle()/adminHandle(): backend on? same origin?            REST for passwords,
+                                                    rate limit -> zod body -> requireUser/requireAdmin           Admin SDK for the rest)
+                                                    -> src/server/*.ts (the only code that touches Firebase)    Storage (photos, optional)
+```
+
+### 6.2 Mode switch and the client side
+
+* `isBackendConfigured()` (server) decides the mode. The root layout renders `BackendProvider live={...}`; client code reads it with `useBackendLive()`.
+* `src/lib/commerce/registry.ts` holds what the client needs outside React: `clientIsLive()`, `clientCatalog()`, `clientSettings()`.
+* `ShopDataProvider` (file `src/components/backend/CatalogProvider.tsx`) receives products, categories, settings and the footer/link content from the server layout and exposes `useCatalog()`, `useSettings()`, `useSiteLinks()`. In live mode the whole catalogue (small `ProductSummary` objects) ships with each hard page load (about +15 KB gzipped for 97 toys). Long copy (`ProductDetail`) is only on product pages.
+* `useAccount()` (`src/lib/account/useAccount.ts`) is the one facade for the signed-in person: demo store or live session. `SessionBootstrap` asks `/api/auth/me` **only when the hint cookie `tt_auth=1` exists**, so anonymous visitors cause no request.
+* `src/lib/services/index.ts` is the **service layer**. Every write the storefront makes (place order, cancel, review, newsletter, track...) goes through it. Demo: acts on Zustand stores with simulated delays. Live: `fetch` to `/api/...`. Its header comment still says "frontend demo implementation": the live bodies were added later, same signatures.
+* `src/lib/admin/liveApi.ts` is the admin screens' API client; `src/components/admin/live/*` are the live-mode admin screens (`LiveXxx`), `src/components/admin/AdminXxx.tsx` choose between demo and live.
+* `WishlistSync` merges a visitor's browser wishlist into their account on login and keeps it in `users/{uid}.wishlist`. `DemoDataBootstrap` seeds demo orders and customers in demo mode only.
+* Persisted browser keys (demo mode and some live conveniences): `toytale-account-v1`, `toytale-admin-v1`, `toytale-cart-v3`, `toytale-orders-v1`, `toytale-wishlist-v1`, `toytale-compare-v1`, `toytale-recent-v1`, `toytale-newsletter-v1`.
+
+### 6.3 Server building blocks (`src/server`)
+
+| File | Job |
+| --- | --- |
+| `firebase/config.ts` | Reads the variables, says whether the backend is on, finds the emulators. |
+| `firebase/admin.ts` | Lazy Admin SDK handles: `db()`, `adminAuth()`, `storageBucket()`. |
+| `firebase/identity.ts` | The Identity Toolkit REST calls that need the Web API key (`FIREBASE_API_KEY`): sign in with a password or custom token, send password-reset and verification emails, apply or check those codes. Everything else about accounts goes through the Admin SDK. |
+| `http.ts` | `ApiError`, `ok()` (always `Cache-Control: no-store`), `readBody(req, zodSchema)`, `assertSameOrigin`, `clientIp`, `handle()`, `errorResponse()`. |
+| `admin-route.ts` | `adminHandle()` = `handle()` + `requireAdmin()`. |
+| `session.ts` | Session cookie `tt_session` (HttpOnly, Lax, up to `SESSION_DAYS`, max 14) and hint cookie `tt_auth=1`; `currentUser`, `requireUser`, `requireAdmin`; `roleFor`. |
+| `rate-limit.ts` | Firestore-backed counters (`rateLimits`), `enforceLimit(req, action, limit, windowSeconds, message, extraKey?)`. **Fails open** if the counter store is down. |
+| `cache.ts` | `CACHE_SECONDS = 300` for all `unstable_cache` reads. |
+| `catalog.ts`, `product-admin.ts` | Products: read (cached) and admin writes, SKU counter, slug uniqueness, picture rules. |
+| `categories.ts`, `collections.ts`, `content.ts`, `settings.ts` | "Code defaults plus saved overrides" (6.8) and settings. |
+| `orders.ts`, `coupons.ts` | Orders and coupons. |
+| `reviews.ts`, `community.ts`, `users.ts` | Reviews and ratings; newsletter and messages; profiles and wishlist. |
+| `searches.ts`, `csv.ts` | Search tracking; CSV export with spreadsheet-formula protection. |
+| `seed.ts` | The import of the starter data (safe to repeat). |
+| `storage.ts` | Product photos in Firebase Storage (checks the real file type from its first bytes). |
+| `notify.ts` | The optional new-order webhook. |
+
+**Request contract.** Success: the route's JSON, `Cache-Control: no-store`. Failure: `{ "error": { "code", "message", "fields?" } }` with an HTTP status; `fields` maps a form field (or `form`) to a message so forms can show errors beside inputs. `retryAfter` becomes a `Retry-After` header. Unexpected errors are logged in full (Vercel, Logs) and only a friendly line reaches the browser. gRPC codes 5/7/16 and some auth setup errors become a friendly 503 that tells the owner to check that Firestore was created in the same project as the key.
+
+**Same-origin protection.** Any request other than GET/HEAD must have `Sec-Fetch-Site: same-origin|none` or an `Origin` whose host equals the request host, otherwise 403 `cross-site`.
+
+**Roles.** `roleFor(email, emailVerified, claims)`: admin if the custom claim `admin: true` is set **or** the email is verified **and** in `ADMIN_EMAILS`. There is no UI to set the claim. `requireUser`/`requireAdmin` call `verifySessionCookie(..., checkRevoked = true)`, so a password change or "sign out everywhere" ends sessions immediately.
+
+**Rate limits** (the key is `action:client IP`, plus the account or user where marked): login 20/10 min, and 8/10 min per account · register 8/h · forgot 6/h · verify-email 4/h per user · change-password 8/h per user · delete-account 5/h per user · order 25/h · track 15/10 min · coupon check 40/10 min · review 8/h · newsletter 10/h · contact 8/h · cancel 20/h · upload 120/h per admin · search-log 60/10 min. Optional: a Firestore TTL policy on `rateLimits.expiresAt` deletes old counters.
+
+### 6.4 Caching
+
+All reads use `unstable_cache` with a tag and `revalidate: 300` (a safety net for edits made by hand in the Firebase console). Admin writes call `revalidateTag(tag, { expire: 0 })`, so the shop changes at once.
+
+| Tag | Module | Holds | Refreshed when |
+| --- | --- | --- | --- |
+| `catalog` | `catalog.ts` | product docs, merged with categories and collections by `getCatalog()` | `revalidateCatalog()`: product changes, import, an order placed or cancelled (stock), review moderation and sample-content removal (ratings), a store-settings save, coupon changes |
+| `coupons` | `catalog.ts` (`revalidateCatalog()` refreshes it together with `catalog`) | public coupon list | same moments as `catalog` |
+| `settings` | `settings.ts` | `settings/store` | settings save, sample-content removal, import |
+| `reviews` | `reviews.ts` | approved reviews per product | approve, hide, delete |
+| `content` | `content.ts` | saved page-text docs | save, reset |
+| `categories` | `categories.ts` | saved categories and their order | any category change |
+| `collections` | `collections.ts` | saved collections and their order | any collection change |
+
+`next start` also keeps its data cache on disk (`.next/cache/fetch-cache`); delete it between test runs (section 13).
+
+### 6.5 Orders (the most important flow)
+
+* **Placing.** `POST /api/orders` (guests and signed-in people) → rate limit → zod `placeOrderSchema` (`lines` of productId, optional variantId and quantity, at most 30 lines; `couponCode`; `delivery` standard or express; `paymentMethod` cod or bank-transfer; `customer` name, email and Pakistani mobile; `shipping` with a Pakistani province, optional `billing`; `giftNote`; `notes`; `requestId`; `expectedTotal`) → `placeOrder()` runs **one Firestore transaction** that: reads every product doc, re-prices each line with the shared pure functions in `src/lib/commerce/pricing.ts`, checks stock (per product **and** per option/variant), validates the coupon (active, minimum, categories, expiry, `usageCount < usageLimit`) and increments its count, compares the total with `expectedTotal` (**409 `price-changed`** if the shop's price moved since the cart was priced), takes the stock, takes the next number from `counters/orders`, and writes the order.
+* **Idempotent.** The order document id is `o<requestId without dashes>`, so a double click or retry places one order.
+* **Numbers.** `FIRST_STOREFRONT_ORDER_NUMBER = 100240`, so the first live order is `TT-100241`.
+* **Payment methods.** `cod` and `bank-transfer`. In live mode bank transfer is refused while the bank details are still the sample ones (`bankTransferEnabled`). COD starts `unpaid`; bank transfer starts `awaiting-transfer`.
+* **Statuses.** `pending → confirmed → packed → shipped → out-for-delivery → delivered`, or `cancelled`. Payment statuses: `unpaid`, `awaiting-transfer`, `paid`, `refunded`. The admin moves the status (`PATCH /api/admin/orders/[id]`); when a COD order is marked delivered it becomes `paid`.
+* **Cancelling.** Allowed only while `pending` or `confirmed` (`isCancellable`). The transaction puts the stock back **once** (`stockRestored`) and adds a timeline entry. The signed-in owner can cancel; a guest proves it with the email or mobile used at checkout. The admin can cancel too.
+* **Reading.** The owner (by `uid`, or by verified email) sees their orders; a guest tracks by number plus email or mobile (a wrong number and a wrong contact look the same). The admin lists the newest 500.
+* **Alerts.** If `ORDER_WEBHOOK_URL` is set, each new order is posted as JSON (with a ready-written `text` line for Slack-style hooks) through `after()`, so a failing webhook never affects the customer.
+* **Not here:** online payment, customer emails, invoices, courier integration, partial cancellation, refunds.
+
+### 6.6 Search tracking
+
+* The shop search (header box, `/search`, shop page) logs **committed** searches only: Enter, picking a suggestion, or landing with `?q=`. Not every keystroke. `src/lib/commerce/trackSearch.ts` sends `POST /api/search/log` and dedupes per browser session.
+* `normaliseTerm` refuses anything that looks personal: emails, links, numbers with 6+ digits, too short, longer than 60 characters.
+* Stored as `searches/{sha256 of the term, first 24 chars}`: `term`, `count`, `noResults` (how many found nothing), `lastResults`, `lastAt`, and a daily map `{ "YYYY-MM-DD": { n, none } }`. **No visitor data is kept.**
+* Admin → Searches shows top searches, "Found nothing" (the toys to add), a date range, per-word delete, clear all (asks first), and a **CSV export** (formula-injection safe, `src/server/csv.ts`).
+
+### 6.7 Page text ("content") system
+
+* Keys (`CONTENT_KEYS` in `src/data/content.ts`): `hero`, `featured`, `links`, `faq`, `policy-shipping`, `policy-returns`, `policy-privacy`, `policy-terms`.
+* **Defaults live in code** (`src/data/content-defaults.ts`). The owner's edits are saved in `content/{key}` and override them. Nothing is stored until the owner changes something; **Reset** deletes the document. A damaged saved document is ignored with a log line, never breaks a page.
+* **Tokens.** Text may contain `{{placeholders}}` filled from the settings: `storeName`, `email`, `hours`, `whatsapp`, `returnDays`, `freeOver`, `freeOverClause`, `standardName`, `standardFee`, `standardDays`, `expressName`, `expressFee`, `expressDays`, `expressCities`, `expressAvailability`, `deliveryTimes`, `deliveryPrices`, `deliveryList`, `paymentNames`, `paymentNamesOr`, `paymentList`, `bankTransferHow` (`contentTokens(settings, live)`). A FAQ answer that is empty after filling is hidden.
+* **Rich text** (`src/lib/richtext.ts`, `src/components/ui/RichText.tsx`) is a deliberately small subset: paragraphs, `- ` bullets, `**bold**`, `[text](link)`. Links may only be `http(s)`, `mailto`, `tel`, `/...` or `#...`. **Never raw HTML.**
+* Policy pages are 12-line wrappers around `PolicyFromContent`. The footer text, links and payment chips come from the same system plus `socialLinks(settings)`.
+* Editors: `src/components/admin/live/LiveContent.tsx` and `live/content/*`. `src/data/faq.ts` was deleted (moved into the defaults).
+
+### 6.8 Categories and collections ("code defaults plus saved overrides")
+
+* The 20 categories (`src/data/catalog/categories.ts`) and 7 collections (`collections.ts`) ship in code. The owner's edits live in Firestore (`categories/{id}`, `collections/{id}`): an edited copy of a shipped one, or a new one (`custom: true`). A document named `_order` holds the order.
+* Hiding: a hidden **category** id is listed in `settings.hiddenCategories`; a hidden **collection** has `hidden: true` in its document. Hidden things disappear from menus and the shop; toys stay on sale.
+* Deleting: a custom one is deleted; a shipped one cannot be deleted, only hidden or "put back to normal" (its saved doc is removed). A category cannot be deleted while toys use it; the six **story toys** (Characters, Play Room, Picture Book) can be edited but never hidden or deleted.
+* IDs are web addresses: `^[a-z0-9]+(?:-[a-z0-9]+)*$`. Pictures are chosen from the drawn art kinds that exist (`ART_KINDS`) and palettes (`PAL`); new pictures need a developer.
+* `getCatalog()` loads products, categories and collections together and attaches each product's `collections`. `CategoryId` is now a `string`, not a union; use `categoryById` / `collectionById`.
+* A circular import (catalog ↔ categories ↔ settings) was broken with `src/server/cache.ts`; the categories module counts toys by reading `products` directly.
+
+### 6.9 Settings
+
+`settings/store` (`StoreSettings` in `src/data/settings.ts`): `name`, `email`, `whatsappNumber`, `hours`, `freeShippingThreshold`, `returnWindowDays`, `bank {bankName, accountTitle, accountNumber, iban}`, `delivery[]` (standard and express: label, eta, fee, `freeOver`), `expressCities[]`, `social {instagram, facebook, tiktok, youtube, pinterest}` (https only), `hiddenCategories[]`, `sampleContent` (true until "Remove the sample content"), `policiesReviewed`. `mergeSettings` puts saved values over defaults so a missing field never breaks a page. Defaults are the sample values in `src/data/store.ts`.
+
+### 6.10 Reviews and ratings
+
+Customers post reviews (`POST /api/reviews`, rate limited); they start `pending` and only show after the admin approves them. A review from a signed-in buyer with a **delivered** order for that toy gets the "verified" label. Approved reviews drive the toy's star rating and count (`ratingReal` marks products whose numbers are real, not the starter sample). "Remove the sample content" clears the made-up ratings, sample reviews and testimonials; real reviews are never touched.
+
+### 6.11 Coupons
+
+`coupons/{CODE}` (upper case): `type` (`percent`, `fixed`, `free-shipping`), `value`, `minSubtotal`, `maxDiscount`, `categories[]`, `active`, `usageLimit`, `usageCount`, `expiresAt`. The shop checks them on `GET /api/coupons/[code]` (rate limited) and the order transaction re-checks and increments the count.
+
+### 6.12 Photos
+
+`POST /api/admin/upload` (admin only, rate limited) stores a product picture in Firebase Storage and returns a download link (`firebasestorage.googleapis.com/v0/b/<bucket>/o/...?alt=media&token=...`). JPEG, PNG or WebP only, at most 4 MB (Vercel's request limit is 4.5 MB), and the first bytes must really match the type. `next.config.ts` only lets Next's image service optimise that project's bucket (`FIREBASE_STORAGE_BUCKET`) and, while developing, the local emulator. Product pictures may only be the site's own `/images/...` or that bucket. Disabled in the UI until `FIREBASE_STORAGE_BUCKET` is set.
+
+### 6.13 Security summary
+
+Rules deny all direct access; every write passes `handle`; same-origin check; zod validation everywhere; rate limits; admin re-checked on every request; sessions revocable; passwords never touch the server's storage (Identity Toolkit); security headers in `next.config.ts` (`nosniff`, referrer policy, `X-Frame-Options: SAMEORIGIN`, a restrictive `Permissions-Policy`). **No Content-Security-Policy yet** (on purpose; add one with nonces when a payment provider is connected).
+
+---
+
+## 7. Data model (Firestore)
+
+| Collection | Doc id | Main fields | Written by | Notes |
+| --- | --- | --- | --- | --- |
+| `products` | product id | `ProductDoc` (`src/data/catalog/doc.ts`): all product fields plus `slug`, `published`, `createdAt`, `sku` (`TT-1001...`), `stock`, `rating`, `reviews`, `pop`, `ratingReal`, `updatedAt` | import, admin CRUD, orders (stock), reviews (rating) | Hidden = `published: false`. |
+| `orders` | `o<requestId>` | `OrderDoc` (`server/orders.ts`): `number`, `numberValue`, `uid` or null, `emailKey`, items (with `variantId`), totals, address, `status`, `paymentStatus`, timeline, `stockRestored`, `updatedAt` | place, cancel, admin | Never deleted with an account. |
+| `users` | Firebase uid | `name`, `email`, `phone`, `newsletter`, `addresses[]`, `wishlist[]`, timestamps | register, account routes | Deleting an account deletes this doc, not the orders. |
+| `coupons` | `CODE` | see 6.11 | import, admin, orders | |
+| `settings` | `store` | `StoreSettings` | import, admin | One document. |
+| `reviews` | auto | `productId`, `uid?`, name, rating, text, `status` (`pending`, `approved` or `hidden`), `verified`, `createdAt` | reviews route, admin | |
+| `messages` | auto | the contact form | contact route | |
+| `newsletter` | sha256(email)[:32] | `email`, `subscribedAt`, `source` (`footer`/`account`) | newsletter, register | Doc id makes duplicates impossible. |
+| `categories` | id, plus `_order` | `CategoryDef` + `custom`, `updatedAt`; `_order = { ids[] }` | admin | Only saved when changed. |
+| `collections` | id, plus `_order` | `CollectionDef` + `custom`, `hidden`, `updatedAt`; `_order = { ids[] }` | admin | Only saved when changed. |
+| `content` | a content key | one document per part (shape per key in `src/data/content.ts`) | admin | Only saved when changed. |
+| `searches` | sha256(term)[:24] | `term`, `count`, `noResults`, `lastResults`, `lastAt`, `daily` | search log | No visitor data. |
+| `counters` | `orders`, `sku` | next numbers | orders, product admin | |
+| `rateLimits` | sha256(key)[:40] | `count`, `resetAt`, `expiresAt` (Timestamp) | rate limiter | Enable TTL on `expiresAt`. |
+| `meta` | `import` | `importedAt`, `by`, `samples`, `overwrite`, counts | import | |
+
+`firestore.rules` and `storage.rules` are `allow read, write: if false` (the Admin SDK ignores rules). `firestore.indexes.json` is empty: by reading, no query needs a composite index (they are equality filters or a range on the same field that is ordered). **The emulator does not enforce indexes, so this was not proven**; if Firestore ever reports a missing index, add it there.
+
+---
+
+## 8. API catalogue
+
+Guard legend: **public** = anyone (still same-origin and rate limited where noted); **user** = signed in; **admin** = `adminHandle`. When the backend is off every route answers 501 `backend-off` except where noted.
+
+| Route | Methods | Guard | Purpose |
+| --- | --- | --- | --- |
+| `/api/auth/register` | POST | public (8/h) | Create account, session, send verification email. |
+| `/api/auth/login` | POST | public (20/10 min, 8/10 min per account) | Sign in, set cookies. |
+| `/api/auth/logout` | POST | public | Clear cookies. |
+| `/api/auth/me` | GET | public | Current session or null. |
+| `/api/auth/forgot` | POST | public (6/h) | Password-reset email. |
+| `/api/auth/verify` | POST | user (4/h) | Resend verification email. |
+| `/api/account` | GET, PATCH, DELETE | user | Profile; update; delete account (orders kept). |
+| `/api/account/addresses` | PUT | user | Replace saved addresses. |
+| `/api/account/password` | POST | user (8/h) | Change password. |
+| `/api/account/wishlist` | GET, PUT | user | Read or replace the wishlist. |
+| `/api/catalog` | GET | public (works even when backend off) | Published products (CDN cache 30 s). |
+| `/api/coupons/[code]` | GET | public (40/10 min) | Check a code. |
+| `/api/orders` | POST, GET | POST public (25/h); GET user | Place an order; list my orders. |
+| `/api/orders/[id]` | GET | user | One of my orders. |
+| `/api/orders/[id]/cancel` | POST | owner or guest with contact (20/h) | Cancel while pending/confirmed. |
+| `/api/orders/track` | POST | public (15/10 min) | Find an order by number plus email or mobile. |
+| `/api/reviews` | POST | public/user (8/h) | Write a review (pending). |
+| `/api/newsletter` | POST | public (10/h) | Join the list. |
+| `/api/contact` | POST | public (8/h, honeypot) | Contact form; works in both modes (saved when live, forwarded to `CONTACT_WEBHOOK_URL` if set). |
+| `/api/search/log` | POST | public (60/10 min) | Count a committed search. |
+| `/api/admin/products`, `/[id]` | GET, POST / PUT, PATCH, DELETE | admin | Product CRUD, publish/unpublish, stock. |
+| `/api/admin/orders`, `/[id]` | GET / GET, PATCH | admin | List, read, move status and payment. |
+| `/api/admin/customers` | GET | admin | Accounts (newest 2000). |
+| `/api/admin/coupons`, `/[code]` | GET, POST / PATCH, DELETE | admin | Coupon CRUD. |
+| `/api/admin/reviews`, `/[id]` | GET / PATCH, DELETE | admin | Approve, hide, delete. |
+| `/api/admin/messages`, `/[id]` | GET / PATCH, DELETE | admin | Contact messages. |
+| `/api/admin/subscribers`, `/[id]` | GET / DELETE | admin | Mailing list. |
+| `/api/admin/searches`, `/[id]` | GET, DELETE / DELETE | admin | Search stats (or CSV), clear, remove a word. |
+| `/api/admin/categories`, `/[id]`, `/api/admin/category-order` | GET, POST / PUT, DELETE / PUT | admin | Categories. |
+| `/api/admin/collections`, `/[id]`, `/api/admin/collection-order` | GET, POST / PUT, DELETE / PUT | admin | Collections. |
+| `/api/admin/content`, `/[key]` | GET / PUT, DELETE | admin | Page text (save or reset a part). |
+| `/api/admin/settings` | GET, PUT | admin | Store settings. |
+| `/api/admin/import` | POST | admin | Import the starter toys, coupons and settings (safe to repeat). |
+| `/api/admin/sample-content` | POST | admin | Remove the made-up ratings, reviews and testimonials. |
+| `/api/admin/upload` | POST | admin (120/h) | Upload a product photo. |
+
+---
+
+## 9. Repository map and "where do I change X?"
+
+```text
+AGENTS.md                      Next.js 16 warning (managed block) + a pointer to this file
+HANDOFF.md                     this file
+README.md                      what the site is, demo vs connected, configuration, performance notes
+docs/FIREBASE_SETUP.md         the owner's click-by-click setup guide (A: project, B: variables, C: first run, D: extras)
+firebase.json, firestore.rules, firestore.indexes.json, storage.rules   emulator ports + deny-all rules
+next.config.ts                 security headers, image rules (incl. the Storage bucket), redirects
+scripts/backend/               run-tests.mjs + tests/*.test.mjs (156 API tests)
+scripts/browser/               Playwright suites, axe audits, runner scripts (see its README)
+public/images/                 the 9 product photographs
+src/app/(store)/               storefront routes     src/app/(admin)/admin/   admin routes (noindex)
+src/app/api/                   route handlers (section 8)
+src/app/sitemap.ts, robots.ts, opengraph-image.tsx, layout.tsx
+src/components/                shell, product, shop, storefront (home sections), cart, checkout, orders, account, admin (+ admin/live), home (story chapters), three, experiences, pages, ui, backend (providers)
+src/data/                      catalog (products, categories, collections, taxonomy), content (+ defaults), settings, store defaults, coupons, reviews, brand, nav, locations, stories
+src/lib/                       commerce (pricing, filters, search, orders, registry, trackSearch), services (service layer), admin (API client, stats), account, richtext, format (PKR), site
+src/server/                    everything that only runs on the server (6.3)
+src/store/                     Zustand stores (account, admin, cart, orders, live orders, session, shopper, UI)
+```
+
+**Cookbook:**
+
+| I want to... | Edit |
+| --- | --- |
+| Add a product field | `src/data/catalog/types.ts` (`ProductDef`), `doc.ts`, the zod schema in `server/product-admin.ts`, `components/admin/live/LiveProductDialog.tsx`, then `scripts/backend/tests/catalog.test.mjs` |
+| Add an admin-editable text | `CONTENT_KEYS` and types in `src/data/content.ts`, defaults in `content-defaults.ts`, schema in `server/content.ts`, an editor in `components/admin/live/content/`, and a page wrapper; add a test in `content.test.mjs` |
+| Add a store setting | `src/data/settings.ts` (type, default, `mergeSettings`), the schema in `server/settings.ts`, `LiveSettings.tsx`, and a test |
+| Add an API route | Wrap with `handle`/`adminHandle`, validate with `readBody(req, zod)`, add `enforceLimit` if public, add the route to a test file |
+| Add an order status or a payment method | `src/lib/commerce/orders.ts`, `PAYMENT_METHODS` in `src/data/store.ts`, `server/orders.ts`, `AdminOrderDetail.tsx`, `OrderParts.tsx`, tests (see 15.B) |
+| Change delivery or fee rules | `src/lib/commerce/pricing.ts` (shared by cart and server), then `orders.test.mjs` |
+| Change footer/policy wording defaults | `src/data/content-defaults.ts` |
+| Change the drawn art or 3D | `src/components/product/art`, `src/components/three` (code only) |
+
+---
+
+## 10. Environment variables
+
+All optional. With none set the site is the demo. Full explanation: `.env.example` and `docs/FIREBASE_SETUP.md` (Reference).
+
+| Variable | Needed for | Secret? |
+| --- | --- | --- |
+| `FIREBASE_SERVICE_ACCOUNT` | Turns the backend on. The whole service-account JSON (or base64 of it). Alternative: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`. | **Yes** |
+| `FIREBASE_API_KEY` | Checking passwords (the project's Web API key). Both this and the service account are required. | No, but server-only |
+| `ADMIN_EMAILS` | Comma-separated emails allowed into `/admin` (must also be verified). | No |
+| `FIREBASE_STORAGE_BUCKET` | Photo upload. Needs Blaze. | No |
+| `ORDER_WEBHOOK_URL` | Posts each new order as JSON. | Treat as secret |
+| `CONTACT_WEBHOOK_URL` | Forwards contact messages. | Treat as secret |
+| `SESSION_DAYS` | Login length, 1 to 14 (default 14). | No |
+| `NEXT_PUBLIC_SITE_URL` | The public address (sitemap, canonical, share image). Leave unset on Vercel until a custom domain exists. | No |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | The starting WhatsApp number (digits with country code, the default in `src/data/store.ts`) until the owner saves their own in Settings. | No |
+| Emulators: `FIREBASE_AUTH_EMULATOR_HOST`, `FIRESTORE_EMULATOR_HOST`, `FIREBASE_STORAGE_EMULATOR_HOST`, `GCLOUD_PROJECT` | Local testing only. Never set on Vercel. | n/a |
+
+---
+
+## 11. Running things locally
+
+```bash
+npm install
+npm run dev                  # the demo on http://localhost:3000 (no variables)
+npm run build && npm start
+npm run typecheck            # tsc --noEmit
+npm run lint                 # eslint (scripts/browser/** is ignored)
+npm run emulators            # Auth 9099, Firestore 8080, Storage 9199, project demo-toytale (needs Java 21+)
+npm run test:backend         # starts the emulators, runs the 156 API tests, stops them
+```
+
+The live site against the emulators (the emulators must be running):
+
+```bash
+FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 \
+FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 GCLOUD_PROJECT=demo-toytale \
+FIREBASE_API_KEY=emulator-key ADMIN_EMAILS=admin@toytale.test \
+FIREBASE_STORAGE_BUCKET=demo-toytale.appspot.com npm run dev
+```
+
+Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh`, `backend-tests.sh`, `live-dev.sh`, `prod-live.sh`, `demo-regression.sh`). See `scripts/browser/README.md`.
+
+---
+
+## 12. Testing
+
+### 12.1 What exists
+
+| Layer | Where | How to run | Size |
+| --- | --- | --- | --- |
+| **API tests** (Node's built-in runner, real HTTP against `next dev` on `:3399` + emulators) | `scripts/backend/tests/*.test.mjs`, started by `scripts/backend/run-tests.mjs` (concurrency 1, wipes `.next/dev/cache` first) | `npm run test:backend` | **156 tests**: auth 24, catalog 27, categories 14, collections 17, community 14, content 20, orders 25, rules 6, searches 9 |
+| **Live browser suites** (Playwright, Chromium) | `scripts/browser/fb-ui-*.cjs` | `scripts/browser/run/prod-live.sh` (production build, about 25 min) or one by hand | auth 21, admin 24, shop 23, community 12, search 11, content 15, categories 11, collections 9 (each also checks "no console errors") |
+| **Accessibility** (axe-core, WCAG 2 A/AA + best practice) | `axe-live.cjs` (live), `axe.cjs` (demo) | `node axe-live.cjs [--mobile]` | about 40 pages per run: every admin screen and dialog, customer pages, public pages |
+| **Demo-mode flows** | `flow1/2/3.cjs`, `feel.cjs`, `storymode.cjs`, `drag.cjs` | `scripts/browser/run/demo-regression.sh` (production build without Firebase, about 10 min) | purchase flow, demo admin, search/filters/compare/quick look, motion, story mode, drag-to-cart |
+| Old audit helpers | `crawl.cjs`, `audit.cjs`, `clipaudit.cjs`, `cls.cjs` | by hand | routes, overlaps, clipped text, layout shift |
+
+`rules.test.mjs` checks that the deny-all rules really refuse direct reads and writes to Firestore and Storage (a stranger and a signed-in customer alike), and that a photo can be viewed only through its own link. `orders.test.mjs` includes concurrency (the last unit cannot be bought twice), price-changed 409, idempotent retries, stock restore, coupon limits, and the order webhook (it listens on `:3398`).
+
+### 12.2 Last results (and what they do and do not prove)
+
+* **API tests: 156/156 passed** on the emulators (last full run on 2026-12-05, after collections).
+* **Live browser suites on a production build: 104 of 105 checks passed** (the seven suites other than `fb-ui-auth`: admin, shop, community, search, content, categories, collections). `fb-ui-auth` passed on a production build in the first Firebase pass and 21/21 on a dev server on 2026-12-06; `run/prod-live.sh` now runs it first, but that exact combined run has **not** been repeated. The one failure was a timing flake (a fixed 1.2 s pause too short on a busy machine) in `fb-ui-search`; the script now waits for the row to disappear and passed **11/11** again on 2026-12-06. A separate flake in the community suite (wishlist on a second device) passed 4/4 on repeat and the script now waits until the wishlist is really saved in Firestore.
+* **Accessibility:** axe on about 80 pages (desktop and mobile), clean after the fixes in section 5.
+* **Demo regression:** passed on a production build with no Firebase variables.
+* **Repo copies of the browser scripts** were smoke-run on 2026-12-06 from `scripts/browser/` against a dev server: `fb-ui-search` 11/11, `fb-ui-collections` 9/9, `fb-ui-auth` 21/21, no console errors.
+* **Typecheck and lint** (2026-12-06, just before the handoff commit): `tsc --noEmit -p .` and `eslint src scripts` both finished with exit code 0 and no messages.
+
+**What this does NOT prove:** nothing was run against a real Firebase project; the emulators do not enforce indexes, quotas or real email delivery; human screen-reader testing was never done (only axe); no load testing.
+
+---
+
+## 13. Environment and tooling gotchas
+
+The assistant's container is ephemeral and restarts: emulators and dev servers die (restart them; `npx firebase-tools@15` re-download can take more than 2 minutes), and tool calls time out at 120 s, so run long things in the background and watch them. Other lessons:
+
+* `ss` is not installed; use `lsof` or `(echo > /dev/tcp/127.0.0.1/PORT)` to test a port.
+* `next start` keeps its data cache in `.next/cache/fetch-cache`; delete it between production runs or "before the import" checks see the previous run's products. A corrupted `.next/dev/cache` makes `next dev` reload forever; delete the folder.
+* A Playwright screenshot adds `caret-color: transparent` to fields, which causes a React hydration mismatch if taken before the page has hydrated; wait about 2 s first.
+* A controlled switch does not change state the instant it is clicked; use `click({ force: true })` and wait for the new label (`check()`/`uncheck()` fail).
+* `getByLabel("Search 8")` also matches buttons whose `aria-label` contains the text; use `{ exact: true }`.
+* `waitForURL("**/admin")` matches `/login?next=/admin`; test `pathname` in a function instead.
+* **A fixed pause is a flake.** Wait for the thing itself.
+* In dev, React logs "Encountered a script tag while rendering React component" on a client-rendered 404. Harmless; the scripts filter it.
+* Each live suite **wipes the emulators' Auth and Firestore data** and builds its own admin (`admin@toytale.test`, password `owner password 2026`). Never run two at the same time.
+* `.next/dev/cache` is wiped by `run-tests.mjs` on purpose.
+
+---
+
+## 14. Done / pending board
+
+| # | Item | State |
+| --- | --- | --- |
+| 1-17 | Storybook redesign, Toy Box, 3D, home journey, inner pages, QA, Vercel readiness, design system | Done |
+| 18-31 | E-commerce frontend (catalogue, commerce logic, shell, shop, product, home, cart/checkout, accounts, info pages, admin UI, SEO, QA) | Done |
+| 32-36 | Hero redesign, About story mode, performance audit, final QA, immersive shop | Done |
+| 37-42 | Firebase 1 to 6: foundation, login, catalogue, orders/stock/coupons, reviews/wishlist/newsletter/contact/admin, final checks, new branch | Done |
+| 43-45 | Catalogue refactor, settings everywhere, admin live UI | Done |
+| 46 | Search tracking and Admin → Searches | Done |
+| 47 | Admin-editable page text and social links | Done |
+| 48 | Admin-managed categories | Done |
+| 50 | Admin-managed collections | Done |
+| 52 | Final verification (156 API tests, browser suites, axe, demo regression) | Done |
+| 53 | This handoff file, browser scripts in the repo, README fixes | Done in the handoff commit |
+| **49** | **Online payment** | **Pending: needs the owner to choose a provider** |
+| **51** | **Admin-written play guides** | **Pending: optional, offered, not requested** |
+| new | Real Firebase project, variables in Vercel, first real run | Pending: owner, then verification |
+| new | Customer emails (order confirmation, shipped) | Pending: needs an email provider |
+| new | Owner's content work: real photos, bank details, policies, remove sample content | Pending: owner |
+| new | Merge into `main` and production go-live | Pending: only when the owner says |
+
+---
+
+## 15. Pending work in detail, and next steps
+
+Order of work I recommend. Items marked **(owner)** need the owner first.
+
+### A. Go live with Firebase (owner, then a verification pass)
+
+**A1. (owner) Create the Firebase project** following `docs/FIREBASE_SETUP.md` Parts A and B: Authentication (Email/Password), Firestore (choose a region near Pakistan), a service-account key, the Web API key; set `FIREBASE_SERVICE_ACCOUNT`, `FIREBASE_API_KEY`, `ADMIN_EMAILS` (and optionally the others) in Vercel for **Production and Preview**, then redeploy. Optional: pay-as-you-go plan plus `FIREBASE_STORAGE_BUCKET` for photos.
+
+**A2. First real-project verification (the assistant, on a Preview deployment).** Expected risk areas, because only emulators were used:
+
+* Identity Toolkit calls (sign up, sign in, reset, verify, change password) with the real Web API key and the Email/Password provider switched on.
+* Real verification and reset **emails** (spam folder; Firebase templates); the owner's address must be verified before `/admin` opens.
+* Session cookies on the real domain (Secure flag, `SESSION_DAYS`).
+* The first **import** of 97 toys and the order transaction under real latency (contention, retries).
+* Photo upload: the download link format and that `next/image` accepts the real bucket address (`next.config.ts` remotePatterns).
+* `revalidateTag` across Vercel instances (admin edits appear on the shop at once).
+* Missing-index errors (section 7); add what Firestore asks for.
+* `after()` webhook delivery on serverless.
+* Run checklist 20.1. Fix what breaks, with a test where possible, and update this file.
+
+**A3. (owner) Fill the shop:** Admin → Settings (email, WhatsApp, hours, delivery fees, free-delivery limit, return window, **real bank details**, social links); review and edit the four policy pages in Pages and text, then tick "reviewed"; real product photos and descriptions; real certifications only where papers exist; **Remove the sample content** when ready; place a test COD order and move it through the steps.
+
+**A4. Ops hardening (suggestions, not yet requested):** enable a Firestore TTL policy on `rateLimits.expiresAt`; schedule Firestore backups (export); watch Vercel Logs (search for `[`); set `NEXT_PUBLIC_SITE_URL` when a custom domain exists.
+
+### B. Online payment (blocked on the owner's choice)
+
+Today: cash on delivery and bank transfer only; no gateway is pretended. The owner has **not** said which provider. Names that appear in vendor guides for Pakistan (not verified by us, and these are vendor blogs): Safepay, PayFast, JazzCash, Easypaisa. Sources read: `https://www.payoneer.com/resources/business/guide-to-payment-gateways-in-pakistan/` and `https://www.xstak.com/blog/payment-gateways-in-pakistan`. Check the provider's own current documentation before building.
+
+What the owner must do: choose a provider, open a **merchant account**, get **sandbox keys first**, and put keys into Vercel (never chat).
+
+Suggested design (adapt to the provider's API):
+
+1. Add a payment method id (for example `card`) to `PAYMENT_METHODS` in `src/data/store.ts` and to `placeOrderSchema`; hide it unless the provider keys exist (like `bankTransferEnabled`).
+2. `POST /api/orders` creates the order as `pending` with payment `unpaid`, takes stock (as today), then creates the provider's checkout session and returns its URL; the customer is redirected.
+3. A provider **webhook route** (for example `POST /api/payments/<provider>/webhook`) that **verifies the signature**, is **idempotent**, and sets `paymentStatus = paid` (and the order `confirmed`). Never trust the browser's return page for payment truth.
+4. **Unpaid expiry:** online orders that are never paid must be cancelled and their stock restored after a time limit (Vercel Cron or a scheduled job calling an authenticated route). Cancel flow must also handle refunds (`paymentStatus: refunded` already exists).
+5. Add a `Content-Security-Policy` (with nonces) in `next.config.ts` when the provider's script or iframe is allowed (a comment there says so).
+6. Tests: signature rejection, replayed webhook, double webhook, expired payment, stock restore, price-changed; add a browser test against the provider's sandbox if it has one. Update `docs/FIREBASE_SETUP.md`, README, and `contentTokens` (`paymentNames`, `paymentList`) so the policy text mentions the new method.
+
+### C. Customer emails (needs an email provider)
+
+Firebase sends only the sign-up verification and password-reset emails. Order confirmation, "shipped" and "cancelled" emails to customers do **not** exist. `src/server/notify.ts` already posts new orders to `ORDER_WEBHOOK_URL`, which can drive the **owner's** alerts through Zapier/Make/Slack. For customer emails, pick a provider (the owner's choice), send from the server after the order is placed (inside `after()`), and never let a mail failure affect the order.
+
+### D. Admin-written play guides (optional; the owner has not asked to build it)
+
+`/stories` and `/stories/[slug]` render articles from `src/data/stories.ts` (blocks: `p`, `h2`, `list`, `quote`, `try`), tied to the six story toys' art. Plan: a `guides` collection with the same "code defaults plus saved overrides" pattern as categories, an editor reusing the rich-text subset and the block types, a new admin screen, tests, and sitemap entries. Offer it; do not start without a yes.
+
+### E. Things deliberately left in code (tell the owner what they are)
+
+About, Story, The Cast, The Play Room, Picture Book (words, drawings, 3D scenes); the layout and animation of every page; the drawn category and collection pictures; the wording of the cart, checkout, account and tracking screens. A developer changes them. If the owner wants any of them editable, treat each as a separate small project.
+
+### F. Ideas not yet requested (do not build unasked)
+
+Courier integration and tracking numbers; invoices or packing slips; a returns and refund workflow beyond "cancel before packed"; admin roles and an audit log; product CSV import; order export; per-city delivery fees; customer-facing back-in-stock alerts; CAPTCHA on the public forms; Firebase App Check; paging or a search index when the catalogue grows past a few hundred toys.
+
+---
+
+## 16. Known limitations and risks
+
+* **Never run on a real Firebase project.** See section 15.A2.
+* **No online payment** and **no customer emails** (above).
+* **The catalogue ships to the browser** on each hard page load (about +15 KB gzipped for 97 toys). Fine for hundreds of toys; for thousands it needs paging or a search service.
+* **Admin lists are capped** (orders 500, customers 2000, subscribers 5000, messages 500, reviews 500, searches by count 1000 and by recency 5000) and filtered in the browser. A very busy shop will outgrow them.
+* **One admin role.** No audit log; admin access comes from `ADMIN_EMAILS` (the `admin` custom claim also works but has no UI).
+* **Rate limiting fails open** if the counter store is unavailable (so customers are not blocked), and counters are per IP (shared networks share a budget).
+* **No CSP and no CAPTCHA** (the contact form has a honeypot only).
+* **Accessibility** was checked with automated tools and keyboard-friendly patterns, not with real assistive-technology testing.
+* **Stock model:** reserved at order time and restored on cancel; abandoned carts do not reserve stock.
+* **Delivery pricing** is a flat fee per delivery option plus a free-over threshold; no per-city or weight rules.
+* **Sample content** remains until the owner removes it; the UI says it is sample.
+* **Heavy pages:** the 3D pages are skipped on data-saver, 2G and low-memory devices (flat pictures instead); this is intended (`src/hooks/useWebGL.ts`).
+
+---
+
+## 17. Decisions log
+
+| Decision | Why | Where |
+| --- | --- | --- |
+| Firebase Admin SDK only, no client SDK, rules deny all | One trust boundary: every write is validated and rate limited on the server; prices and stock cannot be tampered with from a browser | `src/server/*`, `firestore.rules` |
+| Same code for demo and live, switched by environment variables | The owner can deploy before Firebase exists; the demo keeps working for design review | `isBackendConfigured()`, service layer |
+| Email + password only; guest checkout stays | The owner's choice (fewer steps for buyers in Pakistan) | `server/session.ts`, orders |
+| Session cookie (HttpOnly) plus a harmless hint cookie | No token in JavaScript; anonymous visitors cause no `/me` request | `session.ts` |
+| Admin = verified email in `ADMIN_EMAILS` (or custom claim) | No signup-as-owner takeover; simple for a non-developer | `roleFor` |
+| Orders priced and stocked in a Firestore transaction with `expectedTotal` and `requestId` | No overselling, no tampering, no double orders | `server/orders.ts` |
+| Code defaults plus saved overrides for categories, collections, page text | Nothing breaks if the database is empty or a document is damaged; "put back to normal" is trivial; the shop works before anything is saved | `server/categories.ts` etc. |
+| `unstable_cache` with tags and a 300 s safety net | Fast pages, instant refresh on admin saves, self-heal for console edits | `server/cache.ts` |
+| Rich text is a tiny safe subset, never HTML | Owner-edited text cannot inject scripts | `src/lib/richtext.ts` |
+| Search tracking stores only committed, non-personal terms | Useful for the owner, no privacy cost | `server/searches.ts` |
+| Bank transfer hidden in live mode until real bank details exist | Never show customers a made-up account | `bankTransferEnabled` |
+| Starter data imported on demand, never automatically | The owner decides when; re-import never undoes their edits | `server/seed.ts` |
+| Photos optional | Needs the paid Firebase plan; 9 photographed toys already ship in `/public/images` | `FIREBASE_STORAGE_BUCKET` |
+| No payment gateway pretended | No credentials exist; fake gateways would mislead customers | README, setup guide |
+| All Firebase work on a separate branch | Owner's instruction: do not touch `main` | section 3 |
+| Browser scripts copied into the repo | So the next person can rerun the 105 checks and the axe audit | `scripts/browser/` |
+
+---
+
+## 18. Open questions for the owner
+
+1. **Which payment provider** will you use (if any), and are you ready to open a merchant account and get sandbox keys? Until then the shop is cash on delivery and bank transfer only.
+2. **Do you want to upload product photos** (needs Google's pay-as-you-go plan)? If not, the 9 photographed toys keep their pictures and the rest use the drawn art.
+3. **Firebase project:** when you are ready, create it with `docs/FIREBASE_SETUP.md` and put the variables into Vercel. Tell the assistant when the Preview deployment is up so it can run the real-project verification (15.A2). Never paste keys into chat.
+4. **When should this branch be merged into `main`** and the shop go live? (Not before 15.A2 and 15.A3.)
+5. **Customer emails:** do you want order confirmation emails? If yes, which email service?
+6. **Play guides editor:** do you want the `/stories` articles editable from the admin, or leave them in code?
+7. **Policies:** shipping, returns, privacy and terms are written from your settings but are sample texts; someone responsible must review them before real orders.
+
+---
+
+## 19. Things that look like bugs but are not
+
+* In live mode, **bank transfer is missing at checkout** until real bank details are saved in Settings.
+* **Policy pages show a "sample policy" notice** until "policiesReviewed" is ticked in Settings.
+* The first live order is **TT-100241**, not TT-1.
+* A category or collection **you never changed is not in Firestore** (it lives in code). That is intended.
+* Hidden categories are stored in `settings.hiddenCategories`; hidden collections have `hidden: true` in their own document.
+* The six **story toys cannot be hidden or deleted** (they power the Characters, Play Room and Picture Book).
+* The footer, FAQ and policy pages contain **`{{placeholders}}`** in the saved text; they are filled at render time.
+* `firestore.indexes.json` is empty on purpose (section 7).
+* `src/lib/services/index.ts` still says "frontend demo implementation" in its header; the live branches exist further down.
+* In dev mode a **404 page logs a React "script tag" warning**; it is dev-only.
+* README's performance notes (static generation, the LCP numbers) were measured on the **demo** build. In live mode the same pages read tagged cached data and admin saves refresh them (tested on a production build with `next start`); live-mode speed on Vercel was not measured separately.
+* An edit made **by hand in the Firebase console** (not through the admin) shows on the shop within five minutes, not instantly (the 300 s safety net).
+
+---
+
+## 20. Checklists
+
+### 20.1 First real-project acceptance test (Preview deployment)
+
+1. Register with the owner's email, click the verification link, log in, open `/admin` (a customer account must see "no access").
+2. Admin → Products → **Import the starter toys**; confirm 97 toys, 4 coupons and settings appear; click import again and confirm nothing is undone.
+3. Settings: enter real bank details; confirm bank transfer appears at checkout.
+4. As a guest: add toys, apply `WELCOME10`, choose delivery, place a **cash-on-delivery** order; see the confirmation; track it by number plus email; cancel it; confirm stock is back.
+5. As a customer: register, place an order, see it under My orders, write a review, add a wishlist item and see it on a second device.
+6. Admin: move an order through every status (COD becomes paid at delivered), approve the review, see the rating change on the toy.
+7. Edit a toy's price in the admin while a cart holds it, then check out: expect the "price changed" message.
+8. Contact form and newsletter: confirm entries in Admin → Messages and Customers.
+9. Search some words (and one nonsense word): confirm Admin → Searches counts them and lists the nonsense under "Found nothing".
+10. Edit a policy sentence, a footer link, a category name and a collection; confirm the shop changes at once; use "put back to normal".
+11. If photos are on: upload a photo; confirm it shows on the shop at the right size.
+12. Check Vercel Logs for `[api]`, `[firebase]`, `[auth]` errors.
+
+### 20.2 Before every commit
+
+```bash
+npm run typecheck
+npm run lint
+npm run test:backend                       # 156 tests; needs Java + the emulator download once
+# if shared code or the browser changed: scripts/browser/run/demo-regression.sh and prod-live.sh
+git status                                 # nothing secret, no .env files
+git push -u origin claude/firebase-backend-179645964320645
+git ls-remote --heads origin               # your SHA is there; main is still 5eae415
+```
+
+### 20.3 Before merging into `main` (only when the owner says so)
+
+Checklist 20.1 passed on a Preview deployment · `npm run test:backend` green · a production build succeeds · the demo regression passes with no Firebase variables · the owner has completed 15.A3 · the owner has said "merge" in plain words · merge as a fast-forward (the history is linear) or a normal merge, **never force-push**.
+
+---
+
+## 21. Glossary
+
+* **Demo mode / live mode:** no Firebase variables / Firebase variables set.
+* **Emulators:** Firebase's local fake Auth, Firestore and Storage (project id `demo-toytale`), used for every test so far.
+* **Service layer:** `src/lib/services/index.ts`, the one place the storefront's writes go through.
+* **`handle` / `adminHandle`:** the wrappers every API route uses.
+* **Code defaults plus saved overrides:** shipped categories, collections and page text live in code; the owner's changes live in Firestore and win.
+* **Story toys:** the six toys behind Characters, Play Room and Picture Book.
+* **Sample content:** the starter shop's made-up ratings, reviews and testimonials, removable in one click.
+* **Branch of record:** `claude/firebase-backend-179645964320645`.

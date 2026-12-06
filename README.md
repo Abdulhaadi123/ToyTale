@@ -16,6 +16,10 @@ characters, a play room, and drag-a-toy-onto-the-cart-chest. The story itself li
 > Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Zustand · Framer Motion ·
 > GSAP + Lenis + React Three Fiber (all loaded after first paint)
 
+> **Taking over this project?** Read [`HANDOFF.md`](HANDOFF.md) first. It has the full history, the architecture, every
+> branch and the git rules, what is finished, what is pending (online payment, customer emails, play guides, the first run
+> on a real Firebase project) and the next steps.
+
 ## Run it
 
 ```bash
@@ -38,7 +42,7 @@ or deploy; see [Configuration](#configuration) for the optional ones.
 | **Account** | `/login` · `/register` · `/forgot-password` · `/account` (+ `/orders`, `/orders/[id]`, `/addresses`, `/settings`) |
 | **Information** | `/faq` · `/contact` · `/shipping` · `/returns` · `/privacy` · `/terms` |
 | **Brand & story** | `/about` · `/story` (the 7-chapter storybook) · `/characters` · `/world` · `/gallery` · `/stories` |
-| **Admin demo** | `/admin` · `/admin/orders` (+ detail) · `/admin/products` · `/admin/inventory` · `/admin/categories` · `/admin/customers` · `/admin/coupons` · `/admin/reviews` |
+| **Admin** | `/admin` · `/admin/orders` (+ detail) · `/admin/products` · `/admin/inventory` · `/admin/categories` · `/admin/collections` · `/admin/customers` · `/admin/coupons` · `/admin/reviews` · `/admin/messages` · `/admin/searches` · `/admin/content` (pages and text) · `/admin/settings` (an open demo until Firebase is connected) |
 
 Shop features: powerful filtering (category, age group, price range, brand, learning goal, skill,
 availability, rating, on sale), 7 sort orders, load-more pagination with the filters kept in the URL,
@@ -77,8 +81,9 @@ The site decides which mode it is in by itself: if the Firebase variables are se
   client by `ShopDataProvider`, so no catalogue is bundled into the browser.
 * **Pure rules** (`src/lib/commerce/pricing.ts`) are shared: the cart uses them for instant feedback and the server re-runs
   them on every order.
-* **Tests:** `npm run test:backend` starts the Firebase emulators and runs the API tests (auth, catalogue, orders, community,
-  security rules). No real Firebase project is needed.
+* **Tests:** `npm run test:backend` starts the Firebase emulators and runs the 156 API tests (auth, catalogue, orders,
+  community, categories, collections, page text, searches, security rules). No real Firebase project is needed.
+  `scripts/browser/` has the real-browser suites (Playwright) and the accessibility audit; see its README.
 
 ## Configuration
 
@@ -105,7 +110,7 @@ troubleshooting) is in **[`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md)**.
 - review the **shipping, returns, privacy and terms** text (they are written from your settings but marked as sample policies);
 - add **real product photographs** and descriptions, and real **certifications** only where you hold the paperwork;
 - use **Admin → Settings → Remove the sample content** to drop the made-up ratings, reviews and testimonials;
-- choose your **payment providers** (none are integrated) and set social profile URLs in `src/data/brand.ts` (empty on purpose, so nothing points at a wrong account).
+- choose your **payment providers** (none are integrated: only cash on delivery and bank transfer work today) and add your social profile links in **Admin → Settings** (empty on purpose, so nothing points at a wrong account).
 
 ## Deploy to Vercel
 
@@ -129,12 +134,14 @@ src/
     cart/ checkout/ orders/ account/ storefront/ (home sections) story/ admin/
     home/   the seven story chapters (used by /story)
     three/ experiences/ pages/ ui/
-  data/     catalog (starter products, categories, collections, taxonomy), store defaults, coupons, reviews, FAQ, brand copy
+  data/     catalog (starter products, categories, collections, taxonomy), store defaults, coupons, reviews, the default page text (content-defaults), brand copy
   lib/      commerce (pricing, filters, search, orders), services (demo + live order calls), admin (API client, stats), format (PKR)
   server/   everything that only runs on the server: Firebase Admin, sessions, catalogue, orders, coupons, reviews, settings
   store/    Zustand stores (cart, orders, account, admin, wishlist/compare/recent, UI)
 scripts/backend/   the API tests (they run against the Firebase emulators)
+scripts/browser/   Playwright browser suites, accessibility audits and runner scripts (see its README)
 docs/              FIREBASE_SETUP.md: the click-by-click setup guide
+HANDOFF.md         the full project handoff: history, architecture, branches, what is done and pending, next steps
 firestore.rules, storage.rules, firebase.json   security rules (deny all direct access) and emulator setup
 ```
 

@@ -45,3 +45,7 @@ next-env.d.ts
 *-debug.log
 /.firebase/
 /firebase-export-*/
+
+# screenshots made by the browser test scripts
+/scripts/browser/shots/*
+!/scripts/browser/shots/.gitkeep
