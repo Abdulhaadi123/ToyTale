@@ -147,6 +147,8 @@ export function contentTokens(s: StoreSettings, live: boolean): Record<string, s
     bankTransferHow: bank
       ? "Choose “Bank transfer” at checkout. You will see our account details and your order number to use as the reference. We confirm and pack the order once the transfer is received."
       : "",
+    // a refund sentence about bank-transfer orders only makes sense while the shop takes them
+    bankRefundNote: bank ? " Bank transfer orders are refunded to the account the payment came from." : "",
   };
 }
 

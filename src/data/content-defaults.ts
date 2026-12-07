@@ -156,7 +156,7 @@ const POLICY_DEFAULTS = (live: boolean): Record<PolicyId, PolicyContent> => ({
       {
         id: "refunds",
         title: "Refunds",
-        body: "Once we have received and checked the returned toy we will confirm your refund. Cash on delivery orders are refunded by bank transfer to an account you give us. Bank transfer orders are refunded to the account the payment came from.\n\nDelivery charges are refunded only if the item was faulty, damaged or wrong.",
+        body: "Once we have received and checked the returned toy we will confirm your refund. Cash on delivery orders are refunded by bank transfer to an account you give us.{{bankRefundNote}}\n\nDelivery charges are refunded only if the item was faulty, damaged or wrong.",
       },
       {
         id: "cancel",
