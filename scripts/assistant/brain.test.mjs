@@ -114,6 +114,17 @@ test("'cheaper' keeps the topic and puts the lowest prices first", () => {
   assert.ok(cheaper.understood.includes("Cheapest first"));
 });
 
+test("filler words such as 'ones' and 'things' are not a kind of toy", () => {
+  const first = ask("wooden puzzles for a 4 year old");
+  for (const phrase of ["show me cheaper ones", "cheaper things please", "any cheaper stuff", "show me some cheaper items"]) {
+    const r = ask(phrase, first.session);
+    assert.ok(!r.understood.some((x) => /ones|things|stuff|items/i.test(x)), `${phrase}: ${r.understood.join(", ")}`);
+    assert.ok(!/\b(ones|things|stuff|items) toys\b/i.test(r.text), `${phrase}: ${r.text}`);
+    assert.ok(r.understood.some((x) => x.startsWith("Age 4")), `${phrase}: the topic was forgotten`);
+    assert.ok(r.understood.includes("Cheapest first"));
+  }
+});
+
 test("a budget alone keeps the earlier topic", () => {
   const first = ask("remote control toys");
   const budget = ask("under 7000", first.session);

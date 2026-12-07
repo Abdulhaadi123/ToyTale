@@ -50,7 +50,7 @@ While she speaks, her mouth takes one of four shapes: closed (a small smile), op
 - **Age:** "4 year old", "my 4-year-old son", "for a six month old", "8+", "3 to 5 years".
 - **Budget:** "under 5000", "below Rs 3,000", "between 3k and 6k", "cheaper".
 - **Kind of toy:** matched to the shop's categories, purposes, skills and brands ("wooden puzzles" wants toys that are wooden and puzzles).
-- **Follow-ups:** "show more", "cheaper", "on sale", "newest".
+- **Follow-ups:** "show more", "cheaper", "on sale", "newest" (filler such as "cheaper ones" or "some cheaper things" keeps the earlier topic).
 - It is honest about not knowing: words it cannot place get an "oops" answer with suggestions.
 
 It works on the catalogue the shopper really sees (`useLiveCatalog()`: the starter toys plus anything the admin changed in this browser), so prices, names and stock are always the shop's, never invented.
@@ -103,7 +103,7 @@ The `Permissions-Policy` header in `next.config.ts` must keep `microphone=(self)
 
 ## Testing
 
-- `npm run test:assistant` runs 48 unit tests against the real starter catalogue: the stand-in brain (age, budget, toy type, "cheaper", "show more", unknown words, spoken prices, the session never changed in place), the walk-through (stops, order, leads, spoken ages, skipped ids) and the lips (shapes for vowels, closed lips for m, b and p, rests, pacing of every line she really says, playing, following word marks, closing when the sound stops, a replaced or cut-off sentence, a browser that reports nothing).
+- `npm run test:assistant` runs 49 unit tests against the real starter catalogue: the stand-in brain (age, budget, toy type, "cheaper", "show more", unknown words, spoken prices, the session never changed in place), the walk-through (stops, order, leads, spoken ages, skipped ids) and the lips (shapes for vowels, closed lips for m, b and p, rests, pacing of every line she really says, playing, following word marks, closing when the sound stops, a replaced or cut-off sentence, a browser that reports nothing).
 - Both views were looked at in a throwaway browser harness (the real components, the real stylesheet, a **mocked** microphone and voice that starts late, says its words at a pace, reports them or not, and ends like a real one; the mouth was recorded while she talked at 11, 15 and 20 characters a second) on a computer, a short window, phones from 320 px wide and with reduced motion, including the carousel (keys, arrows, dots, tapping a neighbour, dragging), Look closer, Add, Stop, the chips, interrupting by tapping the microphone and switching between the views.
 - **Still needs a person:** the real microphone and voice. Try Chrome or Edge on a computer and on an Android phone (microphone allowed, denied, and no speech), Safari on an iPhone, a Bluetooth headset, and a quiet-room conversation of five or six turns.
 

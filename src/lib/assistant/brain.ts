@@ -164,7 +164,7 @@ const STOP = new Set(
    price prices cost costs best top popular favourite favourites favorite favorites trending bestseller bestsellers seller sellers selling cheap cheapest cheaper sasta sale sales discount discounted offer offers deal deals off new newest latest arrivals arrival
    is are it its that this these those what which who when where how do does have has got there here buy purchase order add cart also too just only very really good great nice better options option ideas idea recommend suggest suggestions
    ke ka ki ko liye chahiye chahie mujhe dikhao batao bacha bache bachay bachon hai tak se kam zyada upar hazar hazaar saal sal mahine khilona khilone khilonay khilonon
-   hi hello hey salam salaam assalam alaikum aoa thanks thank shukriya now one two three four five six seven eight nine ten eleven twelve`
+   hi hello hey salam salaam assalam alaikum aoa thanks thank shukriya now one ones thing things stuff item items product products two three four five six seven eight nine ten eleven twelve`
     .split(/\s+/)
     .filter(Boolean)
 );
