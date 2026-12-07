@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { brandName } from "@/data/catalog";
 import { toyById } from "@/data/toys";
-import { getSiteUrl } from "@/lib/site";
+import { absoluteUrl, getSiteUrl } from "@/lib/site";
 import { relatedProducts } from "@/lib/commerce/related";
 import { getCatalog, getProductPage } from "@/server/catalog";
 import { isBackendConfigured } from "@/server/firebase/config";
@@ -73,7 +73,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const related = relatedProducts(product, catalog.products, 10);
   const collection = catalog.collections.find((c) => c.productIds.includes(product.id));
   const site = getSiteUrl();
-  const image = product.media.kind === "photo" && !product.media.svg ? `${site}${product.media.src}` : `${site}/opengraph-image`;
+  // a photo uploaded to Cloudinary is already a full address; one from the site's own /images folder is a path
+  const image = product.media.kind === "photo" && !product.media.svg ? absoluteUrl(site, product.media.src) : `${site}/opengraph-image`;
 
   // Structured data. Ratings and reviews are included only when they are real customer reviews: the sample
   // reviews of the demo and the starter shop must not be published to search engines as if they were real.

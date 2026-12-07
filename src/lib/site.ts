@@ -14,6 +14,16 @@ function withProtocol(value: string): string {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
+/**
+ * The full address of a picture or page. A picture kept in the site's own /images folder is a path (`/images/x.jpg`), so
+ * the site address goes in front; one on Cloudinary already is a full https address and must be left as it is.
+ * Search engines and share previews only understand full addresses.
+ */
+export function absoluteUrl(site: string, address: string): string {
+  if (/^https?:\/\//i.test(address)) return address;
+  return `${site}${address.startsWith("/") ? "" : "/"}${address}`;
+}
+
 export function getSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
   if (explicit && explicit.trim()) return withProtocol(explicit);
