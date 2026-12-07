@@ -546,10 +546,12 @@ All optional. With none set the site is the demo. Full explanation: `.env.exampl
 
 | Variable | Needed for | Secret? |
 | --- | --- | --- |
-| `FIREBASE_SERVICE_ACCOUNT` | Turns the backend on. The whole service-account JSON (or base64 of it). Alternative: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`. | **Yes** |
-| `FIREBASE_API_KEY` | Checking passwords (the project's Web API key). Both this and the service account are required. | No, but server-only |
+| `FIREBASE_SERVICE_ACCOUNT` | Turns the backend on **with a key**. The whole service-account JSON (or base64 of it). Alternative: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`. Not usable when the organization forbids keys (the real project's does): use the keyless variables below. | **Yes** |
+| `FIREBASE_WIF_SERVICE_ACCOUNT`, `FIREBASE_WIF_PROJECT_NUMBER`, `FIREBASE_PROJECT_ID` (+ optional `FIREBASE_WIF_POOL_ID`, `FIREBASE_WIF_PROVIDER_ID`, default `vercel`) | Turns the backend on **without a key** ("workload identity federation": Vercel's one-hour OIDC token is swapped for the service account's access). `docs/FIREBASE_SETUP.md` Part E. `src/server/firebase/federation.ts`. | No |
+| `FIREBASE_API_KEY` | Checking passwords (the project's Web API key). Needed in addition to a key or the keyless variables; without it the backend is off and `/api/health` says `demo`. | No, but server-only |
 | `ADMIN_EMAILS` | Comma-separated emails allowed into `/admin` (must also be verified). | No |
-| `FIREBASE_STORAGE_BUCKET` | Photo upload. Needs Blaze. | No |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (or the single `CLOUDINARY_URL`) | Product photo upload on Cloudinary's free plan (signed server upload; `next.config.ts` allows `res.cloudinary.com/<cloud>/image/upload/**` at **build** time, so redeploy after adding them). `src/server/cloudinary.ts`. | The secret: **Yes** |
+| `FIREBASE_STORAGE_BUCKET` | Photo upload to Firebase Storage instead. Needs Blaze. | No |
 | `ORDER_WEBHOOK_URL` | Posts each new order as JSON. | Treat as secret |
 | `CONTACT_WEBHOOK_URL` | Forwards contact messages. | Treat as secret |
 | `SESSION_DAYS` | Login length, 1 to 14 (default 14). | No |

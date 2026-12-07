@@ -218,7 +218,7 @@ Do **not** set `FIREBASE_SERVICE_ACCOUNT` as well: a key, when present, takes pr
 
 ### E4. Check it
 
-Open `https://YOUR-SITE/api/health`. You want `"status":"ok"`, `"credentials":"vercel-oidc"`, `"database":"ok"` and `"auth":"ok"`. If not, the Vercel log (search for `[health]` or `[firebase]`) says why; the usual causes are a typo in the subject or issuer, the Security setting in E1 being off, or a missing redeploy.
+Open `https://YOUR-SITE/api/health`. You want `"status":"ok"`, `"credentials":"vercel-oidc"`, `"database":"ok"` and `"auth":"ok"`. If not, the Vercel log (search for `[health]` or `[firebase]`) says why; the usual causes are a typo in the subject or issuer, the Security setting in E1 being off, or a missing redeploy. Add `?timing=1` to the address to also see how long each step took.
 
 ---
 
@@ -298,6 +298,8 @@ GCLOUD_PROJECT=demo-toytale ADMIN_EMAILS=you@example.com npm run dev
 | `/api/health` says `degraded` | It names the part that failed. `database` or `auth` showing `error (7)` means Google refused the service account: check E2 steps 5 and 6. `error (16)` or a log line saying no Vercel token was found: check E1 and redeploy. |
 | Login says it "isn't set up yet" | Email/Password sign-in is not switched on (A1), or `FIREBASE_API_KEY` is wrong. |
 | Admin says you do not have access | Your email is not in `ADMIN_EMAILS` (exactly, no spaces), or you have not clicked the verification link yet. Log out and in again after verifying. |
+| The admin email has no mailbox, so the verification link can never be clicked | Mark it verified yourself. Open Cloud Shell (the `>_` button in the Google Cloud console, signed in as a project **Owner**) and run the command below, then log out and in again. It changes only the one account named in it. |
+| Sign-in or the first page after a quiet period feels slow | Open `/api/health?timing=1`. It lists how many milliseconds the database read and the Firebase sign-in call took. Anything over a second or two on the second try is worth a look in Vercel -> Logs. |
 | "Import the starter toys" fails | The Firestore database has not been created (A2), or the key belongs to a different project than the database. |
 | Orders or edits fail with a permission error | The service-account key is from another project, or it was deleted in Firebase. Generate a new one (B1). |
 | The upload button is greyed out | `CLOUDINARY_URL` is missing, or you did not redeploy after adding it (Part D). |
@@ -305,5 +307,15 @@ GCLOUD_PROJECT=demo-toytale ADMIN_EMAILS=you@example.com npm run dev
 | An uploaded photo shows as broken | You added `CLOUDINARY_URL` but did not redeploy, so the site does not yet trust that account's pictures. |
 | A saved change is not visible on the shop | Admin saves refresh the shop immediately. If you edited the data by hand in the Firebase console, the shop picks it up within five minutes. |
 | Verification or reset emails do not arrive | Check spam; check **Authentication → Templates**; sending is limited to a few per hour per person. |
+
+**Marking an admin email verified without a mailbox** (replace the two email/project values if yours differ):
+
+```bash
+T=$(gcloud auth print-access-token); B=https://identitytoolkit.googleapis.com/v1/projects/YOUR-PROJECT-ID; H="x-goog-user-project: YOUR-PROJECT-ID"
+U=$(curl -s -X POST "$B/accounts:lookup" -H "Authorization: Bearer $T" -H "$H" -H "Content-Type: application/json" -d '{"email":["admin@your-shop.example"]}' | jq -r '.users[0].localId'); echo uid=$U
+curl -s -X POST "$B/accounts:update" -H "Authorization: Bearer $T" -H "$H" -H "Content-Type: application/json" -d "{\"localId\":\"$U\",\"emailVerified\":true}" | jq '{email,emailVerified}'
+```
+
+It should print `"emailVerified": true`. The person must register first (the account has to exist) and log in again afterwards.
 
 If something else goes wrong, Vercel → your project → **Logs** shows the exact error (search for `[`).
