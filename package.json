@@ -12,7 +12,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "emulators": "npx --yes firebase-tools@15 emulators:start --only auth,firestore,storage --project demo-toytale",
-    "test:backend": "npx --yes firebase-tools@15 emulators:exec --only auth,firestore,storage --project demo-toytale \"node scripts/backend/run-tests.mjs\""
+    "test:backend": "npx --yes firebase-tools@15 emulators:exec --only auth,firestore,storage --project demo-toytale \"node scripts/backend/run-tests.mjs\"",
+    "test:assistant": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/assistant/register.mjs --test \"scripts/assistant/*.test.mjs\""
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
