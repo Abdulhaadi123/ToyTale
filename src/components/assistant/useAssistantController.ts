@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ProductSummary } from "@/data/catalog";
 import { assistantBrain } from "@/lib/assistant";
 import type { BrainReply } from "@/lib/assistant/brain";
+import { buildTour, type TourStop } from "@/lib/assistant/tour";
 import { canListen, canSpeak, speak, startListening, stopSpeaking, type ListenError, type Listener } from "@/lib/assistant/voice";
 import { useLiveCatalog } from "@/lib/commerce/live";
 import { useVisibleCategories } from "@/lib/commerce/useCategories";
-import { useAssistantStore } from "@/store/useAssistantStore";
+import { useAssistantStore, type AssistantMessage } from "@/store/useAssistantStore";
 import type { TallyMood, TallyState } from "./TallyAvatar";
 
 /** What the panel tells the shopper when the microphone does not work, in plain words. */
@@ -22,6 +24,9 @@ const NOTICE: Record<Exclude<ListenError, "aborted">, string> = {
 /** Even a quick answer takes a moment to look up when you ask a person, so she is shown thinking for at least this long. */
 const THINK_MS = 750;
 
+/** The pause between one toy and the next, so the next one has slid in before she starts talking about it. */
+const GAP_MS = 350;
+
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 export interface AssistantController {
@@ -29,6 +34,9 @@ export interface AssistantController {
   state: TallyState;
   /** how she looks while resting: from the mood of her last answer */
   mood: TallyMood;
+  /** her last answer, and the question it was for (undefined before the first one) */
+  answer: AssistantMessage | undefined;
+  question: AssistantMessage | undefined;
   /** the words heard so far while the shopper is talking */
   interim: string;
   /** a short explanation when voice did not work */
@@ -37,7 +45,15 @@ export interface AssistantController {
   /** this browser can listen / can talk (false until the page is ready) */
   listenable: boolean;
   speakable: boolean;
-  /** send a message; `via` decides whether she answers aloud */
+  /** the steps of her last answer: one per toy, each with the line she says (empty before the first answer) */
+  stops: TourStop[];
+  /** the toys of her last answer, one per stop (empty when the answer has no toys) */
+  items: ProductSummary[];
+  /** the step in front right now (the toy on screen and the line in her balloon) */
+  step: number;
+  /** the shopper moved the carousel: she stops talking and the chosen toy stays in front */
+  goTo: (step: number) => void;
+  /** send a message; `via` is how the shopper said it (typed or spoken) */
   send: (text: string, via?: "voice" | "text") => void;
   /** start listening, or finish the sentence when already listening */
   toggleMic: () => void;
@@ -53,19 +69,31 @@ export interface AssistantController {
  * Everything the panel does besides drawing: the microphone, the brain and her voice, in one place. The three can
  * overlap (the shopper talks over her, asks again while she thinks), so each has a token: when a new one starts the
  * old ones are numbered out and anything they report afterwards is ignored.
+ *
+ * `talk` is whether she answers aloud: true in the voice view (she says her answer and walks through the toys), false
+ * in the chat view (she only writes). It can change while the panel is open, and an answer is read aloud or not by
+ * what it is when the answer arrives.
  */
-export function useAssistantController(): AssistantController {
+export function useAssistantController(talk: boolean): AssistantController {
   const products = useLiveCatalog();
   const categories = useVisibleCategories();
-  const mood = useAssistantStore((s): TallyMood => {
-    for (let i = s.messages.length - 1; i >= 0; i--) {
-      const m = s.messages[i];
-      if (m.role === "tally") return m.mood ?? "happy";
-    }
-    return "happy";
+  const latest = useAssistantStore((s) => {
+    for (let i = s.messages.length - 1; i >= 0; i--) if (s.messages[i].role === "tally") return s.messages[i];
+    return undefined;
   });
+  const question = useAssistantStore((s) => {
+    for (let i = s.messages.length - 1; i >= 0; i--) if (s.messages[i].role === "you") return s.messages[i];
+    return undefined;
+  });
+  const mood: TallyMood = latest?.mood ?? "happy";
+
+  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  const stops = useMemo(() => (latest ? buildTour(latest, byId) : []), [latest, byId]);
+  /** the toys of her last answer, in the same order as the stops */
+  const items = useMemo(() => stops.flatMap((s) => (s.productId && byId.has(s.productId) ? [byId.get(s.productId)!] : [])), [stops, byId]);
 
   const [state, setState] = useState<TallyState>("idle");
+  const [step, setStep] = useState(0);
   const [interim, setInterim] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [caps, setCaps] = useState({ listen: false, speak: false });
@@ -79,10 +107,12 @@ export function useAssistantController(): AssistantController {
   const live = useRef({ products, categories });
   /** set when the panel was closed: answers that arrive after that are shown but not read aloud */
   const silent = useRef(false);
+  const talking = useRef(talk);
 
   useEffect(() => {
     live.current = { products, categories };
-  }, [products, categories]);
+    talking.current = talk;
+  }, [products, categories, talk]);
 
   useEffect(() => {
     setCaps({ listen: canListen(), speak: canSpeak() });
@@ -175,7 +205,8 @@ export function useAssistantController(): AssistantController {
       let reply: BrainReply;
       try {
         const [answer] = await Promise.all([
-          Promise.resolve(assistantBrain({ text, session: useAssistantStore.getState().session, products: live.current.products, categories: live.current.categories })),
+          // one turn of the event loop first, so the screen shows "looking for toys" before any work is done
+          wait(0).then(() => assistantBrain({ text, session: useAssistantStore.getState().session, products: live.current.products, categories: live.current.categories })),
           wait(THINK_MS),
         ]);
         reply = answer;
@@ -199,6 +230,7 @@ export function useAssistantController(): AssistantController {
       now.addMessage({
         role: "tally",
         text: reply.text,
+        speech: reply.speech,
         productIds: reply.productIds,
         pickId: reply.pickId,
         understood: reply.understood,
@@ -206,8 +238,11 @@ export function useAssistantController(): AssistantController {
         hasMore: reply.hasMore,
         mood: reply.mood,
       });
+      setStep(0);
 
-      if (via === "voice" && !now.muted && canSpeak() && !silent.current) {
+      if (talking.current && !now.muted && canSpeak() && !silent.current) {
+        // She says her answer, then goes through the other toys one by one: each toy slides in as she starts on it.
+        const tour = buildTour(reply, new Map(live.current.products.map((p) => [p.id, p])));
         const mine = ++speechToken.current;
         setState("speaking");
         const finish = () => {
@@ -216,9 +251,26 @@ export function useAssistantController(): AssistantController {
           setState("idle");
           if (handsFree.current) startMic(true, (t, v) => void send(t, v));
         };
-        speak(reply.speech, { onEnd: finish });
-        // some browsers never report the end of a sentence (a tab in the background, a voice that failed to load)
-        window.setTimeout(finish, Math.min(40000, 2500 + reply.speech.length * 110));
+        const run = (i: number) => {
+          if (mine !== speechToken.current) return;
+          if (i >= tour.length) {
+            finish();
+            return;
+          }
+          setStep(i);
+          let moved = false;
+          const next = () => {
+            if (moved || mine !== speechToken.current) return;
+            moved = true;
+            window.clearTimeout(guard);
+            if (i + 1 >= tour.length) finish();
+            else window.setTimeout(() => run(i + 1), GAP_MS);
+          };
+          // some browsers never report the end of a sentence (a tab in the background, a voice that failed to load)
+          const guard = window.setTimeout(next, Math.min(15000, 2500 + tour[i].speech.length * 110));
+          speak(tour[i].speech, { onEnd: next });
+        };
+        run(0);
       } else {
         setState("idle");
       }
@@ -247,10 +299,25 @@ export function useAssistantController(): AssistantController {
     setState((s) => (s === "speaking" ? "idle" : s));
   }, []);
 
+  const goTo = useCallback((next: number) => {
+    // the shopper took over the carousel: whatever she was saying is cut short, the microphone she opened by herself
+    // closes (they are looking now, not talking) and the toy they chose stays in front
+    speechToken.current++;
+    micToken.current++;
+    handsFree.current = false;
+    listener.current?.abort();
+    listener.current = null;
+    stopSpeaking();
+    setInterim("");
+    setState((s) => (s === "speaking" || s === "listening" ? "idle" : s));
+    setStep(Math.max(0, next));
+  }, []);
+
   const reset = useCallback(() => {
     halt();
     requestToken.current++;
     setState("idle");
+    setStep(0);
     useAssistantStore.getState().clear();
     setNotice(null);
   }, [halt]);
@@ -258,11 +325,17 @@ export function useAssistantController(): AssistantController {
   return {
     state,
     mood,
+    answer: latest,
+    question,
     interim,
     notice,
     dismissNotice: () => setNotice(null),
     listenable: caps.listen,
     speakable: caps.speak,
+    stops,
+    items,
+    step: Math.min(step, Math.max(0, stops.length - 1)),
+    goTo,
     send: (text, via = "text") => void send(text, via),
     toggleMic,
     hush,

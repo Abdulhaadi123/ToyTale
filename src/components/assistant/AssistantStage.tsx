@@ -1,8 +1,8 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
-import { ShoppingBag, Trash2, Volume2, VolumeX, X } from "lucide-react";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
+import { AssistantTools } from "./AssistantTools";
 import { MicIcon } from "./MicIcon";
 import { TallyAvatar, type TallyMood, type TallyState } from "./TallyAvatar";
 
@@ -25,34 +25,16 @@ const STATUS: Record<TallyState, { line: string; short: string }> = {
   speaking: { line: "Tally is speaking", short: "Speaking" },
 };
 
-function Tool({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className="relative grid h-8 w-8 place-items-center rounded-full bg-white/85 min-[400px]:h-9 min-[400px]:w-9 text-ink shadow-paper backdrop-blur transition-[transform,background-color,opacity] duration-300 ease-spring hover:scale-105 hover:bg-white active:scale-95 disabled:pointer-events-none disabled:opacity-40"
-    >
-      {children}
-    </button>
-  );
-}
-
 /**
- * The top of the panel: Tally in a sunny toy room with a status line under her. It is tall while the shopper has not
- * said anything yet and folds into a slim header (her face, her name, the buttons) once the chat starts.
+ * The top of the chat view: Tally in a sunny toy room with a status line under her. It is tall while the shopper has
+ * not said anything yet and folds into a slim header (her face, her name, the buttons) once the chat starts.
  */
 export function AssistantStage({
   state,
   mood,
   compact,
-  muted,
-  speakable,
   canClear,
   cartCount,
-  onToggleMute,
   onClear,
   onCart,
   onClose,
@@ -61,11 +43,8 @@ export function AssistantStage({
   state: TallyState;
   mood: TallyMood;
   compact: boolean;
-  muted: boolean;
-  speakable: boolean;
   canClear: boolean;
   cartCount: number;
-  onToggleMute: () => void;
   onClear: () => void;
   onCart: () => void;
   onClose: () => void;
@@ -140,27 +119,7 @@ export function AssistantStage({
         </div>
       </div>
 
-      <div className="tally-stage-tools">
-        {speakable && (
-          <Tool label={muted ? "Let Tally talk" : "Stop Tally talking"} onClick={onToggleMute}>
-            {muted ? <VolumeX className="h-[1.1rem] w-[1.1rem]" /> : <Volume2 className="h-[1.1rem] w-[1.1rem]" />}
-          </Tool>
-        )}
-        <Tool label="Start a new chat" onClick={onClear} disabled={!canClear}>
-          <Trash2 className="h-[1.05rem] w-[1.05rem]" />
-        </Tool>
-        <Tool label={cartCount > 0 ? `Open your cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Open your cart"} onClick={onCart}>
-          <ShoppingBag className="h-[1.1rem] w-[1.1rem]" />
-          {cartCount > 0 && (
-            <span className="absolute -right-1 -top-1 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-clay px-1 font-display text-[0.65rem] font-extrabold text-bone ring-2 ring-white">
-              {cartCount}
-            </span>
-          )}
-        </Tool>
-        <Tool label="Close Tally" onClick={onClose}>
-          <X className="h-[1.15rem] w-[1.15rem]" />
-        </Tool>
-      </div>
+      <AssistantTools className="tally-stage-tools" canClear={canClear} cartCount={cartCount} onClear={onClear} onCart={onCart} onClose={onClose} />
 
       <div className="tally-stage-pill" aria-hidden={compact}>
         <div

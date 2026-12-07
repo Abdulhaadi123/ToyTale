@@ -387,7 +387,8 @@ function topicText(s: Search, categories: Category[]): string {
 /** "Rs 3,000" is read as "3,000 rupees", "&" as "and", and a dash as "to". */
 export function forSpeech(text: string): string {
   return text
-    .replace(/Rs\s?([\d,]+)/g, "$1 rupees")
+    // the amount ends on a digit, so the comma in "Rs 4,200, down from …" stays after "rupees" instead of inside the number
+    .replace(/Rs\s?(\d[\d,]*\d|\d)/g, "$1 rupees")
     .replace(/\s&\s/g, " and ")
     .replace(/[–—]/g, " to ")
     .replace(/\s+/g, " ")
