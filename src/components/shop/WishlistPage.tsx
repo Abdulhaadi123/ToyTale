@@ -1,11 +1,14 @@
 "use client";
 
 import { Heart, ShoppingBag, Trash2 } from "lucide-react";
+import { wishlistKeptNote } from "@/lib/account/wishlist-merge";
 import { useLiveProducts } from "@/lib/commerce/live";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useCartStore } from "@/store/useCartStore";
+import { useSessionStore } from "@/store/useSessionStore";
 import { useUIStore } from "@/store/useUIStore";
 import { useWishlistStore } from "@/store/useShopperStore";
+import { useBackendLive } from "@/components/backend/BackendProvider";
 import { ProductCard } from "@/components/product/ProductCard";
 import { TLink } from "@/components/shell/Transition";
 import { EmptyState, ghostButton, linkButton } from "@/components/ui/EmptyState";
@@ -15,6 +18,9 @@ export function WishlistPage() {
   const ids = useWishlistStore((s) => s.ids);
   const clear = useWishlistStore((s) => s.clear);
   const products = useLiveProducts(ids);
+  const live = useBackendLive();
+  const sessionReady = useSessionStore((s) => s.status === "ready");
+  const signedIn = useSessionStore((s) => s.user !== null);
 
   if (!hydrated) return <div className="h-72 animate-pulse rounded-[2rem] bg-ink/6" aria-busy="true" />;
   if (!products.length) {
@@ -44,7 +50,7 @@ export function WishlistPage() {
     <>
       <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
         <p className="text-ink-soft">
-          {products.length} saved {products.length === 1 ? "toy" : "toys"}. Saved in this browser.
+          {products.length} saved {products.length === 1 ? "toy" : "toys"}. {wishlistKeptNote(live, sessionReady, signedIn)}
         </p>
         <div className="flex flex-wrap gap-3">
           {addable.length > 0 && (

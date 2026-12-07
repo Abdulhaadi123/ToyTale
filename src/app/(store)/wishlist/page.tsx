@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Your wishlist", description: "Toys y
 export default function Page() {
   return (
     <>
-      <PageIntro eyebrow="Saved for later" title="Your wishlist" intro="The toys you have hearted, kept safe on this device." crumbs={[{ label: "Home", href: "/" }, { label: "Wishlist" }]} />
+      <PageIntro eyebrow="Saved for later" title="Your wishlist" intro="The toys you have hearted, kept here for later." crumbs={[{ label: "Home", href: "/" }, { label: "Wishlist" }]} />
       <section className="page-container section-y-sm">
         <WishlistPage />
       </section>

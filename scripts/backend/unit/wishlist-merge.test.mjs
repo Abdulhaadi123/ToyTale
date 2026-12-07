@@ -8,7 +8,30 @@ import { pathToFileURL } from "node:url";
  * change: a signed-in customer opens many pages, and a save that changes nothing is still a database write.
  */
 const src = (...parts) => pathToFileURL(join(import.meta.dirname, "..", "..", "..", "src", ...parts)).href;
-const { mergeWishlists } = await import(src("lib", "account", "wishlist-merge.ts"));
+const { mergeWishlists, wishlistKeptNote } = await import(src("lib", "account", "wishlist-merge.ts"));
+
+describe("the sentence that says where saved toys are kept", () => {
+  test("the demo keeps them in the browser", () => {
+    assert.equal(wishlistKeptNote(false, false, false), "Saved in this browser.");
+    assert.equal(wishlistKeptNote(false, true, false), "Saved in this browser.");
+  });
+
+  test("the live shop says nothing until it knows who is signed in", () => {
+    assert.equal(wishlistKeptNote(true, false, false), "");
+  });
+
+  test("a signed-in customer is told the list follows their account", () => {
+    const note = wishlistKeptNote(true, true, true);
+    assert.match(note, /account/i);
+    assert.doesNotMatch(note, /browser/i);
+  });
+
+  test("a visitor who is not signed in is told to log in to keep the list", () => {
+    const note = wishlistKeptNote(true, true, false);
+    assert.match(note, /this browser/i);
+    assert.match(note, /log in/i);
+  });
+});
 
 describe("merging a browser wishlist with the account wishlist", () => {
   test("two lists that agree change nothing and save nothing, even in another order", () => {
