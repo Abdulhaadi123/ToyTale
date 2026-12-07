@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { useBackendLive } from "@/components/backend/BackendProvider";
@@ -38,7 +39,13 @@ export function NewsletterForm({ tone = "dark", className }: { tone?: "dark" | "
         <Check className="h-5 w-5 shrink-0 text-sage" />
         <span>
           You&rsquo;re on the list.
-          <span className="mt-1 block text-sm font-medium opacity-75">{live ? "We will write now and then. You can leave the list any time by emailing us." : "Demo only: the address is saved in this browser, and no email is sent."}</span>
+          <span className="mt-1 block text-sm font-medium opacity-75">{live ? (
+              <>
+                We will write now and then. To leave the list, tell us on the <Link href="/contact" className="underline underline-offset-4">contact page</Link>.
+              </>
+            ) : (
+              "Demo only: the address is saved in this browser, and no email is sent."
+            )}</span>
         </span>
       </p>
     );

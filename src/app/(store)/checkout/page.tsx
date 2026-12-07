@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "Enter your delivery details and choose cash on delivery or bank transfer.",
+  description: "Enter your delivery details and place your order.",
   robots: { index: false, follow: false },
 };
 

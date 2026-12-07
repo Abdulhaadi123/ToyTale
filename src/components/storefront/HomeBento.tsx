@@ -58,7 +58,8 @@ export async function HomeBento() {
                 <span className="block truncate font-display text-[1.02rem] font-extrabold leading-tight">{featured.name}</span>
                 <span className="mt-1 flex items-center gap-2 text-sm">
                   <span className="font-display font-extrabold">{formatPKR(price)}</span>
-                  <span className="flex items-center gap-1 text-ink-soft"><Star className="h-3.5 w-3.5 fill-mustard text-mustard" strokeWidth={0} /> {featured.rating.toFixed(1)}</span>
+                  {/* a toy nobody has reviewed yet shows no rating, rather than a 0.0 */}
+                  {featured.reviewCount > 0 && <span className="flex items-center gap-1 text-ink-soft"><Star className="h-3.5 w-3.5 fill-mustard text-mustard" strokeWidth={0} /> {featured.rating.toFixed(1)}</span>}
                 </span>
               </span>
               <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-bone transition-transform duration-300 group-hover:translate-x-1">

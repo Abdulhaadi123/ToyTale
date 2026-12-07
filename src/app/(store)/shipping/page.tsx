@@ -3,7 +3,7 @@ import { PolicyFromContent } from "@/components/shop/PolicyFromContent";
 
 export const metadata: Metadata = {
   title: "Shipping & delivery",
-  description: "Delivery options, charges and times across Pakistan, and how cash on delivery and bank transfer work.",
+  description: "Delivery options, charges and times across Pakistan, and how paying for an order works.",
   alternates: { canonical: "/shipping" },
 };
 

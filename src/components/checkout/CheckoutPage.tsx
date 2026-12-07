@@ -347,7 +347,7 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
             ))}
           </div>
           {payment === "bank-transfer" && <BankDetails className="mt-5" amount={totals.total} />}
-          <p className="mt-5 text-sm text-ink-soft">No card payments and no payment gateway: this store takes cash on delivery or bank transfer only.</p>
+          <p className="mt-5 text-sm text-ink-soft">No card payments and no payment gateway: this store takes cash on delivery{bankTransferEnabled(settings, live) ? " or bank transfer" : ""} only.</p>
         </Step>
 
         <Step n={5} title="Anything else?">
@@ -418,7 +418,7 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
             <Lock className="h-4 w-4" /> Place order
           </PrimaryButton>
           <p className="mt-4 text-xs leading-relaxed text-ink-soft">
-            {live ? "Your order goes straight to us. You pay when it arrives (cash on delivery) or by bank transfer. No card is charged here." : "Demo store: placing an order saves it in this browser so you can try order history, tracking and the admin. Nothing is sent to a shop and no money moves."}
+            {live ? `Your order goes straight to us. You pay when it arrives (cash on delivery)${bankTransferEnabled(settings, live) ? " or by bank transfer" : ""}. No card is charged here.` : "Demo store: placing an order saves it in this browser so you can try order history, tracking and the admin. Nothing is sent to a shop and no money moves."}
           </p>
         </div>
       </aside>
