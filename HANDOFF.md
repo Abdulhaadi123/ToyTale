@@ -70,7 +70,7 @@ Two facts matter more than any others:
    keys) and product photos on Cloudinary's free plan. The starter data (97 toys, coupons, settings) is imported with the sample
    content switched off. Section 12.2 says exactly what was checked there and what was not.
 2. **`main` now contains the Firebase work.** The owner authorised the merge once the real-project tests passed, and it was done as a
-   fast-forward on 2026-12-07. Nothing after that goes to `main` unless the owner says so (section 2, rule 1).
+   fast-forward on 2026-12-07, and the speed fixes of 2026-12-08 (`0eae92e`, `6a5c522`, then the notes) followed the same way (Preview first, then a fast-forward), on the owner's standing request to make the production shop fast. Anything else goes to `main` only when the owner says so (section 2, rule 1).
 
 | Area | State | Verified how |
 | --- | --- | --- |
@@ -86,6 +86,7 @@ Two facts matter more than any others:
 | Categories and collections editable (add, rename, reorder, hide, delete, pick toys) | **Done** | same |
 | Tally, the voice toy guide (floating avatar, speak or type, toys from the real catalogue appear under her answer) | **Frontend done with a small rule-based stand-in for the AI.** The real AI is not connected (section 6.14, 15.G, `docs/TALLY.md`) | 49 unit tests (brain, walk-through, lips, voice); the panel, the lips and the production build checked in a browser with a mocked microphone and voice; a real microphone and real speech are **not** tested by the assistant |
 | Real Firebase project and keys | **Done (2026-12-07).** Spark plan, keyless access from Vercel, Cloudinary photos (section 12.2, 17) | browser run on a Preview and on production |
+| Speed and caching on Vercel production | **Done (2026-12-08).** PageSpeed home: mobile 94, desktop 97; every public page is served from the edge cache after the first request; an admin save shows at once (sections 6.4, 12.2) | PageSpeed Insights on production, header and cache tests in a browser |
 | Online payment (cards, JazzCash, Easypaisa...) | **Not started. Needs the owner to choose a provider.** | n/a |
 | Emails to customers (order confirmation, shipped) | **Not built.** Only Firebase's own auth emails exist. | n/a |
 | Admin editor for the play guides (the `/stories` articles) | **Not built** (optional, offered, not requested) | n/a |
@@ -188,6 +189,9 @@ The harness of a Claude Code session may still print "commit and push" reminders
 | (next) | 12-06 | Add the project handoff and keep the browser test scripts in the repo | This file, `scripts/browser/`, README fixes. |
 | `1ae69c3` | 12-07 | Add Tally, a voice toy guide (frontend only); on `main` it was then redesigned (voice view, chat view, walk-through, lips, filler-word fix, microphone allowed in `Permissions-Policy`) and **merged into this branch** | `src/components/assistant/`, `src/lib/assistant/`, `src/store/useAssistantStore.ts`, `scripts/assistant/`, `docs/TALLY.md`, section 6.14 of this file. |
 | `4b95ade` to `34669ae` | 12-07 | **The real-project session**: fix API routes that answered an empty 500 on Vercel; keyless Firebase access from Vercel and Cloudinary photo upload (`9d47385`); `/api/health` with `?timing=1`; strict live mode (a failed read is thrown, never replaced by sample data; `ccc492d`); the project id given to Google's libraries so the first Auth call no longer waits about 16 s (`aaff1e2`); a sitemap that is built per request (`8faa74f`); no placeholder email, no "0.0" rating and payment wording that follows what the shop really offers (`8faa74f`, `4149564`); product cards keep the price on one line (`1e8d5c1`); the wishlist is no longer saved again on every page load and says where it is kept (`edaea23`, `251d397`); the returns policy drops the bank-transfer sentence while bank transfer is off (`34669ae`) | See sections 6, 12.2 and 17. `251d397` and `34669ae` are the two commits that went to `main`. |
+| `a4a33d5`, `9899085`, `3609874` | 12-07 | Handoff notes (`a4a33d5`, `9899085`), then the product JSON-LD no longer puts the site address in front of a Cloudinary photo (`3609874`, found while the nine starter pictures were moved to Cloudinary) | `src/lib/site.ts` (`absoluteUrl`), `src/app/(store)/product/[slug]/page.tsx`, `scripts/backend/unit/absolute-url.test.mjs`. All three went to `main`. |
+| `0eae92e` | 12-08 | Speed: no 3D on a software WebGL driver, and the home 3D starts after the page has loaded | `src/lib/webgl-renderer.ts`, `useWebGL.ts`, `HomeHero.tsx`, a unit test. PageSpeed mobile on the home page went from 60 to 94 (section 12.2). |
+| `6a5c522` | 12-08 | Shop: give the server placeholder the live toolbar's height | `ShopFallback.tsx`: the product grid no longer jumps 44 px when the live list replaces the placeholder (shop, category and collection pages). |
 
 ### 3.5 Git procedure on this project
 
@@ -239,7 +243,7 @@ The switch is automatic: `isBackendConfigured()` in `src/server/firebase/config.
 * PKR only. Cash on delivery and bank transfer. Pakistan only.
 * Login: **email and password only** (no Google or phone login). **Guest checkout stays.**
 * Products live in **Firestore** and are managed from the admin.
-* **Data migration:** only the starter data goes to Firestore: the 97 products, the 4 live coupons (`WELCOME10`, `FREESHIP`, `SAVE500`, `STEM15`), the default store settings and the sample reviews (flagged as sample). The demo's pretend orders (38) and customers, and everything in visitors' browsers, are **not** migrated. The 9 photographed toys keep their pictures in `/public/images`.
+* **Data migration:** only the starter data goes to Firestore: the 97 products, the 4 live coupons (`WELCOME10`, `FREESHIP`, `SAVE500`, `STEM15`), the default store settings and the sample reviews (flagged as sample). The demo's pretend orders (38) and customers, and everything in visitors' browsers, are **not** migrated. The 9 photographed toys were first served from `/public/images`; on 2026-12-07 their pictures were moved to Cloudinary (see 12.2). The files stay in `/public/images` because the six story toys (`src/data/toys.ts`) show them on the story pages.
 * Photo upload to Firebase Storage is optional and gated on `FIREBASE_STORAGE_BUCKET`. It needs Google's pay-as-you-go plan (Blaze). The owner answered the paid-plan question with *"i prvoide u ss for this"* and it was never followed up, so whether they will enable it is **still unknown**.
 
 **Honesty rules in the product itself:** the catalogue's brands are fictional; ratings, reviews and testimonials are sample until the owner clicks "Remove the sample content"; product JSON-LD omits ratings and reviews on purpose; policy pages show a "sample policy" notice until the owner confirms they reviewed them; bank transfer is hidden in live mode until real bank details are saved.
@@ -339,6 +343,23 @@ All reads use `unstable_cache` with a tag and `revalidate: 300` (a safety net fo
 | `categories` | `categories.ts` | saved categories and their order | any category change |
 | `collections` | `collections.ts` | saved collections and their order | any collection change |
 
+**What the visitor's browser and the Vercel edge do with each kind of address** (measured on production on 2026-12-08, by fetching each address twice from a browser):
+
+| Address | `Cache-Control` the browser sees | `x-vercel-cache` |
+| --- | --- | --- |
+| Public pages: home, shop, product, category, collection, stories, policies, and the empty shells of cart, checkout, login, register, wishlist, account, track-order | `public, max-age=0, must-revalidate` (the edge keeps its own copy and answers; the browser asks again every time) | `PRERENDER` for the first request after a deployment (0.4 to 0.8 s from Pakistan), then `HIT` (0.1 to 0.2 s); `REVALIDATED` for the first request after an admin save (the page is rebuilt on the spot, 1.2 to 1.4 s); `STALE` once when a copy is older than five minutes and is rebuilt in the background |
+| `/_next/static/*` (scripts, styles, fonts) | `public,max-age=31536000,immutable` | `HIT` |
+| `/_next/image` (product photos through the optimiser) | `public, max-age=2592000, must-revalidate` (30 days) | `HIT` (AVIF, 7 KB for a 640 px photo) |
+| `/images/*` (files in `public/images`) | `public, max-age=86400, stale-while-revalidate=604800` (set in `next.config.ts`) | not measured |
+| `/api/catalog` | `public, max-age=0, s-maxage=30, must-revalidate`: the edge may keep a copy for 30 s, so this one call can lag an admin save by up to 30 s (no page uses it) | `HIT` / `MISS` |
+| `/api/health`, `/api/account*`, `/api/orders*`, `/api/admin*`, `/api/auth/*`, `/api/coupons/*` | `no-store` (without a login the account, order and admin calls answer 401) | `MISS` |
+| `/admin` | `private, no-cache, no-store` (always rendered fresh; 1.5 s when measured once) | `MISS` |
+| `/sitemap.xml` | `force-dynamic`: rebuilt on each request from the cached data | `MISS` |
+
+The cart, checkout, login, account and similar pages are the same HTML for everyone (a static shell); the personal data comes afterwards from the `no-store` calls above, so caching the shell at the edge is safe.
+**An admin save shows at once.** Test on production: a quick edit (a sale price on one toy) through `PATCH /api/admin/products/<id>`, then the very next request to the product page, `/shop` and `/` each answered `REVALIDATED` with the new price (1.2 to 1.4 s), and putting the price back showed at once the same way; `/api/catalog` showed the change on the next request once its 30 s copy had expired. Every Firestore read goes through `unstable_cache` (300 s safety net plus tag), so a normal page view reads no Firestore at all.
+**The first visitor after a deployment, or after five quiet minutes, pays the 0.4 to 0.8 s `PRERENDER`/`STALE` answer.** The edge keeps a copy per region, so a visitor in a region nobody has used yet is also the first one. That is how ISR on the free plan works; the only fix would be paid features.
+
 `next start` also keeps its data cache on disk (`.next/cache/fetch-cache`); delete it between test runs (section 13).
 
 ### 6.5 Orders (the most important flow)
@@ -392,7 +413,9 @@ Customers post reviews (`POST /api/reviews`, rate limited); they start `pending`
 
 ### 6.12 Photos
 
-`POST /api/admin/upload` (admin only, rate limited) stores a product picture in Firebase Storage and returns a download link (`firebasestorage.googleapis.com/v0/b/<bucket>/o/...?alt=media&token=...`). JPEG, PNG or WebP only, at most 4 MB (Vercel's request limit is 4.5 MB), and the first bytes must really match the type. `next.config.ts` only lets Next's image service optimise that project's bucket (`FIREBASE_STORAGE_BUCKET`) and, while developing, the local emulator. Product pictures may only be the site's own `/images/...` or that bucket. Disabled in the UI until `FIREBASE_STORAGE_BUCKET` is set.
+`POST /api/admin/upload` (admin only, rate limited) stores a product picture on Cloudinary's free plan (`src/server/cloudinary.ts`, a signed upload made by the server) and returns its address (`https://res.cloudinary.com/<cloud>/image/upload/...`). With no Cloudinary variables it falls back to the project's Firebase Storage bucket, which needs the paid plan. JPEG, PNG or WebP only (**no SVG**), at most 4 MB (Vercel's request limit is 4.5 MB), and the first bytes must really match the type. `next.config.ts` lets Next's image service optimise only that Cloudinary account (the name is read at build time), the Firebase bucket and, while developing, the local emulator. A product picture may only be the site's own `/images/...`, that Cloudinary account or that bucket (`isAllowedImage`). Disabled in the UI until one of them is set.
+
+A toy with a `photo` shows it. A toy without one shows its drawn illustration (`art` and `pal`; the colour options of a toy recolour only the illustration, never a photo). Where a full address is needed (the JSON-LD of a product page), use `absoluteUrl(site, src)` from `src/lib/site.ts`: a Cloudinary photo already is a full address, a `/images/...` picture is a path.
 
 ### 6.13 Security summary
 
@@ -520,7 +543,7 @@ firebase.json, firestore.rules, firestore.indexes.json, storage.rules   emulator
 next.config.ts                 security headers, image rules (incl. the Storage bucket), redirects
 scripts/backend/               run-tests.mjs + tests/*.test.mjs (156 API tests)
 scripts/browser/               Playwright suites, axe audits, runner scripts (see its README)
-public/images/                 the 9 product photographs
+public/images/                 the 9 starter product pictures (the shop serves them from Cloudinary now; the story pages still use these files)
 src/app/(store)/               storefront routes     src/app/(admin)/admin/   admin routes (noindex)
 src/app/api/                   route handlers (section 8)
 src/app/sitemap.ts, robots.ts, opengraph-image.tsx, layout.tsx
@@ -630,6 +653,14 @@ Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh
   * **Order rules, by API:** sold out, quantity cap, unknown toy, bank transfer refused while no real bank details exist, express-only city, stale total (409), coupon rules, and the rate limit (429 after 25 orders per hour per IP, rejected attempts count too).
   * **Public pages:** 156 public pages (the sitemap plus the cart, checkout, login and similar pages) answered 200 with no placeholder text; cached pages answer in 0.1 to 0.5 s, the first render of a page nobody has asked for yet in 0.5 to 2 s. No 5xx in the function logs for the last 30 minutes (the free Vercel plan shows no more than that).
   * **Production, without a login (a guest on the public address):** every admin and account API answers 401 with `no-store`, `/admin` redirects to the login page, the public pages are 200 and fast, checkout offers cash on delivery only, and a real guest order went all the way: placed (TT-100246, cash on delivery, Rs 1,550), shown on the confirmation page, tracked with the order number and email, cancelled by the customer, stock back (76 to 75 to 76). Robots, sitemap and canonical links use the production address; the product JSON-LD has `offers` and no `aggregateRating` (no real reviews yet).
+  * **Pictures moved to Cloudinary (late on 2026-12-07).** The owner asked that everything live comes from the database. The nine toys that had a picture file in `/public/images` (6 JPG, 3 SVG) were uploaded to Cloudinary through the admin upload API and saved with a Cloudinary `photo.src` through the admin product `PUT`, all driven from a browser on the Preview (the admin session is per domain). The upload takes no SVG, so the three SVG files were drawn to a canvas and uploaded as 1600 px PNG. Each save keeps `tint`, `shape`, `hasStory`, rating and popularity (they are in the document); `art` and `pal` were added with their defaults. Checked: the product pages look the same, `/_next/image` serves all nine on the Preview and on production (5 to 11 KB at 640 px), the catalog API shows the Cloudinary addresses. **Found and fixed on the way:** the JSON-LD of a product page put the site address in front of a Cloudinary photo (`absoluteUrl`, `3609874`). To put one toy back: Admin → Products → Edit → "Picture address (advanced)" → `/images/<file>`. The files stay in `/public/images` because the six story toys (`src/data/toys.ts`) show them on the home page chapters, the Cast, Stories, the quiz, the Play Room and About: **those pages, and their pictures, are still code, not database** (section 15.E). The other 88 toys have no photo and show their drawn illustration until one is uploaded.
+  * **Speed and cache (2026-12-08), measured on production with Google PageSpeed Insights** (the web page `pagespeed.web.dev`; Lighthouse 13, "mobile" = an emulated mid-range phone on slow 4G, "desktop" = a desktop on a fast line; the free API key-less quota was exhausted, so the web page was used). Scores move by several points between runs because the first request to a cold edge is slower.
+    * **Home, mobile: 60 → 94** (accessibility, best practices and SEO stay at 100). Total blocking time 14,240 ms → 60 ms, Speed Index 19.3 s → 6.2 s, first and largest paint 1.4 s, layout shift 0. **Desktop: 97** (first and largest paint 0.3 s, blocking time 20 ms, layout shift 0.009; blocking time was 10.1 s before). Page weight on the phone run: 569 KB (two fonts 203 KB, the page 74 KB, scripts about 280 KB, styles 32 KB).
+    * **What was wrong:** PageSpeed's Chrome draws WebGL in software (SwiftShader), so the 3D hero and the three.js code froze the page for 14 s. A real phone or PC with no graphics driver behaves the same way, only less severely. **Fix (`0eae92e`):** `useWebGLSupport` (`src/hooks/useWebGL.ts`, with `src/lib/webgl-renderer.ts`) now treats a software renderer (SwiftShader, llvmpipe, softpipe, "Basic Render Driver", Mesa offscreen) like a data-saver device: flat pictures, and the 3D code is never downloaded. On a real graphics card the home 3D now starts only after the page has loaded and the browser is idle (`requestIdleCallback`); checked on an Intel Iris Xe: the 3D hero is unchanged. Unit tests: `scripts/backend/unit/webgl-renderer.test.mjs`.
+    * **What is left on the mobile home score:** the Speed Index of 6.2 s is the first-visit intro ("Opening the box", about 3 s, plays once per browser session on `/` only) covering the page: the filmstrip shows the dark intro screen for the first 3 s. That is a design choice of the owner; shortening it or switching it off (`Loader.tsx`, `BOOT_SCRIPT` in `layout.tsx`) would lift the score further. Also flagged: 32 KB of render-blocking CSS (about 0.5 s on slow 4G; Next's `experimental.inlineCss` would inline it, but Next marks it experimental and it duplicates the styles in the page data, so it was not used), 74 KB of unused script in the shared chunks, 15 KB of legacy-browser script inside Next itself.
+    * **Shop:** mobile 89 and 78 in two runs (first paint 1.2 and 2.6 s, largest paint 3.6 and 4.1 s, blocking time 80 and 120 ms, layout shift 0); desktop first run had a **layout shift of 0.42**, second run 0 (largest paint 0.4 s). The first run was a cold edge: the page moved when the web font arrived after the first paint. While looking for it, one real shift was found and fixed (`6a5c522`): the server's placeholder list (`ShopFallback`) was 44 px shorter at the top than the live list that replaces it, so the whole grid jumped down at the swap. The placeholder now has the same toolbar height; measured on the Preview: the grid and the first card start at the same place (820 and 873 px) with scripts blocked and after hydration. Used by `/shop`, `/category/*` and `/collections/*`.
+    * **Product pages:** desktop 0.3 s largest paint, no layout shift. **Mobile: Lighthouse reports "NO_LCP" (no score) on two different toys.** The first phone screen is the drawn illustration (an inline SVG, which is not a "largest paint" candidate) with only small text above the fold (the title is just below it), and the page's fixed `.grain` noise overlay (a data-URI SVG background) is what a real Chrome picks as the largest paint (2.4 s in one run in a 412 px wide frame on a busy PC; the text candidates were at 1.3 s). It is a measurement gap, not a slow page (first paint 1.2 s, Speed Index 1.5 to 2.2 s, layout shift 0); a toy with a real photo has a real candidate. Not changed.
+    * **Cache behaviour:** see section 6.4 (headers per address, the admin-save test, the cold-first-request note).
   * **Not verified:** customer registration, verification and password-reset emails (the assistant does not create accounts or type passwords: the owner should try them); Tally with a real microphone and real speech; the demo (no variables) after these changes (unit tests only, no browser build); `npm run test:backend` (the emulator suite) and `eslint` (not runnable in that session: 59 unit tests and a syntax check ran instead; `tsc` did run, as part of every Vercel build, and passed); the story-toy lock and the import "overwrite" mode against the real database; the sample-content switch on the real database (left off on purpose); load under real traffic.
 
 **What this does NOT prove:** the emulators do not enforce indexes, quotas or real email delivery, and the real-project run above was one person-session, not a load test; human screen-reader testing was never done (only axe).
@@ -687,6 +718,7 @@ The assistant's container is ephemeral and restarts: emulators and dev servers d
 | new | Customer emails (order confirmation, shipped) | Pending: needs an email provider |
 | new | Owner's content work: real contact email and WhatsApp, bank details, policy review, real photos for the 88 toys that only have drawings | Pending: owner (15.A3) |
 | new | Merge into `main` and production go-live | Done 2026-12-07 |
+| new | Speed: PageSpeed, cache test, 3D off on software WebGL, shop placeholder shift | Done 2026-12-08 (12.2, 6.4) |
 
 ---
 
@@ -834,11 +866,18 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 * A category or collection **you never changed is not in Firestore** (it lives in code). That is intended.
 * Hidden categories are stored in `settings.hiddenCategories`; hidden collections have `hidden: true` in their own document.
 * The six **story toys cannot be hidden or deleted** (they power the Characters, Play Room and Picture Book).
+* **88 toys show a drawn illustration, not a photo.** That is the fallback until a photo is uploaded (Admin → Products → Edit), and it is what lets a toy's colour options recolour the picture. Only 9 toys have a photo, and those are on Cloudinary now. Do not "convert" the drawings into uploaded pictures: a photo cannot be recoloured.
+* **The page data (view-source) of every page carries the public settings, including the placeholder email and the sample bank block.** The screen hides both while they are placeholders (`publicEmail`, `bankTransferEnabled`); they only travel with the page so it can decide. Once real values are saved, they are shown.
+* The **Characters, Stories, Cast, Play Room, Picture Book, quiz, About page and the home page chapters** still read `src/data/toys.ts` and the files in `/public/images`, not the database (section 15.E). Replacing a story toy's photo in the admin changes the shop, not those pages.
 * The footer, FAQ and policy pages contain **`{{placeholders}}`** in the saved text; they are filled at render time.
 * `firestore.indexes.json` is empty on purpose (section 7).
 * `src/lib/services/index.ts` still says "frontend demo implementation" in its header; the live branches exist further down.
 * In dev mode a **404 page logs a React "script tag" warning**; it is dev-only.
-* README's performance notes (static generation, the LCP numbers) were measured on the **demo** build. In live mode the same pages read tagged cached data and admin saves refresh them (tested on a production build with `next start`); live-mode speed on Vercel was not measured separately.
+* README's performance notes (static generation, the LCP numbers) were measured on the **demo** build. In live mode the same pages read tagged cached data and admin saves refresh them (tested on a production build with `next start` and, on 2026-12-08, on Vercel production: section 6.4 for the cache, section 12.2 for the PageSpeed numbers).
+* **No 3D on some computers and in PageSpeed.** A browser that draws WebGL in software (SwiftShader, llvmpipe, "Basic Render Driver", a PC with no graphics driver) is treated like a data-saver device and gets flat pictures. That is intended (`src/lib/webgl-renderer.ts`); it is also why PageSpeed shows a good score now.
+* **PageSpeed's Speed Index of about 6 s on the mobile home page is the first-visit intro** ("Opening the box", about 3 s, once per browser session on `/` only). The real loading is fast (largest paint 1.4 s, blocking time 60 ms).
+* **Product pages on the mobile PageSpeed run show "NO_LCP" and no score**: the first screen is a drawing (an SVG is not a candidate). See 12.2; the page itself is fast.
+* **A Vercel Preview address answers "Authentication required"** to anyone who is not logged in to the owner's Vercel account, and so does PageSpeed. Measure speed on production (after the fast-forward), and check the Preview with a browser that is logged in to Vercel.
 * An edit made **by hand in the Firebase console** (not through the admin) shows on the shop within five minutes, not instantly (the 300 s safety net).
 
 ---
