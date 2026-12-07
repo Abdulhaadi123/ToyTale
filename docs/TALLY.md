@@ -47,6 +47,8 @@ The screen needs nothing else: cards, labels, buttons and speech all come from t
 
 Only the browser's own Web Speech API is used (`src/lib/assistant/voice.ts`): `SpeechRecognition` to listen (interim words are shown live) and `speechSynthesis` to speak. In Chrome and Edge the audio goes to the browser vendor's speech service; ToyTale's code only receives text, and nothing is recorded or stored. Browsers without it (for example Firefox and some in-app browsers) get a short note and the typed box keeps working. A refused permission, no speech heard, a network error and "not supported" each have their own message (`NOTICE` in `useAssistantController.ts`). Only the panel uses the microphone: closing it stops listening and talking at once.
 
+The `Permissions-Policy` header in `next.config.ts` must keep `microphone=(self)`. With `microphone=()` Chrome refuses speech recognition on every page of the shop before it asks the shopper, and the panel then says the microphone is blocked even though it is allowed in the address bar. (Camera and location stay denied.) After changing that header, check `document.featurePolicy.allowsFeature("microphone")` is `true` on the deployed page.
+
 ## State
 
 `src/store/useAssistantStore.ts` (Zustand): the chat lives in memory (it survives closing the panel and moving between pages, and is gone when the tab is closed or reloaded). Only the "muted" choice is saved in the browser (`toytale-assistant-v1`).

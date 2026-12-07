@@ -10,8 +10,11 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
-  // The site uses none of these; deny them so an injected script can't either.
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // The site uses no camera and no location, so those stay denied (an injected script can't use them either). The
+  // microphone is allowed for the shop's own pages only: Tally listens through the browser's speech recognition, and
+  // with `microphone=()` Chrome refuses it before it can even ask the shopper ("blocked", whatever they allow in the
+  // address bar). The browser still asks the shopper each time, and no other site or frame gets the microphone.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
 ];
 
 const nextConfig: NextConfig = {
