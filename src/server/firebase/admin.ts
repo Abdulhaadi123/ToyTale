@@ -10,8 +10,15 @@ import { keepFederationFresh } from "./federation";
  * exchange (see federation.ts). With a service-account key, or with the emulators, there is nothing to do.
  */
 function keepSignedIn(): void {
-  const credential = getFirebaseConfig()?.credential;
-  if (credential?.kind === "vercel-oidc") process.env.GOOGLE_APPLICATION_CREDENTIALS = keepFederationFresh(credential);
+  const cfg = getFirebaseConfig();
+  const credential = cfg?.credential;
+  if (cfg && credential?.kind === "vercel-oidc") {
+    process.env.GOOGLE_APPLICATION_CREDENTIALS = keepFederationFresh(credential);
+    // Tell Google's libraries the project id. Without it the Firebase Auth part asks a "metadata server" that only exists
+    // inside Google's own data centres and waits for its answer (about 16 seconds) before the first sign-in related call of
+    // every new server instance. Measured on the first live preview: /api/health?timing=1 showed authFirstCall = 16454ms.
+    process.env.GOOGLE_CLOUD_PROJECT ||= cfg.projectId;
+  }
 }
 
 /**
