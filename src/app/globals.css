@@ -748,3 +748,804 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
   -webkit-mask: var(--star-mask) 0 0 / 100% 100% no-repeat;
   mask: var(--star-mask) 0 0 / 100% 100% no-repeat;
 }
+
+/* --------------------------------------------------------------------------
+   Tally, the shopping assistant (src/components/assistant)
+   She is drawn in TallyAvatar.tsx. Every state is a data attribute on <svg class="tally"> (data-state: idle, listening,
+   thinking, speaking; data-face: which mouth), so React only flips an attribute and the browser does the moving.
+   Reduced motion is handled by the global rule above.
+   -------------------------------------------------------------------------- */
+.tally {
+  --lx: 0;
+  --ly: 0;
+  --tilt: 0deg;
+  --tx: 0px;
+  overflow: visible;
+}
+.tally[data-state="listening"] {
+  --tilt: -4deg;
+  --tx: -3px;
+}
+.tally[data-state="thinking"] {
+  --tilt: 4deg;
+  --tx: 3px;
+}
+.tally[data-face="oops"] {
+  --tilt: 2.5deg;
+}
+.tally-head,
+.tally-body {
+  transform-box: view-box;
+}
+.tally-head {
+  transform-origin: 160px 252px;
+  rotate: var(--tilt);
+  translate: var(--tx) 0;
+  transition: rotate 0.6s var(--ease-out-expo), translate 0.6s var(--ease-out-expo);
+  animation: tally-sway 7s ease-in-out infinite;
+}
+.tally-body {
+  transform-origin: 160px 366px;
+  animation: tally-breathe 5s ease-in-out infinite;
+}
+.tally[data-state="speaking"] .tally-head {
+  animation: tally-nod 0.9s ease-in-out infinite;
+}
+.tally[data-state="speaking"] .tally-body {
+  animation-duration: 2.4s;
+}
+.tally-eye {
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+  animation: tally-blink 5.2s infinite;
+  transition: scale 0.3s var(--ease-spring);
+}
+.tally[data-state="listening"] .tally-eye {
+  scale: 1.08;
+}
+.tally-iris {
+  translate: calc(var(--lx) * 1px) calc(var(--ly) * 1px);
+  transition: translate 0.18s ease-out;
+}
+.tally[data-state="thinking"] .tally-iris {
+  translate: -5px -6px;
+}
+.tally-brow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: translate 0.3s var(--ease-spring), rotate 0.3s var(--ease-spring);
+}
+.tally[data-face="listen"] .tally-brow {
+  translate: 0 -5px;
+}
+.tally[data-face="think"] .tally-brow-r {
+  translate: 0 -7px;
+  rotate: -7deg;
+}
+.tally[data-face="oops"] .tally-brow-l {
+  translate: 0 -3px;
+  rotate: -12deg;
+}
+.tally[data-face="oops"] .tally-brow-r {
+  translate: 0 -3px;
+  rotate: 12deg;
+}
+.tally[data-face="talk"] .tally-brow {
+  animation: tally-brow-talk 1.7s ease-in-out infinite;
+}
+.tally-blush {
+  opacity: 0.85;
+  transition: opacity 0.4s;
+}
+.tally[data-face="grin"] .tally-blush,
+.tally[data-face="talk"] .tally-blush {
+  opacity: 1;
+}
+.tally[data-face="think"] .tally-blush,
+.tally[data-face="oops"] .tally-blush {
+  opacity: 0.5;
+}
+.tally-m {
+  opacity: 0;
+}
+.tally[data-face="smile"] .tally-m-smile,
+.tally[data-face="grin"] .tally-m-grin,
+.tally[data-face="listen"] .tally-m-listen,
+.tally[data-face="think"] .tally-m-think,
+.tally[data-face="oops"] .tally-m-oops {
+  opacity: 1;
+}
+.tally[data-face="talk"] .tally-v {
+  animation: 1.15s step-end infinite;
+}
+.tally[data-face="talk"] .tally-v-m {
+  animation-name: tally-v-m;
+}
+.tally[data-face="talk"] .tally-v-a {
+  animation-name: tally-v-a;
+}
+.tally[data-face="talk"] .tally-v-e {
+  animation-name: tally-v-e;
+}
+.tally[data-face="talk"] .tally-v-o {
+  animation-name: tally-v-o;
+}
+.tally-led {
+  opacity: 0.9;
+  transition: stroke 0.3s;
+}
+.tally[data-state="listening"] .tally-led {
+  animation: tally-led 1s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgb(227 165 59 / 0.95));
+}
+.tally[data-state="speaking"] .tally-led {
+  stroke: #5a8cb3;
+}
+.tally-mic {
+  transition: fill 0.3s;
+}
+.tally[data-state="listening"] .tally-mic {
+  fill: #ffe08a;
+  filter: drop-shadow(0 0 4px rgb(255 211 106 / 0.95));
+}
+.tally-antenna {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tally-antenna 3.6s ease-in-out infinite;
+  transition: rotate 0.5s var(--ease-spring);
+}
+.tally[data-state="listening"] .tally-antenna {
+  animation: none;
+  rotate: -7deg;
+}
+.tally[data-state="thinking"] .tally-antenna {
+  animation: tally-antenna-think 1.2s ease-in-out infinite;
+}
+.tally[data-state="speaking"] .tally-antenna {
+  animation: tally-antenna-talk 0.5s ease-in-out infinite;
+}
+.tally-bulb-glow {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.tally[data-state="idle"] .tally-bulb-glow {
+  animation: tally-glow-soft 3.6s ease-in-out infinite;
+}
+.tally[data-state="listening"] .tally-bulb-glow {
+  animation: tally-glow 1s ease-in-out infinite;
+}
+.tally[data-state="thinking"] .tally-bulb-glow {
+  animation: tally-blip 0.8s steps(1) infinite;
+}
+.tally[data-state="speaking"] .tally-bulb-glow {
+  opacity: 0.5;
+}
+.tally-thought {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.tally[data-state="thinking"] .tally-thought {
+  opacity: 1;
+}
+.tally-thought circle {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: tally-think 1.3s ease-in-out infinite;
+}
+.tally-thought circle:nth-child(2) {
+  animation-delay: 0.22s;
+}
+.tally-thought circle:nth-child(3) {
+  animation-delay: 0.44s;
+}
+.tally-sweat {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.tally[data-face="oops"] .tally-sweat {
+  opacity: 1;
+  animation: tally-sweat 1.9s ease-in infinite;
+}
+.tally[data-still] *,
+.tally[data-still] *::before {
+  animation: none !important;
+}
+
+@keyframes tally-sway {
+  0%,
+  100% {
+    transform: rotate(-0.7deg);
+  }
+  50% {
+    transform: rotate(0.7deg);
+  }
+}
+@keyframes tally-nod {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-0.5deg);
+  }
+  50% {
+    transform: translateY(2px) rotate(0.9deg);
+  }
+}
+@keyframes tally-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.006, 1.014);
+  }
+}
+@keyframes tally-blink {
+  0%,
+  91%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.1);
+  }
+  97% {
+    transform: scaleY(1);
+  }
+}
+@keyframes tally-brow-talk {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 0 -2.5px;
+  }
+  70% {
+    translate: 0 0.5px;
+  }
+}
+@keyframes tally-led {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes tally-antenna {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes tally-antenna-think {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes tally-antenna-talk {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes tally-glow-soft {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
+@keyframes tally-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    scale: 0.9;
+  }
+  50% {
+    opacity: 0.95;
+    scale: 1.15;
+  }
+}
+@keyframes tally-blip {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+@keyframes tally-think {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.35;
+  }
+  45% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+@keyframes tally-sweat {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.8);
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(14px) scale(1);
+  }
+}
+@keyframes tally-v-m {
+  0% { opacity: 1; }
+  12.5% { opacity: 0; }
+  25% { opacity: 0; }
+  37.5% { opacity: 0; }
+  50% { opacity: 0; }
+  62.5% { opacity: 1; }
+  75% { opacity: 0; }
+  87.5% { opacity: 0; }
+}
+@keyframes tally-v-a {
+  0% { opacity: 0; }
+  12.5% { opacity: 1; }
+  25% { opacity: 0; }
+  37.5% { opacity: 0; }
+  50% { opacity: 1; }
+  62.5% { opacity: 0; }
+  75% { opacity: 0; }
+  87.5% { opacity: 1; }
+}
+@keyframes tally-v-e {
+  0% { opacity: 0; }
+  12.5% { opacity: 0; }
+  25% { opacity: 1; }
+  37.5% { opacity: 0; }
+  50% { opacity: 0; }
+  62.5% { opacity: 0; }
+  75% { opacity: 1; }
+  87.5% { opacity: 0; }
+}
+@keyframes tally-v-o {
+  0% { opacity: 0; }
+  12.5% { opacity: 0; }
+  25% { opacity: 0; }
+  37.5% { opacity: 1; }
+  50% { opacity: 0; }
+  62.5% { opacity: 0; }
+  75% { opacity: 0; }
+  87.5% { opacity: 0; }
+}
+
+/* The stage: a sunny toy-room window. It is tall for the welcome and folds into a header once the chat starts. */
+.tally-stage {
+  --k: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: calc(19.5rem * var(--k));
+  border-radius: 1.6rem;
+  background:
+    radial-gradient(70% 40% at 50% 104%, rgb(255 238 196 / 0.95), transparent 72%),
+    linear-gradient(180deg, #5fa6d8 0%, #8fc3e7 52%, #c9e3f3 100%);
+  color: var(--color-ink);
+  transition: height 0.8s var(--ease-out-expo);
+}
+.tally-stage::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 54%;
+  width: calc(15.5rem * var(--k));
+  height: calc(15.5rem * var(--k));
+  border-radius: 9999px;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95) 0%, rgb(255 246 222 / 0.7) 42%, rgb(255 246 222 / 0) 70%);
+  animation: tally-halo 5s ease-in-out infinite;
+  transition: opacity 0.5s;
+}
+.tally-stage[data-compact="true"]::before {
+  opacity: 0;
+}
+@keyframes tally-halo {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.06;
+  }
+}
+.tally-stage[data-compact="true"] {
+  height: 5.6rem;
+}
+.tally-toys {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.tally-stage[data-compact="true"] .tally-toys {
+  opacity: 0;
+}
+.tally-toy {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  animation: tally-drift var(--t, 9s) ease-in-out var(--d, 0s) infinite alternate;
+}
+.tally-toy-block {
+  display: grid;
+  place-items: center;
+  border-radius: 22%;
+  background: linear-gradient(150deg, var(--c1, #e3735c), var(--c2, #b04733));
+  box-shadow:
+    inset 0 -0.28em 0 rgb(0 0 0 / 0.14),
+    inset 0 0.18em 0 rgb(255 255 255 / 0.25),
+    0 0.7rem 1rem -0.45rem rgb(17 26 48 / 0.5);
+  color: #fff4e2;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: calc(var(--s) * 0.56);
+  line-height: 1;
+}
+.tally-toy-block::after {
+  content: attr(data-l);
+}
+.tally-toy-ball {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 34% 30%, #fff0c2 0 10%, #f6c25e 36%, #cf8f28 100%);
+  box-shadow: 0 0.7rem 1rem -0.45rem rgb(17 26 48 / 0.5);
+}
+.tally-toy-ring {
+  border-radius: 9999px;
+  border: calc(var(--s) * 0.24) solid #8aab94;
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.28),
+    0 0.7rem 1rem -0.5rem rgb(17 26 48 / 0.45);
+}
+.tally-toy-star {
+  background: #fbf7ee;
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+@keyframes tally-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--r0, -10deg));
+  }
+  to {
+    transform: translate3d(var(--dx, 6px), var(--dy, -14px), 0) rotate(var(--r1, 14deg));
+  }
+}
+.tally-stage-avatar {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  width: calc(16rem * var(--k));
+  height: calc(18rem * var(--k));
+  transform: translateX(-50%);
+  overflow: hidden;
+  border-radius: 0;
+  transition:
+    left 0.8s var(--ease-out-expo),
+    bottom 0.8s var(--ease-out-expo),
+    width 0.8s var(--ease-out-expo),
+    height 0.8s var(--ease-out-expo),
+    transform 0.8s var(--ease-out-expo),
+    border-radius 0.8s var(--ease-out-expo);
+}
+.tally-stage-avatar > svg {
+  width: 100%;
+  transition: width 0.8s var(--ease-out-expo), margin 0.8s var(--ease-out-expo);
+}
+.tally-stage[data-compact="true"] .tally-stage-avatar {
+  left: 0.85rem;
+  bottom: 0.6rem;
+  width: 4.4rem;
+  height: 4.4rem;
+  transform: none;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 30%, #f3f9fd, #9ccbe9);
+  box-shadow: 0 0 0 2.5px rgb(255 255 255 / 0.95), 0 0.5rem 1rem -0.4rem rgb(17 26 48 / 0.5);
+}
+.tally-stage[data-compact="true"] .tally-stage-avatar > svg {
+  width: 5rem;
+  max-width: none;
+  margin-left: -0.3rem;
+  margin-top: 0.17rem;
+}
+.tally-rings {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 0;
+  width: calc(16rem * var(--k));
+  height: calc(18rem * var(--k));
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition:
+    left 0.8s var(--ease-out-expo),
+    bottom 0.8s var(--ease-out-expo),
+    width 0.8s var(--ease-out-expo),
+    height 0.8s var(--ease-out-expo),
+    transform 0.8s var(--ease-out-expo);
+}
+.tally-stage[data-compact="true"] .tally-rings {
+  left: 0.85rem;
+  bottom: 0.6rem;
+  width: 4.4rem;
+  height: 4.4rem;
+  transform: none;
+}
+.tally-rings i {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  border: 3px solid #f5b83d;
+  opacity: 0;
+  translate: -50% -50%;
+}
+.tally-stage[data-compact="true"] .tally-rings i {
+  top: 50%;
+  width: 100%;
+}
+.tally-stage[data-state="listening"] .tally-rings i,
+.tally-stage[data-state="speaking"] .tally-rings i {
+  animation: tally-ring 2.4s ease-out infinite;
+}
+.tally-stage[data-state="speaking"] .tally-rings i {
+  border-color: #fff;
+}
+.tally-rings i:nth-child(2) {
+  animation-delay: 0.8s !important;
+}
+.tally-rings i:nth-child(3) {
+  animation-delay: 1.6s !important;
+}
+@keyframes tally-ring {
+  from {
+    scale: 0.7;
+    opacity: 0.85;
+  }
+  to {
+    scale: 1.65;
+    opacity: 0;
+  }
+}
+.tally-stage-name {
+  position: absolute;
+  z-index: 2;
+  left: 1rem;
+  top: 1rem;
+  transition: opacity 0.4s, transform 0.6s var(--ease-out-expo), visibility 0s;
+}
+.tally-stage-tools {
+  position: absolute;
+  z-index: 3;
+  right: 0.75rem;
+  top: 0.75rem;
+  display: flex;
+  gap: 0.4rem;
+  transition: top 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+}
+.tally-stage[data-compact="true"] .tally-stage-tools {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.tally-stage-title {
+  position: absolute;
+  z-index: 2;
+  left: 5.9rem;
+  right: 10.2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.tally-stage[data-compact="true"] .tally-stage-title {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.4s;
+}
+/* On the narrowest phones the buttons are a little smaller, so her name and what she is doing still fit beside them. */
+@media (max-width: 399px) {
+  .tally-stage-tools {
+    gap: 0.3rem;
+  }
+  .tally-stage-title {
+    right: 9.3rem;
+  }
+}
+.tally-stage-pill {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 0.85rem;
+  transform: translateX(-50%);
+  transition: opacity 0.4s, transform 0.6s var(--ease-out-expo), visibility 0s;
+}
+.tally-stage[data-compact="true"] .tally-stage-name,
+.tally-stage[data-compact="true"] .tally-stage-pill {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.4s, transform 0.6s var(--ease-out-expo), visibility 0s 0.4s;
+}
+.tally-stage[data-compact="true"] .tally-stage-name {
+  transform: translateY(-6px);
+}
+.tally-stage[data-compact="true"] .tally-stage-pill {
+  transform: translate(-50%, 8px);
+}
+
+/* The sound bars of the microphone, the three dots of "thinking" and the typing caret */
+.tally-bars {
+  display: inline-flex;
+  height: 1.4rem;
+  align-items: center;
+  gap: 3px;
+}
+.tally-bars i {
+  display: block;
+  width: 3px;
+  height: 18%;
+  border-radius: 3px;
+  background: currentColor;
+  animation: tally-bar 0.95s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.14s);
+}
+@keyframes tally-bar {
+  0%,
+  100% {
+    height: 18%;
+  }
+  50% {
+    height: var(--h, 100%);
+  }
+}
+.tally-dots i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline: 2px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: tally-dot 1s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.16s);
+}
+@keyframes tally-dot {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+.tally-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.14em;
+  background: currentColor;
+  animation: tally-caret 1s steps(1) infinite;
+}
+@keyframes tally-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* On short windows the welcome picture shrinks so there is still room for the words under it. */
+@media (max-height: 900px) {
+  .tally-stage {
+    --k: 0.9;
+  }
+}
+@media (max-height: 780px) {
+  .tally-stage {
+    --k: 0.78;
+  }
+}
+@media (max-height: 680px) {
+  .tally-stage {
+    --k: 0.66;
+  }
+}
+
+/* The panel slides up from the corner it opens from. */
+.tally-panel {
+  opacity: 0;
+  transform: translateY(26px) scale(0.96);
+  transform-origin: 100% 100%;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.55s var(--ease-out-expo);
+}
+.tally-panel[data-open="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Toys that arrive under a message pop in one after another (--i is the place in the list). */
+.tally-card {
+  animation: tally-card-in 0.6s var(--ease-spring) both;
+  /* --lead: how long her words take to type, so the toys start when they are done */
+  animation-delay: calc(var(--lead, 0s) + var(--i, 0) * 0.42s);
+}
+@keyframes tally-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The microphone button breathes a ring while it listens. */
+.tally-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 3px solid #e3a53b;
+  animation: tally-pulse 1.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes tally-pulse {
+  from {
+    scale: 1;
+    opacity: 0.85;
+  }
+  to {
+    scale: 1.6;
+    opacity: 0;
+  }
+}
+
+/* The launcher: a ring that calls attention three times, then rests. */
+.tally-launch-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 3px solid #e3a53b;
+  opacity: 0;
+  pointer-events: none;
+  animation: tally-pulse 2.4s ease-out 1.5s 3;
+}
+.tally-teaser {
+  animation: tally-card-in 0.6s var(--ease-spring) both;
+}

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
 import { CartDock } from "@/components/cart/CartDock";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { ToyBoxProvider } from "@/components/cart/ToyBoxProvider";
@@ -26,6 +27,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <MainFrame>{children}</MainFrame>
           <SiteFooter />
           <CartDock />
+          <AssistantLauncher />
           <CartDrawer />
           <CompareBar />
           <WhatsAppButton />
