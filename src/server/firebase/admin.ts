@@ -1,8 +1,18 @@
 import "server-only";
-import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
+import { applicationDefault, cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import type { Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { BackendNotConfiguredError, getFirebaseConfig } from "./config";
+import { keepFederationFresh } from "./federation";
+
+/**
+ * Keyless sign-in only: before every use of Firebase, make sure Google's libraries have a current Vercel token to
+ * exchange (see federation.ts). With a service-account key, or with the emulators, there is nothing to do.
+ */
+function keepSignedIn(): void {
+  const credential = getFirebaseConfig()?.credential;
+  if (credential?.kind === "vercel-oidc") process.env.GOOGLE_APPLICATION_CREDENTIALS = keepFederationFresh(credential);
+}
 
 /**
  * The Firebase Admin SDK, used only on the server. Its privileges ignore Firestore and Storage rules,
@@ -10,14 +20,19 @@ import { BackendNotConfiguredError, getFirebaseConfig } from "./config";
  * a route that checks who is asking and what they are allowed to do.
  */
 function app(): App {
+  keepSignedIn();
   const existing = getApps()[0];
   if (existing) return existing;
   const cfg = getFirebaseConfig();
   if (!cfg) throw new BackendNotConfiguredError();
+  const c = cfg.credential;
   return initializeApp({
     projectId: cfg.projectId,
     storageBucket: cfg.storageBucket,
-    ...(cfg.credential ? { credential: cert({ projectId: cfg.projectId, clientEmail: cfg.credential.clientEmail, privateKey: cfg.credential.privateKey }) } : {}),
+    ...(c?.kind === "key" ? { credential: cert({ projectId: cfg.projectId, clientEmail: c.clientEmail, privateKey: c.privateKey }) } : {}),
+    // keyless: Google's default credentials (GOOGLE_APPLICATION_CREDENTIALS, set above) act as the service account, which
+    // is also the account that signs custom tokens
+    ...(c?.kind === "vercel-oidc" ? { credential: applicationDefault(), serviceAccountId: c.serviceAccount } : {}),
   });
 }
 
@@ -35,6 +50,7 @@ export async function adminAuth(): Promise<Auth> {
 // and Firestore only accepts its settings once. Keeping the handle on `globalThis` makes a reload reuse it.
 const shared = globalThis as typeof globalThis & { __ttFirestore?: Firestore };
 export function db(): Firestore {
+  keepSignedIn();
   if (shared.__ttFirestore) return shared.__ttFirestore;
   const firestore = getFirestore(app());
   try {

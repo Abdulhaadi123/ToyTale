@@ -18,15 +18,24 @@ const securityHeaders = [
 ];
 
 /**
- * Product photos uploaded in the admin live in this project's Firebase Storage bucket. Only that bucket's addresses may
- * be optimised by the image service (while developing against the Firebase emulator, its local address too).
+ * Product photos uploaded in the admin live on this shop's Cloudinary account (or, on the paid plan, in this project's
+ * Firebase Storage bucket). Only those addresses may be optimised by the image service (while developing against the
+ * Firebase emulator, its local address too). The cloud name is the last part of CLOUDINARY_URL. These settings are read when
+ * the site is built, so add CLOUDINARY_URL in Vercel and then redeploy.
  */
+const cloudinaryCloud =
+  /@([A-Za-z0-9_-]+)\s*["']?\s*$/.exec(process.env.CLOUDINARY_URL ?? "")?.[1] || process.env.CLOUDINARY_CLOUD_NAME?.trim() || undefined;
 const bucket = process.env.FIREBASE_STORAGE_BUCKET?.trim();
 const storageEmulator = process.env.FIREBASE_STORAGE_EMULATOR_HOST?.trim();
 const [emulatorHost, emulatorPort] = storageEmulator ? storageEmulator.split(":") : [];
 const remotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [
-  { protocol: "https", hostname: "firebasestorage.googleapis.com", pathname: bucket ? `/v0/b/${bucket}/o/**` : "/v0/b/**" },
-  ...(bucket ? [{ protocol: "https" as const, hostname: "storage.googleapis.com", pathname: `/${bucket}/**` }] : []),
+  ...(cloudinaryCloud ? [{ protocol: "https" as const, hostname: "res.cloudinary.com", pathname: `/${cloudinaryCloud}/image/upload/**` }] : []),
+  ...(bucket
+    ? [
+        { protocol: "https" as const, hostname: "firebasestorage.googleapis.com", pathname: `/v0/b/${bucket}/o/**` },
+        { protocol: "https" as const, hostname: "storage.googleapis.com", pathname: `/${bucket}/**` },
+      ]
+    : []),
   ...(emulatorHost ? [{ protocol: "http" as const, hostname: emulatorHost, port: emulatorPort ?? "", pathname: "/v0/b/**" }] : []),
 ];
 

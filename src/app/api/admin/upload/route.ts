@@ -4,10 +4,10 @@ import { isStorageConfigured } from "@/server/firebase/config";
 import { enforceLimit } from "@/server/rate-limit";
 import { saveProductPhoto } from "@/server/storage";
 
-/** Upload one product picture (multipart form, field "file"). Needs Firebase Storage to be set up. */
+/** Upload one product picture (multipart form, field "file"). Needs Cloudinary (or Firebase Storage) to be set up. */
 export const POST = adminHandle(async (req, _ctx, admin) => {
   if (!isStorageConfigured()) {
-    throw new ApiError(503, "storage-off", "Photo upload isn't set up yet. Add FIREBASE_STORAGE_BUCKET (see the Firebase setup guide), or use the pictures already on the site.");
+    throw new ApiError(503, "storage-off", "Photo upload isn't set up yet. Add CLOUDINARY_URL (see the setup guide), or use the pictures already on the site.");
   }
   await enforceLimit(req, "upload", 120, 3600, "That's a lot of uploads. Please try again in a little while.", admin.uid);
   const form = await req.formData().catch(() => null);

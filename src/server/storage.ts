@@ -1,10 +1,15 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { CloudinaryError, getCloudinaryConfig, uploadImage } from "./cloudinary";
 import { storageBucket } from "./firebase/admin";
 import { getFirebaseConfig } from "./firebase/config";
 import { ApiError } from "./http";
 
-/** Product photos in Firebase Storage. Only a signed-in admin can add one (the route checks), and nothing else ever writes here. */
+/**
+ * Product photos. They go to Cloudinary when CLOUDINARY_URL is set (free, the normal choice), otherwise to this project's
+ * Firebase Storage bucket (needs the paid Blaze plan). Only a signed-in admin can add one (the route checks), and nothing
+ * else ever writes here.
+ */
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // Vercel's request limit is 4.5 MB, so stay under it
 
 const TYPES: Record<string, { ext: string; matches: (b: Buffer) => boolean }> = {
@@ -26,6 +31,18 @@ export function checkPhoto(bytes: Buffer, contentType: string): string {
 /** Stores the picture and returns the public address the shop pages show it from. */
 export async function saveProductPhoto(bytes: Buffer, contentType: string): Promise<string> {
   const ext = checkPhoto(bytes, contentType);
+  if (getCloudinaryConfig()) {
+    try {
+      return (await uploadImage(bytes, contentType, ext)).url;
+    } catch (e) {
+      console.error("[photos] the upload to Cloudinary failed:", e instanceof Error ? e.message : e);
+      // this route is for the signed-in admin only, so a hint about the setting is useful and safe
+      if (e instanceof CloudinaryError && (e.status === 401 || e.status === 403)) {
+        throw new ApiError(502, "storage-failed", "Cloudinary refused the upload. Check the CLOUDINARY_URL setting (API key, secret and cloud name).");
+      }
+      throw new ApiError(502, "storage-failed", "The picture could not be saved right now. Please try again in a moment.");
+    }
+  }
   const bucket = await storageBucket();
   const path = `products/${Date.now().toString(36)}-${randomUUID().slice(0, 8)}.${ext}`;
   const token = randomUUID();

@@ -1,5 +1,5 @@
 // Lets plain Node (type stripping) load the project's TypeScript the way the app writes it:
-// "@/..." aliases and import paths without a file extension. Test helper only; the app itself is built by Next.js.
+// "@/..." aliases, import paths without a file extension, and the "server-only" marker. Test helper only; the app itself is built by Next.js.
 import { existsSync, statSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
@@ -20,6 +20,8 @@ function find(base) {
 }
 
 export async function resolve(specifier, context, nextResolve) {
+  // "server-only" exists to stop a server file being bundled into the browser. Plain Node has no browser bundle, so it is empty here.
+  if (specifier === "server-only") return { url: "data:text/javascript,export {};", shortCircuit: true };
   if (specifier.startsWith("@/")) {
     const file = find(path.join(root, "src", specifier.slice(2)));
     if (file) return { url: pathToFileURL(file).href, shortCircuit: true };

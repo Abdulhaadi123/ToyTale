@@ -6,7 +6,9 @@ import { BRANDS, PAL, PURPOSES, SKILLS } from "@/data/catalog/taxonomy";
 import { ART_KINDS } from "@/components/product/art/kinds";
 import { toyById } from "@/data/toys";
 import { CATEGORY_ID, assertKnownCategories } from "./categories";
+import { isCloudinaryImage } from "./cloudinary";
 import { db } from "./firebase/admin";
+import { getFirebaseConfig } from "./firebase/config";
 import { ApiError } from "./http";
 
 /** The six ToyTale story toys power the Characters, Play Room and Picture Book pages, so they can be edited but never hidden or deleted. */
@@ -19,12 +21,17 @@ const word = z.string().trim().regex(/^[a-z0-9-]{1,24}$/, "Use lower-case letter
 const int = (min: number, max: number) => z.number().int().min(min).max(max);
 const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal("").transform(() => undefined));
 
-/** Product pictures: the site's own /images folder, or this project's Firebase Storage. Nothing else. */
+/** Product pictures: the site's own /images folder, this shop's Cloudinary account, or this project's Firebase Storage bucket. Nothing else. */
 export function isAllowedImage(src: string): boolean {
   if (src.startsWith("/images/") && !src.includes("..") && !src.includes("//")) return true;
+  if (isCloudinaryImage(src)) return true;
   try {
     const u = new URL(src);
-    if (u.protocol === "https:" && (u.hostname === "firebasestorage.googleapis.com" || u.hostname === "storage.googleapis.com")) return true;
+    const bucket = getFirebaseConfig()?.storageBucket;
+    if (bucket && u.protocol === "https:" && !u.pathname.includes("..")) {
+      if (u.hostname === "firebasestorage.googleapis.com" && u.pathname.startsWith(`/v0/b/${bucket}/o/`)) return true;
+      if (u.hostname === "storage.googleapis.com" && u.pathname.startsWith(`/${bucket}/`)) return true;
+    }
     const emulator = process.env.FIREBASE_STORAGE_EMULATOR_HOST;
     return !!emulator && u.host === emulator;
   } catch {

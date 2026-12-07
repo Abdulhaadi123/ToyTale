@@ -368,7 +368,7 @@ export function LiveProductDialog({ product, storage, onClose, onSaved }: { prod
                 </label>
                 {f.photoSrc && <SmallButton onClick={() => set({ photoSrc: "" })}>Use an illustration instead</SmallButton>}
               </div>
-              {!storage && <Notice tone="warning">Photo upload isn&rsquo;t set up yet. Add <code>FIREBASE_STORAGE_BUCKET</code> (see the Firebase setup guide) to turn it on. Until then this toy uses an illustration.</Notice>}
+              {!storage && <Notice tone="warning">Photo upload isn&rsquo;t set up yet. Add <code>CLOUDINARY_URL</code> (see the Firebase setup guide, Part F) to turn it on. Until then this toy uses an illustration.</Notice>}
               {uploadError && <Notice tone="error">{uploadError}</Notice>}
               {errors["photo.src"] && <Notice tone="error">{errors["photo.src"]}</Notice>}
               {f.photoSrc ? (

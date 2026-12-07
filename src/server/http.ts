@@ -2,6 +2,7 @@ import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import type { ZodType } from "zod";
 import { BackendNotConfiguredError, isBackendConfigured } from "./firebase/config";
+import { FederationError } from "./firebase/federation";
 import { IdentityError } from "./firebase/identity";
 
 /** An error that is safe to show to the person who made the request. */
@@ -126,6 +127,10 @@ export function errorResponse(e: unknown): NextResponse {
         console.error("[auth] unexpected identity error:", e.raw);
     }
     return fail(503, "auth-unavailable", "Sign-in is not available right now. Please try again in a moment.");
+  }
+  if (e instanceof FederationError) {
+    console.error("[firebase] keyless sign-in problem:", e.message);
+    return fail(503, "database-unavailable", "The shop can't reach its database right now. Please try again in a moment.");
   }
   // Firebase said "not found", "no permission" or "not signed in": almost always a setup slip (the database was never created,
   // or the key belongs to another project), so say that instead of a vague error

@@ -41,7 +41,7 @@ provider account (for example JazzCash, Easypaisa, PayFast or Safepay in Pakista
 * A Google account (it will own the data).
 * Your Vercel project (this site is already deployed there).
 * About 30 minutes.
-* Optional: a card for Google's pay-as-you-go plan, **only** if you want to upload product photos (Part D).
+* Optional: a free Cloudinary account, only if you want to upload product photos (Part D). No card is needed anywhere.
 
 ---
 
@@ -69,6 +69,8 @@ provider account (for example JazzCash, Easypaisa, PayFast or Safepay in Pakista
 ## Part B: Connect the website
 
 You will copy three things from Firebase into Vercel.
+
+> **No key allowed?** Some organizations block service-account keys (Google then says *"Key creation is not allowed on this service account"* or names the policy `iam.disableServiceAccountKeyCreation`). You do not need one: skip B1 and use **Part E** (keyless), which is also the safer way.
 
 ### B1. The service-account key (the website's key to the database)
 
@@ -127,17 +129,31 @@ You will copy three things from Firebase into Vercel.
 
 ## Part D: Optional extras
 
-### Product photos (needs Google's pay-as-you-go plan)
+### Product photos (free, with Cloudinary)
 
-Firebase asks you to move the project to the **Blaze (pay as you go)** plan before it lets you use **Cloud Storage**; the free Spark plan no longer includes it. Blaze has no separate monthly fee: you pay for usage above the no-cost amounts. Firebase's no-cost ("Always Free") Cloud Storage amounts apply only to buckets in **us-central1, us-east1 and us-west1**. A bucket in any other region, such as Mumbai (asia-south1), is billed from the first byte, so check Google's current Cloud Storage prices before you choose. Please add a **budget alert** (Google Cloud console → Billing → Budgets & alerts) so you are warned if the bill ever grows.
+Pictures you upload in the admin are stored on [Cloudinary](https://cloudinary.com), which has a free plan that needs no card, and are then served from its fast worldwide network. (Firebase's own Cloud Storage would need Google's paid Blaze plan, so the shop does not use it by default.)
 
-1. In Firebase open **Build → Storage → Get started**, accept the upgrade prompt, choose the bucket location if the wizard offers one (one of the three US regions above for the no-cost amounts, or the database's region to keep photos close to your shoppers), and finish the wizard.
-2. Open the **Rules** tab and paste the contents of `storage.rules` from this project (it refuses all direct access; the website uploads through its own server). Publish.
-3. Copy the **bucket name** shown at the top of the Storage page (for example `toytale-ab12c.firebasestorage.app`, **without** `gs://`).
+1. Create a free Cloudinary account (or sign in) and open the **Console**.
+2. Go to **Settings → API Keys**. Next to the **API environment variable** (it looks like `cloudinary://123456789012345:••••••••@your-cloud-name`) click the **copy** button. Do not copy it from the screen: the secret is hidden there.
+3. In Vercel add `CLOUDINARY_URL` with that value (Production and Preview) and **redeploy**. Redeploying matters: the site learns which Cloudinary account to trust when it is built.
+4. In **Admin → Products**, open a toy and use **Upload a photo**. Pictures are shrunk in your browser before upload, so even big phone photos work.
+
+The API secret stays on the server: the browser only ever sends the picture to this website, and the website signs the upload to Cloudinary. Only pictures from your own Cloudinary account can be used on a product.
+
+Without `CLOUDINARY_URL` the upload button is switched off and toys simply use illustrations. Nothing else depends on it.
+
+<details>
+<summary>Optional: use Firebase Storage instead (needs the paid Blaze plan)</summary>
+
+Firebase asks you to move the project to the **Blaze (pay as you go)** plan before it lets you use **Cloud Storage**. Firebase's no-cost amounts apply only to buckets in **us-central1, us-east1 and us-west1**; a bucket anywhere else is billed from the first byte. Add a **budget alert** if you go this way.
+
+1. In Firebase open **Build → Storage → Get started** and finish the wizard.
+2. Open the **Rules** tab and paste the contents of `storage.rules` (it refuses all direct access; the website uploads through its own server). Publish.
+3. Copy the **bucket name** (for example `toytale-ab12c.firebasestorage.app`, **without** `gs://`).
 4. In Vercel add `FIREBASE_STORAGE_BUCKET` with that name (Production and Preview) and **redeploy**.
-5. In **Admin → Products**, open a toy and use **Upload a photo**. Pictures are shrunk in your browser before upload, so even big phone photos work.
 
-Without a bucket the upload button is switched off and toys simply use illustrations. Nothing else depends on it.
+If both `CLOUDINARY_URL` and `FIREBASE_STORAGE_BUCKET` are set, Cloudinary is used.
+</details>
 
 ### Be told about new orders
 
@@ -164,6 +180,48 @@ Add the domain in Vercel (Settings → Domains) and set `NEXT_PUBLIC_SITE_URL` t
 
 ---
 
+## Part E: Connect without a key (keyless)
+
+Instead of a key file, Vercel can vouch for the website with a short-lived token (valid for one hour) that it signs for this one project. Google trusts that token, swaps it for the Firebase service account's own one-hour access, and the shop works exactly as with a key. Nothing is stored that could leak, nothing expires or needs rotating, and it works even when your organization forbids keys. Logins, customers and passwords are not touched: this only changes how the website's *server* proves itself to Google.
+
+It is free and needs no billing. Everything below is done once. Use **Owner** access on the Google Cloud project.
+
+### E1. Check that Vercel hands out tokens
+
+Vercel → your project → **Settings → Security → Secure Backend Access with OIDC Federation**. It should be on, with **Issuer Mode: Team**. Note the issuer (`https://oidc.vercel.com/YOUR-TEAM`) and the example subject (`owner:YOUR-TEAM:project:YOUR-PROJECT:environment:production`).
+
+### E2. Let Google trust Vercel
+
+Open the [Google Cloud console](https://console.cloud.google.com) with the Firebase project selected.
+
+1. **IAM & Admin → Workload Identity Federation → Get started** (Google switches on the few APIs it needs, free).
+2. **Create a pool:** name `Vercel` (its ID becomes `vercel`) → Continue.
+3. **Add a provider:** type **OpenID Connect (OIDC)**, name `Vercel` (ID `vercel`), **Issuer URL** `https://oidc.vercel.com/YOUR-TEAM`, **Audiences → Allowed audiences** `https://vercel.com/YOUR-TEAM` → Continue.
+4. **Provider attributes:** map `google.subject` to `assertion.sub`. Under **Attribute conditions** add (this limits the trust to your project):
+   `assertion.sub.startsWith('owner:YOUR-TEAM:project:YOUR-PROJECT:environment:')`
+   Save.
+5. Open the pool → **Grant access → Grant access using service account impersonation**. Choose the service account whose name starts with `firebase-adminsdk`, attribute name `subject`, and as the value `owner:YOUR-TEAM:project:YOUR-PROJECT:environment:production`. Save. Repeat once more with `...:environment:preview` so test deployments can reach the database too.
+6. In **IAM & Admin → IAM**, that `firebase-adminsdk` account should show the roles *Firebase Admin SDK Administrator Service Agent*, *Firebase Authentication Admin* and *Service Account Token Creator* (Firebase adds them itself).
+
+### E3. Tell the website in Vercel
+
+Add these (none is a secret), ticking **Production** and **Preview**, plus `FIREBASE_API_KEY` and `ADMIN_EMAILS` from B2 and B3. Then **redeploy**.
+
+| Name | Value |
+| --- | --- |
+| `FIREBASE_WIF_SERVICE_ACCOUNT` | The service account's email, e.g. `firebase-adminsdk-abc12@your-project.iam.gserviceaccount.com`. |
+| `FIREBASE_WIF_PROJECT_NUMBER` | The Google Cloud **project number** (digits; Project settings in Firebase, or the dashboard in Google Cloud). |
+| `FIREBASE_PROJECT_ID` | Optional. Read from the service account's email when left out. |
+| `FIREBASE_WIF_POOL_ID`, `FIREBASE_WIF_PROVIDER_ID` | Optional. Both default to `vercel`. |
+
+Do **not** set `FIREBASE_SERVICE_ACCOUNT` as well: a key, when present, takes priority.
+
+### E4. Check it
+
+Open `https://YOUR-SITE/api/health`. You want `"status":"ok"`, `"credentials":"vercel-oidc"`, `"database":"ok"` and `"auth":"ok"`. If not, the Vercel log (search for `[health]` or `[firebase]`) says why; the usual causes are a typo in the subject or issuer, the Security setting in E1 being off, or a missing redeploy.
+
+---
+
 ## Reference
 
 ### All the variables
@@ -172,10 +230,13 @@ Everything is optional; with none set the site is the demo.
 
 | Name | What it is |
 | --- | --- |
-| `FIREBASE_SERVICE_ACCOUNT` | The service-account key (JSON, or the same JSON base64-encoded). **Secret.** |
+| `FIREBASE_SERVICE_ACCOUNT` | The service-account key (JSON, or the same JSON base64-encoded). **Secret.** Not needed with the keyless setup (Part E). |
+| `FIREBASE_WIF_SERVICE_ACCOUNT`, `FIREBASE_WIF_PROJECT_NUMBER` | The keyless setup (Part E): the service account's email and the Google Cloud project number. Not secret. |
+| `FIREBASE_WIF_POOL_ID`, `FIREBASE_WIF_PROVIDER_ID` | Optional, both `vercel` unless you named them differently in Part E. |
 | `FIREBASE_API_KEY` | The project's Web API key. |
 | `ADMIN_EMAILS` | Emails allowed into `/admin` (comma-separated, must be verified). |
-| `FIREBASE_STORAGE_BUCKET` | Turns on photo upload. |
+| `CLOUDINARY_URL` | Turns on photo upload (Part D): `cloudinary://API_KEY:API_SECRET@CLOUD_NAME`. **Secret.** Or set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` instead. |
+| `FIREBASE_STORAGE_BUCKET` | Optional alternative for photo upload (Firebase Storage, paid plan). |
 | `ORDER_WEBHOOK_URL` | Receives every new order (JSON). |
 | `CONTACT_WEBHOOK_URL` | Receives every contact message (JSON). |
 | `SESSION_DAYS` | How long a login lasts, 1 to 14 days (default 14). |
@@ -209,7 +270,7 @@ Instead of `FIREBASE_SERVICE_ACCOUNT` you may set `FIREBASE_PROJECT_ID`, `FIREBA
 * Prices, delivery fees, coupons and stock are re-worked by the server on every order. Stock is taken in a database transaction, so two people can never buy the last unit.
 * Forms are protected against other websites posting to them, and login, orders, reviews, contact and sign-ups are rate limited.
 * Admin routes check on **every request** that the signed-in person is an admin (an allow-listed, verified email).
-* To rotate the service-account key: generate a new one (B1), update the Vercel variable, redeploy, then delete the old key under **Project settings → Service accounts → Manage service account permissions → Keys**.
+* To rotate the service-account key: generate a new one (B1), update the Vercel variable, redeploy, then delete the old key under **Project settings → Service accounts → Manage service account permissions → Keys**. With the keyless setup (Part E) there is no key to rotate.
 
 ### Running everything on your own computer (for developers)
 
@@ -233,12 +294,15 @@ GCLOUD_PROJECT=demo-toytale ADMIN_EMAILS=you@example.com npm run dev
 
 | What you see | What to check |
 | --- | --- |
-| The site still looks like the demo after setup | The variables are missing, or you did not **redeploy** after adding them (B3). `FIREBASE_SERVICE_ACCOUNT` and `FIREBASE_API_KEY` must both be set. |
+| The site still looks like the demo after setup | The variables are missing, or you did not **redeploy** after adding them (B3). `FIREBASE_API_KEY` and either `FIREBASE_SERVICE_ACCOUNT` or both `FIREBASE_WIF_*` values must be set. |
+| `/api/health` says `degraded` | It names the part that failed. `database` or `auth` showing `error (7)` means Google refused the service account: check E2 steps 5 and 6. `error (16)` or a log line saying no Vercel token was found: check E1 and redeploy. |
 | Login says it "isn't set up yet" | Email/Password sign-in is not switched on (A1), or `FIREBASE_API_KEY` is wrong. |
 | Admin says you do not have access | Your email is not in `ADMIN_EMAILS` (exactly, no spaces), or you have not clicked the verification link yet. Log out and in again after verifying. |
 | "Import the starter toys" fails | The Firestore database has not been created (A2), or the key belongs to a different project than the database. |
 | Orders or edits fail with a permission error | The service-account key is from another project, or it was deleted in Firebase. Generate a new one (B1). |
-| The upload button is greyed out | `FIREBASE_STORAGE_BUCKET` is missing, or you did not redeploy after adding it (Part D). |
+| The upload button is greyed out | `CLOUDINARY_URL` is missing, or you did not redeploy after adding it (Part D). |
+| Upload says Cloudinary refused it | `CLOUDINARY_URL` is wrong: copy it again with the copy button (a secret shown as `••••` is not the real one). |
+| An uploaded photo shows as broken | You added `CLOUDINARY_URL` but did not redeploy, so the site does not yet trust that account's pictures. |
 | A saved change is not visible on the shop | Admin saves refresh the shop immediately. If you edited the data by hand in the Firebase console, the shop picks it up within five minutes. |
 | Verification or reset emails do not arrive | Check spam; check **Authentication → Templates**; sending is limited to a few per hour per person. |
 
