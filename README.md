@@ -17,8 +17,8 @@ characters, a play room, and drag-a-toy-onto-the-cart-chest. The story itself li
 > GSAP + Lenis + React Three Fiber (all loaded after first paint)
 
 > **Taking over this project?** Read [`HANDOFF.md`](HANDOFF.md) first. It has the full history, the architecture, every
-> branch and the git rules, what is finished, what is pending (online payment, customer emails, play guides, the first run
-> on a real Firebase project) and the next steps.
+> branch and the git rules, what is finished, what is pending (online payment, customer emails, play guides, the owner's own
+> shop details and photos) and the next steps. The shop has run on a real Firebase project since 2026-12-07 (results in section 12.2).
 
 ## Run it
 

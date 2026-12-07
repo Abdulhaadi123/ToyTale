@@ -1,6 +1,7 @@
 # ToyTale: project handoff
 
-> **For the next engineer or AI assistant.** Written on 2026-12-06 by the assistant that built most of this project.
+> **For the next engineer or AI assistant.** First written on 2026-12-06 by the assistant that built most of this project, and
+> brought up to date on 2026-12-07 after the first run against the real Firebase project and the merge into `main`.
 > It says what the project is, every step that was taken, what is finished, what is still open, what to do next, and everything
 > about the git branches. Read it all before you change anything. Where something was **not verified**, it says so.
 
@@ -58,17 +59,18 @@ written in this repository; keep it that way.
 
 ## 1. Status at a glance
 
-ToyTale is an online toy shop for Pakistan (prices in PKR, cash on delivery and bank transfer). The website is finished and tested
-for everything agreed so far **except** online card/wallet payment, customer emails and the optional play-guide editor.
-Those need decisions or accounts only the owner can provide.
+ToyTale is an online toy shop for Pakistan (prices in PKR, cash on delivery; bank transfer appears only once real bank details are
+saved). The website is finished and tested for everything agreed so far **except** online card/wallet payment, customer emails and the
+optional play-guide editor. Those need decisions or accounts only the owner can provide.
 
 Two facts matter more than any others:
 
-1. **Everything was tested against the local Firebase emulators. It has never run against a real Firebase project.** The owner has not
-   created one yet. They said: *"i will provide keys or any thing of firebase once the code sidde is complete"*. Expect small fixes on the
-   first real run (section 15, item A2).
-2. **`main` is still the old frontend-only site and is deliberately not touched.** All Firebase work is on
-   `claude/firebase-backend-179645964320645`. The owner's instruction: *"like psuh al changes to new branch not merge with main"*.
+1. **The backend has run against the real Firebase project** (2026-12-07): Spark (free) plan, Firestore in Mumbai, Firebase Auth
+   Email/Password, **keyless** access from Vercel (workload identity federation, because the organization forbids service-account
+   keys) and product photos on Cloudinary's free plan. The starter data (97 toys, coupons, settings) is imported with the sample
+   content switched off. Section 12.2 says exactly what was checked there and what was not.
+2. **`main` now contains the Firebase work.** The owner authorised the merge once the real-project tests passed, and it was done as a
+   fast-forward on 2026-12-07. Nothing after that goes to `main` unless the owner says so (section 2, rule 1).
 
 | Area | State | Verified how |
 | --- | --- | --- |
@@ -83,26 +85,29 @@ Two facts matter more than any others:
 | Page text editor (home opening, featured toys, footer links, FAQ, 4 policy pages, social links) | **Done** | same |
 | Categories and collections editable (add, rename, reorder, hide, delete, pick toys) | **Done** | same |
 | Tally, the voice toy guide (floating avatar, speak or type, toys from the real catalogue appear under her answer) | **Frontend done with a small rule-based stand-in for the AI.** The real AI is not connected (section 6.14, 15.G, `docs/TALLY.md`) | 49 unit tests (brain, walk-through, lips, voice); the panel, the lips and the production build checked in a browser with a mocked microphone and voice; a real microphone and real speech are **not** tested by the assistant |
-| Real Firebase project and keys | **Not done. Owner's job.** | n/a |
+| Real Firebase project and keys | **Done (2026-12-07).** Spark plan, keyless access from Vercel, Cloudinary photos (section 12.2, 17) | browser run on a Preview and on production |
 | Online payment (cards, JazzCash, Easypaisa...) | **Not started. Needs the owner to choose a provider.** | n/a |
 | Emails to customers (order confirmation, shipped) | **Not built.** Only Firebase's own auth emails exist. | n/a |
 | Admin editor for the play guides (the `/stories` articles) | **Not built** (optional, offered, not requested) | n/a |
 | About, Story, Cast, Play Room, Picture Book words and 3D scenes | Stay in code on purpose | n/a |
-| Merging the Firebase work into `main` / going live | **Not done, by the owner's choice** | n/a |
+| Merging the Firebase work into `main` / going live | **Done (2026-12-07)**, fast-forward, with the owner's go-ahead once the real-project tests passed | production `/api/health`, public pages, no-login API checks |
 
-**Only the owner can unblock:** (1) create the Firebase project and put the variables into Vercel, (2) choose a payment provider and open a
-merchant account, (3) say when to merge into `main`.
+**Only the owner can unblock:** (1) choose a payment provider and open a merchant account, (2) fill the shop (section 15.A3: real email, WhatsApp,
+opening hours, bank details, review the policies, photos), (3) try customer sign-up, the verification and reset emails, and Tally's microphone,
+(4) say when to merge anything further into `main`.
 
 ---
 
 ## 2. Golden rules
 
-1. **Branches.** All work and pushes go to `claude/firebase-backend-179645964320645`. Never push to `main`. Never merge into `main`
-   unless the owner says so in plain words. Never force-push. Do not open a pull request unless asked. Details in section 3.
+1. **Branches.** All work and pushes go to `claude/firebase-backend-179645964320645`. `main` is the live shop (production): never push or merge
+   into it unless the owner says so in plain words (they did for the go-live on 2026-12-07, after the tests). Never force-push. Do not open a
+   pull request unless asked. Details in section 3.
 2. **Secrets.** Firebase keys, service-account JSON, provider keys: never in chat, never committed. `.env*` is git-ignored except
    `.env.example`. They go into Vercel (Settings, Environment Variables, Production and Preview). Server-only variables must not start
    with `NEXT_PUBLIC_`.
-3. **Privacy.** Do not put the owner's name, email or other personal details into this repository, commit messages, or requests to outside services.
+3. **Privacy.** Do not put the owner's name, email, passwords or other personal details into this repository, commit messages, or requests to outside services. The admin
+   login is whatever `ADMIN_EMAILS` says in Vercel; its password is the owner's business (it was shared in a chat once and should have been changed since).
 4. **Honesty.** Prices, stock, ratings, reviews, testimonials and brands in the starter catalogue are **sample data** and are labelled so
    in the UI. No certification or safety standard is claimed anywhere. Do not present emulator tests as proof the real project works.
    Do not invent facts about payment providers or Firebase pricing; check the current documentation.
@@ -126,11 +131,11 @@ merchant account, (3) say when to merge into `main`.
 
 | Branch | Tip when this file was written | What it is | Rule |
 | --- | --- | --- | --- |
-| `main` | `5eae415` "Fix accessibility issues found by an automated audit" | The frontend-only e-commerce site: 11 commits, no Firebase, no backend. **Vercel's production branch.** | Do not push. Do not merge into it until the owner says so. |
+| `main` | `34669ae` (2026-12-07). It was `5eae415` "Fix accessibility issues found by an automated audit" until the go-live, and the Tally commits went in at `97a7bf8` | **Vercel's production branch** (the live shop). Since 2026-12-07 it holds the whole Firebase work: it was fast-forwarded to the branch of record after the real-project tests passed, with the owner's go-ahead. | Push or merge only when the owner says so in plain words. |
 | `claude/brave-goldberg-l1smio` | `16905c8` "Move the product catalogue and store settings to Firestore" | An earlier working branch. **Stale.** It stops at the catalogue move. | Leave untouched. |
-| `claude/firebase-backend-179645964320645` | `f3c272b` "Setup guide: say plainly what the admin cannot change yet, and how payment works", plus the commit that added this file | **The branch of record.** Everything: `main` plus 9 Firebase commits plus this handoff. | All work and pushes go here. |
+| `claude/firebase-backend-179645964320645` | `34669ae` at the go-live (the same commit as `main`) | **The branch of record.** All work is done and tested here first (Vercel builds it as a Preview), then fast-forwarded into `main` when the owner agrees. | All work and pushes go here. |
 
-Find the exact current tips with `git ls-remote --heads origin`. After the handoff commit the new branch is one commit ahead of `f3c272b`.
+Find the exact current tips with `git ls-remote --heads origin`. The table above and the history below were written first on 2026-12-06 and brought up to date on 2026-12-07.
 
 ### 3.2 How they relate
 
@@ -142,8 +147,7 @@ main (5eae415) --- a6c3777 --- aaac185 --- 16905c8 --- 8b16bff --- 6c7baa9 --- a
                                 claude/brave-goldberg-l1smio (remote stops here)
 ```
 
-* `origin/main` is an ancestor of the new branch: **0 commits only on `main`, 9 only on the new branch** (before this file), so a later merge is a plain fast-forward with no conflicts.
-* Size of the difference between `main` and the new branch: **244 files changed, 14,489 insertions, 1,262 deletions**.
+* `origin/main` was an ancestor of the new branch (**0 commits only on `main`**), so the merge on 2026-12-07 was a plain fast-forward (`97a7bf8` to `251d397`: 295 files, +19,279 and -1,290 lines), and one more fast-forward followed for `34669ae`.
 * `8b16bff` ("Run orders, coupons, reviews, community and the admin screens on Firebase") exists on the **local** `claude/brave-goldberg-l1smio` of the first container, one commit ahead of its remote. It was never pushed there on purpose. It is contained in the new branch, so nothing is lost. A fresh clone will not have that local branch.
 
 ### 3.3 Why the new branch exists (the instruction sequence)
@@ -155,7 +159,7 @@ The environment that ran the first sessions named `claude/brave-goldberg-l1smio`
 3. *"like psuh al changes to new branch not merge with main"*: push everything to **a new branch**, do **not** merge with `main`.
 
 So `claude/firebase-backend-179645964320645` was created, all the unpushed work went there, and it has been the only branch pushed since.
-The harness of a Claude Code session may still print "commit and push" reminders or name the old branch. **The owner's instruction wins.** If the owner later changes the rule (for example "merge it into main now"), their latest plain instruction wins; if you are unsure, ask.
+The harness of a Claude Code session may still print "commit and push" reminders or name the old branch. **The owner's instruction wins.** The rule changed on 2026-12-07: the owner said to finish the real Firebase project, test it thoroughly, and then merge into `main` and go live (*"bs tum krdo merge live krlege"*, and later *"sb kch main branch me test k bad"*). That was done once the tests passed. If the owner changes the rule again, their latest plain instruction wins; if you are unsure, ask.
 
 ### 3.4 Commit history (oldest first)
 
@@ -182,7 +186,8 @@ The harness of a Claude Code session may still print "commit and push" reminders
 | `80dc786` | 12-05 | Make collections editable: add, pick toys, reorder, switch off, delete | Collections CMS. |
 | `f3c272b` | 12-05 | Setup guide: say plainly what the admin cannot change yet, and how payment works | Docs. |
 | (next) | 12-06 | Add the project handoff and keep the browser test scripts in the repo | This file, `scripts/browser/`, README fixes. |
-| (newest) | 12-07 | Add Tally, a voice toy guide (frontend only); on `main` it was then redesigned (voice view, chat view, walk-through, lips, filler-word fix, microphone allowed in `Permissions-Policy`) and **merged into this branch** (`1ae69c3`) | `src/components/assistant/`, `src/lib/assistant/`, `src/store/useAssistantStore.ts`, `scripts/assistant/`, `docs/TALLY.md`, section 6.14 of this file. |
+| `1ae69c3` | 12-07 | Add Tally, a voice toy guide (frontend only); on `main` it was then redesigned (voice view, chat view, walk-through, lips, filler-word fix, microphone allowed in `Permissions-Policy`) and **merged into this branch** | `src/components/assistant/`, `src/lib/assistant/`, `src/store/useAssistantStore.ts`, `scripts/assistant/`, `docs/TALLY.md`, section 6.14 of this file. |
+| `4b95ade` to `34669ae` | 12-07 | **The real-project session**: fix API routes that answered an empty 500 on Vercel; keyless Firebase access from Vercel and Cloudinary photo upload (`9d47385`); `/api/health` with `?timing=1`; strict live mode (a failed read is thrown, never replaced by sample data; `ccc492d`); the project id given to Google's libraries so the first Auth call no longer waits about 16 s (`aaff1e2`); a sitemap that is built per request (`8faa74f`); no placeholder email, no "0.0" rating and payment wording that follows what the shop really offers (`8faa74f`, `4149564`); product cards keep the price on one line (`1e8d5c1`); the wishlist is no longer saved again on every page load and says where it is kept (`edaea23`, `251d397`); the returns policy drops the bank-transfer sentence while bank transfer is off (`34669ae`) | See sections 6, 12.2 and 17. `251d397` and `34669ae` are the two commits that went to `main`. |
 
 ### 3.5 Git procedure on this project
 
@@ -194,15 +199,19 @@ git push -u origin claude/firebase-backend-179645964320645   # retry network err
 ```
 
 * If a push is rejected because the remote has commits you lack: **do not force-push or rebase.** `git fetch origin <branch> && git merge --no-edit FETCH_HEAD`, push again, and tell the owner.
-* After a push, check that the remote SHA equals your local SHA (`git ls-remote --heads origin`) and that `main` is still `5eae415`.
+* After a push, check that the remote SHA equals your local SHA (`git ls-remote --heads origin`). `main` moves only when the owner agrees.
 * Do not open a pull request, and do not comment on GitHub, unless the owner asks. If they ask for a PR later: base `main`, head `claude/firebase-backend-179645964320645`.
 
-### 3.6 How the branch gets to production (when the owner decides)
+### 3.6 How the branch reached production (done on 2026-12-07) and how later changes follow
 
-1. The owner creates the Firebase project and sets the variables in Vercel (`docs/FIREBASE_SETUP.md`, parts A and B), for **Preview** as well as Production.
-2. Vercel builds non-production branches as **preview deployments** (standard Vercel behaviour; **not re-checked** in the last sessions whether this repo's Vercel project builds this branch). Test the whole shop on the preview URL against the real project first (checklist 20.1).
-3. Only when the owner says "merge", fast-forward or merge into `main`. Vercel then redeploys production.
-4. **Safety property worth knowing:** if `main` is deployed with **no** Firebase variables, the site behaves as the demo, as before (`isBackendConfigured()` is false, the demo regression passes on a production build without variables). Real accounts, orders and the admin only switch on once the variables exist.
+What happened: the Firebase project was created, the variables were set in Vercel for **Production and Preview**, the branch was built as a Preview, the shop
+was tested there against the real project (checklist 20.1, results in 12.2), and then `main` was fast-forwarded to the branch. Vercel built production from `main`;
+`/api/health?timing=1` on the production address answered `ok` straight away.
+
+How later changes should go: work on the branch of record, let Vercel build the Preview, check the changed pages there (it needs the Vercel login: previews are
+behind Vercel Authentication, so a request without the owner's Vercel session gets 401 "Protected deployment"), and only then fast-forward `main` (with the owner's
+agreement). **Safety property worth knowing:** if the Firebase variables are ever missing, `isBackendConfigured()` is false and the site falls back to the browser-only
+demo (a half-set variable group is logged and also means demo). Check `/api/health` after every deployment.
 
 ---
 
@@ -613,7 +622,17 @@ Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh
 * **Added later, not yet run (no emulators in that session):** `scripts/backend/tests/import-scope.test.mjs` (2 tests for the clean-start import).
 * **Tally (2026-12-07):** `npm run test:assistant` 49/49. The panel, the lips and the production build were looked at in headless Chrome with a **mocked** microphone and voice (the same on the Vercel Preview and on production: the mouth shapes change while she speaks, the microphone is allowed by `Permissions-Policy`). **Not run by the assistant:** the real microphone and real speech (the owner was asked to test on Chrome/Edge), the browser suites with the launcher in place.
 
-**What this does NOT prove:** nothing was run against a real Firebase project; the emulators do not enforce indexes, quotas or real email delivery; human screen-reader testing was never done (only axe); no load testing.
+* **Real Firebase project (2026-12-07), driven in a browser on a Vercel Preview (logged in as the admin) and then on production after the merge.**
+  Project: Spark (free) plan, Firestore in Mumbai, Email/Password sign-in, keyless access from Vercel, photos on Cloudinary's free plan.
+  * `/api/health?timing=1` on the Preview and on production: status `ok`, credentials `vercel-oidc`, database `ok`, auth `ok`, photos `cloudinary`. A cold first Firestore read takes about 1 s, the next about 50 ms.
+  * **Admin, against the real database:** all screens load real data; import of 97 toys, 4 coupons and the settings (samples off); product create, full edit, quick edit (stock, price, sale), hide, show and delete; a Cloudinary photo upload; categories and collections (hide, show, reorder); coupons; reviews (approve recalculates the rating, "verified" comes from a delivered order); messages; subscribers; searches; settings; the page text editors (home headline, featured toys, FAQ, footer links, a policy) each saved, seen on the public page at once, then put back to normal; orders through every status (a cash-on-delivery order becomes paid when delivered), admin cancel.
+  * **Shop, against the real database:** the whole customer flow in the UI (cart, coupon, form errors, order, confirmation, tracking, customer cancel with stock and coupon restored), a product with variants, wishlist (heart, saved to the account, clear), account addresses, profile and newsletter, contact form, search logging, Tally's typed chat with live prices.
+  * **Order rules, by API:** sold out, quantity cap, unknown toy, bank transfer refused while no real bank details exist, express-only city, stale total (409), coupon rules, and the rate limit (429 after 25 orders per hour per IP, rejected attempts count too).
+  * **Public pages:** 156 public pages (the sitemap plus the cart, checkout, login and similar pages) answered 200 with no placeholder text; cached pages answer in 0.1 to 0.5 s, the first render of a page nobody has asked for yet in 0.5 to 2 s. No 5xx in the function logs for the last 30 minutes (the free Vercel plan shows no more than that).
+  * **Production, without a login (a guest on the public address):** every admin and account API answers 401 with `no-store`, `/admin` redirects to the login page, the public pages are 200 and fast, checkout offers cash on delivery only, and a real guest order went all the way: placed (TT-100246, cash on delivery, Rs 1,550), shown on the confirmation page, tracked with the order number and email, cancelled by the customer, stock back (76 to 75 to 76). Robots, sitemap and canonical links use the production address; the product JSON-LD has `offers` and no `aggregateRating` (no real reviews yet).
+  * **Not verified:** customer registration, verification and password-reset emails (the assistant does not create accounts or type passwords: the owner should try them); Tally with a real microphone and real speech; the demo (no variables) after these changes (unit tests only, no browser build); `npm run test:backend` (the emulator suite) and `tsc`/`eslint` (not runnable in that session: 59 unit tests and a syntax check ran instead); the story-toy lock and the import "overwrite" mode against the real database; the sample-content switch on the real database (left off on purpose); load under real traffic.
+
+**What this does NOT prove:** the emulators do not enforce indexes, quotas or real email delivery, and the real-project run above was one person-session, not a load test; human screen-reader testing was never done (only axe).
 
 ---
 
@@ -631,6 +650,17 @@ The assistant's container is ephemeral and restarts: emulators and dev servers d
 * In dev, React logs "Encountered a script tag while rendering React component" on a client-rendered 404. Harmless; the scripts filter it.
 * Each live suite **wipes the emulators' Auth and Firestore data** and builds its own admin (`admin@toytale.test`, password `owner password 2026`). Never run two at the same time.
 * `.next/dev/cache` is wiped by `run-tests.mjs` on purpose.
+
+**Real project and Vercel (learned on 2026-12-07):**
+
+* **Previews are behind Vercel Authentication.** A request without the owner's Vercel session gets 401 "Protected deployment", so cookie-less checks (a guest checkout, the no-login API checks) must be run on the production address. Only a browser that is logged in to Vercel can open a Preview.
+* **The Redeploy button asks for an emailed code.** To rebuild, push a commit instead. Set environment variables **before** the push: `next.config.ts` reads the Cloudinary name at build time, and pages are prerendered at build time.
+* **Pages are cached twice**: Next's data cache (`unstable_cache`, 300 s plus tags) and Vercel's CDN. A brand-new deployment serves its build-time pages (`x-vercel-cache: PRERENDER`) until they are 5 minutes old; `/api/catalog` is cached by the CDN for 30 s (`s-maxage`), so a hide/show in the admin can take up to 30 s to reach that one endpoint (pages refresh at once through the tags).
+* **The sitemap is built per request** (`force-dynamic`). When it was prerendered it froze at the 6 toys that existed at build time.
+* **The free Vercel plan shows only 30 minutes of function logs**; longer ranges are the paid "Observability Plus". Do not click through its trial.
+* **Rate limits are real on the real database and shared by every deployment** (the Preview and production use the same Firestore): orders 25/hour per IP (rejected attempts count), cancel 20/h, reviews 8/h, contact 8/h, newsletter 10/h, track 15 per 10 min, coupon 40 per 10 min, login 20 per 10 min, register 8/h, forgot-password 6/h, search log 60 per 10 min. A `429` carries `Retry-After`. The window starts at the first attempt (`rateLimits` documents hold `resetAt`).
+* **Org policy**: the Google Cloud organization forbids service-account keys, hence the keyless setup (section 10, `docs/FIREBASE_SETUP.md` Part E). If a new Vercel project or team is created, the workload identity pool needs new subjects (`owner:<team>:project:<project>:environment:production|preview`).
+* **Test data in the real database.** Six cancelled test orders (TT-100241 to TT-100246, names "ZZ Buyer", "Admin Tester", "ZZ Prod Test") were left because deleting data needs the owner's approval; delete them in the Firebase console (Firestore, `orders`) and delete the `counters/orders` document so the first real order is TT-100241 again. The product code counter is `counters/sku` (it ran up to 1201 during a product test; harmless).
 
 ---
 
@@ -653,10 +683,10 @@ The assistant's container is ephemeral and restarts: emulators and dev servers d
 | **51** | **Admin-written play guides** | **Pending: optional, offered, not requested** |
 | new | Tally, the voice toy guide: avatar, panel, voice, toy cards (frontend, rule-based stand-in) | Done (6.14); needs a manual voice test on real devices |
 | new | Connect a real AI to Tally | Pending: the owner's AI developer (15.G) |
-| new | Real Firebase project, variables in Vercel, first real run | Pending: owner, then verification |
+| new | Real Firebase project, variables in Vercel, first real run | Done 2026-12-07 (12.2) |
 | new | Customer emails (order confirmation, shipped) | Pending: needs an email provider |
-| new | Owner's content work: real photos, bank details, policies, remove sample content | Pending: owner |
-| new | Merge into `main` and production go-live | Pending: only when the owner says |
+| new | Owner's content work: real contact email and WhatsApp, bank details, policy review, real photos for the 88 toys that only have drawings | Pending: owner (15.A3) |
+| new | Merge into `main` and production go-live | Done 2026-12-07 |
 
 ---
 
@@ -664,25 +694,28 @@ The assistant's container is ephemeral and restarts: emulators and dev servers d
 
 Order of work I recommend. Items marked **(owner)** need the owner first.
 
-### A. Go live with Firebase (owner, then a verification pass)
+### A. Go live with Firebase (done on 2026-12-07; the owner's part is A3)
 
-**A1. (owner) Create the Firebase project** following `docs/FIREBASE_SETUP.md` Parts A and B: Authentication (Email/Password), Firestore (choose a region near Pakistan), a service-account key, the Web API key; set `FIREBASE_SERVICE_ACCOUNT`, `FIREBASE_API_KEY`, `ADMIN_EMAILS` (and optionally the others) in Vercel for **Production and Preview**, then redeploy. Optional: pay-as-you-go plan plus `FIREBASE_STORAGE_BUCKET` for photos.
+**A1. Firebase project: done.** Project on the Spark (free) plan, Firestore in Mumbai (`asia-south1`), Email/Password sign-in, a web app for the Web API key, a service
+account reached **without a key** through workload identity federation (the organization forbids keys), Cloudinary on its free plan for photos. In Vercel (Production and
+Preview): `FIREBASE_WIF_SERVICE_ACCOUNT`, `FIREBASE_WIF_PROJECT_NUMBER`, `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `ADMIN_EMAILS`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+`CLOUDINARY_API_SECRET`. Firebase Storage is **not** used (it needs the paid plan).
 
-**A2. First real-project verification (the assistant, on a Preview deployment).** Expected risk areas, because only emulators were used:
+**A2. First real-project verification: done** (results and gaps in 12.2). What turned up and was fixed: API routes answering an empty 500 on Vercel, the first Firebase Auth call
+waiting about 16 s for a project id, a sitemap frozen at build time, the placeholder contact email, "0.0" ratings and bank-transfer wording shown by a shop that offers none, a
+price wrapping on narrow phones, and a wishlist saved on every page load. Still worth watching: Firestore "missing index" errors (none seen so far), `after()` webhook delivery
+once `ORDER_WEBHOOK_URL` is set, and real verification/reset emails (the owner has to try them).
 
-* Identity Toolkit calls (sign up, sign in, reset, verify, change password) with the real Web API key and the Email/Password provider switched on.
-* Real verification and reset **emails** (spam folder; Firebase templates); the owner's address must be verified before `/admin` opens.
-* Session cookies on the real domain (Secure flag, `SESSION_DAYS`).
-* The first **import** of 97 toys and the order transaction under real latency (contention, retries).
-* Photo upload: the download link format and that `next/image` accepts the real bucket address (`next.config.ts` remotePatterns).
-* `revalidateTag` across Vercel instances (admin edits appear on the shop at once).
-* Missing-index errors (section 7); add what Firestore asks for.
-* `after()` webhook delivery on serverless.
-* Run checklist 20.1. Fix what breaks, with a test where possible, and update this file.
+**A3. (owner) Fill the shop.** Admin → Settings: the real contact email (until then the starter placeholder is hidden from customers and the pages point to the contact form), the
+WhatsApp number, the opening hours (the starter text is "Mon – Sat, 10am – 6pm PKT"), delivery fees, free-delivery limit, return window, **real bank details** (bank transfer stays
+hidden until they are real), social links. Admin → Pages and text: read the four policies, then tick "policies reviewed" in Settings (that removes the "Sample policy" notice).
+Admin → Coupons: `WELCOME10`, `STEM15`, `SAVE500` and `FREESHIP` are **live and usable** now; keep, change or delete them. Admin → Products → Edit: upload real photos (Cloudinary) for
+the 88 toys that only have drawings (9 already have photos) and check descriptions; the six story toys cannot be hidden or deleted. **Change the admin password** (it was typed in a
+chat). Try customer sign-up, the verification email, "forgot password" and Tally's microphone on a real phone or computer.
 
-**A3. (owner) Fill the shop:** Admin → Settings (email, WhatsApp, hours, delivery fees, free-delivery limit, return window, **real bank details**, social links); review and edit the four policy pages in Pages and text, then tick "reviewed"; real product photos and descriptions; real certifications only where papers exist; **Remove the sample content** when ready; place a test COD order and move it through the steps.
-
-**A4. Ops hardening (suggestions, not yet requested):** enable a Firestore TTL policy on `rateLimits.expiresAt`; schedule Firestore backups (export); watch Vercel Logs (search for `[`); set `NEXT_PUBLIC_SITE_URL` when a custom domain exists.
+**A4. Ops hardening (suggestions, not yet requested):** enable a Firestore TTL policy on `rateLimits.expiresAt` (otherwise old counters stay); schedule Firestore backups
+(export); watch Vercel Logs (search for `[`); set `NEXT_PUBLIC_SITE_URL` when a custom domain exists (it also changes the sitemap and canonical links; the WIF subjects stay the same);
+optionally set `ORDER_WEBHOOK_URL`; mark the Cloudinary and WIF variables as "Sensitive" in Vercel if you prefer (Vercel flags them "Needs Attention").
 
 ### B. Online payment (blocked on the owner's choice)
 
@@ -725,7 +758,7 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 
 ## 16. Known limitations and risks
 
-* **Never run on a real Firebase project.** See section 15.A2.
+* **Run on the real project once, by hand, not load-tested.** See 12.2 for what was and was not checked. The free Vercel plan keeps only 30 minutes of logs, so an overnight problem leaves no trace: watch the shop yourself after launch.
 * **No online payment** and **no customer emails** (above).
 * **The catalogue ships to the browser** on each hard page load (about +15 KB gzipped for 97 toys). Fine for hundreds of toys; for thousands it needs paging or a search service.
 * **Admin lists are capped** (orders 500, customers 2000, subscribers 5000, messages 500, reviews 500, searches by count 1000 and by recency 5000) and filtered in the browser. A very busy shop will outgrow them.
@@ -735,7 +768,7 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 * **Accessibility** was checked with automated tools and keyboard-friendly patterns, not with real assistive-technology testing.
 * **Stock model:** reserved at order time and restored on cancel; abandoned carts do not reserve stock.
 * **Delivery pricing** is a flat fee per delivery option plus a free-over threshold; no per-city or weight rules.
-* **Sample content** remains until the owner removes it; the UI says it is sample.
+* **Sample content:** the live shop was imported with the samples off (no made-up ratings or reviews, "No reviews yet" until real ones arrive). The toys' names, descriptions and prices are still the starter text and must be reviewed by the owner.
 * **Heavy pages:** the 3D pages are skipped on data-saver, 2G and low-memory devices (flat pictures instead); this is intended (`src/hooks/useWebGL.ts`).
 
 ---
@@ -765,18 +798,26 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 | Tally uses the browser's own speech (Web Speech API), no audio service of our own | Frontend-only brief; nothing to pay for or store; the panel says where the voice goes | `src/lib/assistant/voice.ts` |
 | The AI plugs in at one function (`assistantBrain`); the screen never knows which brain it has | The owner's AI developer can work without touching the design | `src/lib/assistant/index.ts` |
 | The chat is not stored (memory only, "muted" is the one saved choice) | No personal data kept for a feature that has no server yet | `useAssistantStore.ts` |
+| Keyless Firebase access from Vercel (workload identity federation: Vercel's one-hour OIDC token is swapped for the service account's access) | The organization forbids service-account keys; nothing secret is stored in Vercel for Firebase | `src/server/firebase/federation.ts`, `docs/FIREBASE_SETUP.md` Part E |
+| Photos on Cloudinary's free plan, not Firebase Storage | Storage needs the paid plan and the owner wants only free plans; uploads are signed on the server | `src/server/cloudinary.ts`, `ImportCard`/product dialog |
+| Strict live mode: a failed Firestore read is thrown, never replaced by sample data | After an outage a customer must never see made-up prices or stock; only the demo (no variables) uses the built-in data | `src/server/*` |
+| Functions run in `bom1` (Mumbai), next to the database | Latency of every Firestore call | `vercel.json` / project setting |
+| The starter import is run once with the samples off and nothing overwritten | No made-up ratings or reviews on a real shop; "No reviews yet" is honest; a star rating appears only when a real review exists | `server/seed.ts`, `HomeBento`, `ProductCard` |
+| A live shop hides placeholder details: the starter email and bank account, the "sample" bank-transfer wording | Never show customers an address or account that does not exist; the pages say "cash on delivery" and point to the contact form until the owner saves real details | `isSampleEmail`, `publicEmail`, `bankTransferEnabled`, `{{contactWays}}`, `{{bankRefundNote}}` |
+| The sitemap is built per request | It froze at build time with 6 toys; it must follow the database | `src/app/sitemap.ts` |
+| The wishlist is saved only when it changes, and `GET /api/catalog` is cached by the CDN for 30 s | Free database quota and low load times | `WishlistSync.tsx`, `wishlist-merge.ts`, `api/catalog` |
 
 ---
 
 ## 18. Open questions for the owner
 
 1. **Which payment provider** will you use (if any), and are you ready to open a merchant account and get sandbox keys? Until then the shop is cash on delivery and bank transfer only.
-2. **Do you want to upload product photos** (needs Google's pay-as-you-go plan)? If not, the 9 photographed toys keep their pictures and the rest use the drawn art.
-3. **Firebase project:** when you are ready, create it with `docs/FIREBASE_SETUP.md` and put the variables into Vercel. Tell the assistant when the Preview deployment is up so it can run the real-project verification (15.A2). Never paste keys into chat.
-4. **When should this branch be merged into `main`** and the shop go live? (Not before 15.A2 and 15.A3.)
+2. **Photos:** upload works on Cloudinary's free plan (Admin → Products → Edit). 88 toys still use drawn art until you add photos.
+3. **Firebase project:** created and running (15.A1). Never paste keys or passwords into chat; change the admin password that was shared there.
+4. **Go-live:** `main` is live at the Vercel address. Which domain should it have? (Set `NEXT_PUBLIC_SITE_URL` and add the domain in Vercel when you have one.)
 5. **Customer emails:** do you want order confirmation emails? If yes, which email service?
 6. **Play guides editor:** do you want the `/stories` articles editable from the admin, or leave them in code?
-7. **Policies:** shipping, returns, privacy and terms are written from your settings but are sample texts; someone responsible must review them before real orders.
+7. **Policies:** shipping, returns, privacy and terms are written from your settings but are sample texts; someone responsible must review them before real orders. Tick "policies reviewed" in Settings afterwards.
 
 ---
 
@@ -784,7 +825,12 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 
 * In live mode, **bank transfer is missing at checkout** until real bank details are saved in Settings.
 * **Policy pages show a "sample policy" notice** until "policiesReviewed" is ticked in Settings.
-* The first live order is **TT-100241**, not TT-1.
+* The first live order is **TT-100241**, not TT-1. (If test orders were placed and the counter was not reset, it is higher; the counter is `counters/orders`.)
+* Every toy says **"No reviews yet"** and no star number shows until a real review is approved: the live shop starts without made-up ratings.
+* **Only cash on delivery** is offered at checkout, and the policy pages mention no bank transfer, until real bank details are saved.
+* **The contact email is missing** from the footer and policies until the owner saves a real one; they point to the contact form instead.
+* Right after a deployment the pages answer with `x-vercel-cache: PRERENDER` (the build-time copy); they refresh from the database after 5 minutes or on the next admin save.
+* A **429** on orders or login is the rate limiter (section 13), not an outage; it carries `Retry-After`.
 * A category or collection **you never changed is not in Firestore** (it lives in code). That is intended.
 * Hidden categories are stored in `settings.hiddenCategories`; hidden collections have `hidden: true` in their own document.
 * The six **story toys cannot be hidden or deleted** (they power the Characters, Play Room and Picture Book).
