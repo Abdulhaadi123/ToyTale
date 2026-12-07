@@ -2,9 +2,12 @@
 //   npm run test:assistant
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEFAULT_CATEGORIES } from "@/data/catalog";
+import * as catalog from "@/data/catalog";
 import { PRODUCTS } from "@/data/catalog/build";
 import { demoBrain, EMPTY_SESSION, forSpeech, readSearch, STARTER_PROMPTS } from "@/lib/assistant/brain";
+
+// the shop's starting categories (called CATEGORIES on the static shop, DEFAULT_CATEGORIES once they live in a database)
+const DEFAULT_CATEGORIES = catalog.DEFAULT_CATEGORIES ?? catalog.CATEGORIES;
 
 const ask = (text, session = EMPTY_SESSION, products = PRODUCTS) => demoBrain({ text, session, products, categories: DEFAULT_CATEGORIES });
 const byId = new Map(PRODUCTS.map((p) => [p.id, p]));
@@ -111,6 +114,17 @@ test("'cheaper' keeps the topic and puts the lowest prices first", () => {
   assert.ok(cheaper.understood.includes("Cheapest first"));
 });
 
+test("filler words such as 'ones' and 'things' are not a kind of toy", () => {
+  const first = ask("wooden puzzles for a 4 year old");
+  for (const phrase of ["show me cheaper ones", "cheaper things please", "any cheaper stuff", "show me some cheaper items"]) {
+    const r = ask(phrase, first.session);
+    assert.ok(!r.understood.some((x) => /ones|things|stuff|items/i.test(x)), `${phrase}: ${r.understood.join(", ")}`);
+    assert.ok(!/\b(ones|things|stuff|items) toys\b/i.test(r.text), `${phrase}: ${r.text}`);
+    assert.ok(r.understood.some((x) => x.startsWith("Age 4")), `${phrase}: the topic was forgotten`);
+    assert.ok(r.understood.includes("Cheapest first"));
+  }
+});
+
 test("a budget alone keeps the earlier topic", () => {
   const first = ask("remote control toys");
   const budget = ask("under 7000", first.session);
@@ -166,6 +180,9 @@ test("the brain follows the live catalogue, not the starter one", () => {
 test("the spoken version reads prices and symbols naturally", () => {
   assert.equal(forSpeech("Under Rs 5,000 for baby & toddler toys"), "Under 5,000 rupees for baby and toddler toys");
   assert.equal(forSpeech("Ages 3 – 8"), "Ages 3 to 8");
+  // a comma or full stop after an amount belongs to the sentence, not to the number
+  assert.equal(forSpeech("on sale at Rs 4,200, down from Rs 4,900."), "on sale at 4,200 rupees, down from 4,900 rupees.");
+  assert.equal(forSpeech("Rs 950, Rs 1,200 and Rs 12,500."), "950 rupees, 1,200 rupees and 12,500 rupees.");
   const r = ask("gifts under Rs 5,000");
   assert.ok(!r.speech.includes("Rs"));
   assert.ok(!r.speech.includes("&"));

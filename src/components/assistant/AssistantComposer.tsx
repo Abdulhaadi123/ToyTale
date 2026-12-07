@@ -8,12 +8,14 @@ import { MicIcon } from "./MicIcon";
 /**
  * The bottom bar: a big microphone button (the main way to use Tally), a text box for people who would rather type
  * and a send button that only appears once something is typed. While she is listening the text box turns into a live
- * sound bar and the microphone becomes a stop button.
+ * sound bar and the microphone becomes a stop button. (In the chat view a tap on the microphone hands over to the
+ * voice view, so the listening look is only seen for a moment here.)
  */
 export function AssistantComposer({
   listening,
   interim,
   micRef,
+  inputRef,
   onSend,
   onMic,
 }: {
@@ -21,6 +23,7 @@ export function AssistantComposer({
   /** the words heard so far while she listens */
   interim: string;
   micRef: Ref<HTMLButtonElement>;
+  inputRef?: Ref<HTMLInputElement>;
   onSend: (text: string) => void;
   onMic: () => void;
 }) {
@@ -54,6 +57,7 @@ export function AssistantComposer({
         <label className="flex h-14 min-w-0 flex-1 items-center rounded-full bg-bone pl-5 pr-1.5 ring-1 ring-ink/12 transition-shadow focus-within:ring-2 focus-within:ring-ink">
           <span className="sr-only">What are you looking for?</span>
           <input
+            ref={inputRef}
             type="text"
             value={value}
             onChange={(e) => setValue(e.target.value)}

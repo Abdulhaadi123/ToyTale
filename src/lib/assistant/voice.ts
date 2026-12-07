@@ -6,7 +6,12 @@
  * The browser's speech service (not ToyTale) turns the sound into words, which is why the panel says so in plain
  * words. These are the only two functions the rest of the assistant uses, so a different speech service (for
  * example a streaming one) can replace this file without touching the screen.
+ *
+ * The voice is also what moves Tally's lips: this file hears the sound start, move from word to word and stop, and tells
+ * lips.ts, which plays the mouth shapes for the words (see there).
  */
+
+import { lipsSay, lipsStop, lipsWord } from "./lips";
 
 export type ListenError = "denied" | "no-mic" | "no-speech" | "network" | "unsupported" | "aborted" | "other";
 
@@ -182,8 +187,15 @@ export interface SpeakHandlers {
   onEnd: () => void;
 }
 
-/** Kept so the browser does not throw the sentence away before it finishes (a known quirk of some browsers). */
+/**
+ * The sentence being read now. It is kept so the browser does not throw the sentence away before it finishes (a known
+ * quirk of some browsers), and it tells a sentence's late "finished" report apart from the one that replaced it: only
+ * the sentence being read may start or stop the lips.
+ */
 let current: SpeechSynthesisUtterance | null = null;
+
+/** When a browser has not reported the start of a sentence this long after it was handed over, the lips move anyway. */
+const LIPS_FALLBACK_MS = 1200;
 
 function pickVoice(lang: string): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
@@ -204,7 +216,14 @@ export function speak(text: string, handlers: SpeakHandlers, lang: string = voic
     return;
   }
   const synth = window.speechSynthesis;
-  synth.cancel();
+  // only clear the queue when something is in it: cancelling an idle engine right before speaking makes some
+  // browsers drop the new sentence, and Tally speaks several short sentences in a row
+  // whatever was being said has no more lips, even when the browser never reported that it finished
+  lipsStop();
+  if (synth.speaking || synth.pending) {
+    current = null;
+    synth.cancel();
+  }
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = lang;
   utterance.rate = 1.03;
@@ -212,20 +231,46 @@ export function speak(text: string, handlers: SpeakHandlers, lang: string = voic
   const voice = pickVoice(lang);
   if (voice) utterance.voice = voice;
   let done = false;
-  const finish = () => {
+  let moving = false;
+  // the lips start with the sound: on the browser's "started", or on its first word mark, or (a browser that reports
+  // neither) a moment after the sentence was handed over
+  const moveLips = () => {
+    if (moving || done || current !== utterance) return;
+    moving = true;
+    lipsSay(text);
+  };
+  const fallback = setTimeout(moveLips, LIPS_FALLBACK_MS);
+  const finish = (finished: boolean) => {
     if (done) return;
     done = true;
-    if (current === utterance) current = null;
+    clearTimeout(fallback);
+    // a sentence that was replaced or stopped has already closed the lips; its late report must not close the next one
+    if (current === utterance) {
+      current = null;
+      lipsStop(finished);
+    } else if (current === null) {
+      lipsStop();
+    }
     handlers.onEnd();
   };
-  utterance.onstart = () => handlers.onStart?.();
-  utterance.onend = finish;
-  utterance.onerror = finish;
+  utterance.onstart = () => {
+    moveLips();
+    handlers.onStart?.();
+  };
+  utterance.onboundary = (event) => {
+    if (event.name === "sentence") return;
+    moveLips();
+    if (moving) lipsWord(event.charIndex);
+  };
+  utterance.onend = () => finish(true);
+  utterance.onerror = () => finish(false);
   current = utterance;
   synth.speak(utterance);
 }
 
 /** Stops Tally mid-sentence. The unfinished message reports through its own `onEnd`. */
 export function stopSpeaking(): void {
+  current = null;
+  lipsStop();
   if (canSpeak()) window.speechSynthesis.cancel();
 }

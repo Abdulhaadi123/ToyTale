@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
+import { onMouth } from "@/lib/assistant/lips";
 
 export type TallyState = "idle" | "listening" | "thinking" | "speaking";
 export type TallyMood = "happy" | "oops" | "calm";
@@ -20,9 +21,10 @@ const faceFor = (state: TallyState, mood: TallyMood): Face => {
  * Tally, the shop's guide: a little toy-pilot in a yellow helmet and a headset, with a spring antenna on top. What
  * she does follows what the conversation is doing: listening (head tilted toward you, eyes wide, the headset lights
  * and the antenna glow), thinking (eyes up and away, the antenna blinks, a thought bubble), speaking (the mouth
- * shapes words, a small nod, the antenna wiggles) or resting (a smile, breathing, an occasional blink). On desktop
- * her eyes follow the pointer. All motion is CSS driven by two data attributes on the <svg> (see `.tally` in
- * globals.css), so React only flips an attribute; it all stops for people who ask their device for less motion.
+ * follows her voice word by word, a small nod, the antenna wiggles) or resting (a smile, breathing, an occasional blink). On desktop
+ * her eyes follow the pointer. All motion is CSS driven by data attributes on the <svg> (see `.tally` in globals.css),
+ * so React only flips an attribute; it all stops for people who ask their device for less motion (she then keeps one
+ * open mouth while she speaks). The mouth shape of the moment comes from lips.ts, which follows her voice.
  *
  * To change how she looks, this is the only file that draws her. The coordinates are one 320 x 360 picture.
  */
@@ -52,6 +54,7 @@ export function TallyAvatar({
   const fine = useFinePointer();
   const reduced = useReducedMotion();
   const face = faceFor(state, mood);
+  const talking = state === "speaking";
   const id = (name: string) => `${uid}-${name}`;
   const url = (name: string) => `url(#${id(name)})`;
 
@@ -79,6 +82,19 @@ export function TallyAvatar({
       window.removeEventListener("pointermove", onMove);
     };
   }, [watch, still, fine, reduced]);
+
+  // While she speaks the mouth is shaped by her voice (lips.ts says which of four shapes, written straight on the svg
+  // so nothing re-renders). A still picture and people who asked for less motion get no shapes: CSS gives them one
+  // steady open mouth. Before the first paint, so the mouth never shows the wrong shape for a moment.
+  useLayoutEffect(() => {
+    const svg = ref.current;
+    if (!svg || !talking || still || reduced) return;
+    const stop = onMouth((mouth) => svg.setAttribute("data-mouth", mouth));
+    return () => {
+      stop();
+      svg.removeAttribute("data-mouth");
+    };
+  }, [talking, still, reduced]);
 
   return (
     <svg
@@ -213,7 +229,7 @@ export function TallyAvatar({
         {/* nose */}
         <ellipse cx="160" cy="192" rx="5" ry="3.4" fill="#e39367" />
 
-        {/* mouth: one shape is shown at a time (see data-face); while speaking the shapes take turns */}
+        {/* mouth: one shape is shown at a time (data-face; while speaking data-mouth: m closed, a open, e wide, o round) */}
         <g className="tally-m tally-m-smile">
           <path d="M143 207Q160 224 177 207" fill="none" stroke="#5a2e1e" strokeWidth="4.6" strokeLinecap="round" />
         </g>
