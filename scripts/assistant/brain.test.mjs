@@ -169,6 +169,9 @@ test("the brain follows the live catalogue, not the starter one", () => {
 test("the spoken version reads prices and symbols naturally", () => {
   assert.equal(forSpeech("Under Rs 5,000 for baby & toddler toys"), "Under 5,000 rupees for baby and toddler toys");
   assert.equal(forSpeech("Ages 3 – 8"), "Ages 3 to 8");
+  // a comma or full stop after an amount belongs to the sentence, not to the number
+  assert.equal(forSpeech("on sale at Rs 4,200, down from Rs 4,900."), "on sale at 4,200 rupees, down from 4,900 rupees.");
+  assert.equal(forSpeech("Rs 950, Rs 1,200 and Rs 12,500."), "950 rupees, 1,200 rupees and 12,500 rupees.");
   const r = ask("gifts under Rs 5,000");
   assert.ok(!r.speech.includes("Rs"));
   assert.ok(!r.speech.includes("&"));

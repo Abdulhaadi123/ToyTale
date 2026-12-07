@@ -204,7 +204,9 @@ export function speak(text: string, handlers: SpeakHandlers, lang: string = voic
     return;
   }
   const synth = window.speechSynthesis;
-  synth.cancel();
+  // only clear the queue when something is in it: cancelling an idle engine right before speaking makes some
+  // browsers drop the new sentence, and Tally speaks several short sentences in a row
+  if (synth.speaking || synth.pending) synth.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = lang;
   utterance.rate = 1.03;
