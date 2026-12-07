@@ -6,43 +6,71 @@ import { handle, ok } from "@/server/http";
 /**
  * "Is the shop connected?" for you (and for an uptime monitor). It says how the server signs in to Google, whether it can
  * read the database and Firebase Authentication, and whether photo upload is set up. No secrets and no customer data.
- * The two checks are repeated at most every 30 seconds, so calling this often costs nothing.
+ * The two checks are repeated at most every 30 seconds, so calling this often costs nothing. Add ?timing=1 to also see how
+ * many milliseconds each step took (repeated at most every 5 seconds), which tells a slow database from a slow sign-in.
  */
-let last: { at: number; database: string; auth: string } | undefined;
+interface Result {
+  at: number;
+  database: string;
+  auth: string;
+  ms?: Record<string, number>;
+}
+let last: Result | undefined;
+let lastTimed: Result | undefined;
 
 function reason(e: unknown): string {
   const code = (e as { code?: unknown } | null)?.code;
   return `error (${typeof code === "string" || typeof code === "number" ? code : e instanceof Error ? e.name : "unknown"})`;
 }
 
-async function check(): Promise<{ database: string; auth: string }> {
-  if (last && Date.now() - last.at < 30_000) return last;
+async function timed<T>(ms: Record<string, number>, name: string, fn: () => Promise<T>): Promise<T> {
+  const start = performance.now();
+  try {
+    return await fn();
+  } finally {
+    ms[name] = Math.round(performance.now() - start);
+  }
+}
+
+async function check(withTiming: boolean): Promise<Result> {
+  const memo = withTiming ? lastTimed : last;
+  if (memo && Date.now() - memo.at < (withTiming ? 5_000 : 30_000)) return memo;
+  const ms: Record<string, number> = {};
   let database = "ok";
   let auth = "ok";
   try {
-    await db().collection("meta").doc("import").get();
+    const ref = db().collection("meta").doc("import");
+    await timed(ms, "databaseFirstRead", () => ref.get());
+    if (withTiming) await timed(ms, "databaseSecondRead", () => ref.get());
   } catch (e) {
     console.error("[health] the database could not be read:", e);
     database = reason(e);
   }
   try {
-    await (await adminAuth()).listUsers(1);
+    const authApi = await timed(ms, "authLoad", () => adminAuth());
+    await timed(ms, "authFirstCall", () => authApi.listUsers(1));
+    if (withTiming) await timed(ms, "authSecondCall", () => authApi.listUsers(1));
   } catch (e) {
     console.error("[health] Firebase Authentication could not be reached:", e);
     auth = reason(e);
   }
-  last = { at: Date.now(), database, auth };
-  return last;
+  const result: Result = { at: Date.now(), database, auth, ...(withTiming ? { ms } : {}) };
+  if (withTiming) lastTimed = result;
+  else last = result;
+  return result;
 }
 
 export const GET = handle(
-  async () => {
+  async (req) => {
     const cfg = getFirebaseConfig();
     const photos = getCloudinaryConfig() ? "cloudinary" : cfg?.storageBucket || cfg?.emulator.storage ? "firebase-storage" : "off";
     if (!cfg) return ok({ status: "demo", backend: "off", photos });
-    const { database, auth } = await check();
+    const { database, auth, ms } = await check(req.nextUrl.searchParams.has("timing"));
     const healthy = database === "ok" && auth === "ok";
-    return ok({ status: healthy ? "ok" : "degraded", backend: "firebase", credentials: credentialMode(), database, auth, photos }, { status: healthy ? 200 : 503 });
+    return ok(
+      { status: healthy ? "ok" : "degraded", backend: "firebase", credentials: credentialMode(), database, auth, photos, ...(ms ? { ms } : {}) },
+      { status: healthy ? 200 : 503 }
+    );
   },
   { allowWhenOff: true }
 );
