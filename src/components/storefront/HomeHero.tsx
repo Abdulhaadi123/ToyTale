@@ -52,10 +52,26 @@ export function HomeHero({ copy }: { copy: HeroContent }) {
   const [armed, setArmed] = useState(false);
   const progress = useSectionProgress(sectionRef);
 
+  // The headline and the buttons are on screen first. The 3D (about 270 KB of code and a graphics context) starts once the page
+  // has finished loading and the browser has nothing better to do, so it never competes with the first paint or the first tap.
   useEffect(() => {
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    const id = w.requestIdleCallback ? w.requestIdleCallback(() => setArmed(true), { timeout: 1200 }) : window.setTimeout(() => setArmed(true), 500);
-    return () => (w.cancelIdleCallback ? w.cancelIdleCallback(id) : window.clearTimeout(id));
+    let gone = false;
+    let idle = 0;
+    let timer = 0;
+    const arm = () => {
+      if (gone) return;
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => !gone && setArmed(true), { timeout: 2500 });
+      else timer = window.setTimeout(() => !gone && setArmed(true), 1000);
+    };
+    if (document.readyState === "complete") arm();
+    else window.addEventListener("load", arm, { once: true });
+    return () => {
+      gone = true;
+      window.removeEventListener("load", arm);
+      if (idle && w.cancelIdleCallback) w.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
