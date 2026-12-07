@@ -97,7 +97,7 @@ export function ProductCard({
         <p className="story-voice mt-2 line-clamp-2 text-[1.05rem] leading-snug text-ink-soft">{product.tagline}</p>
         <RatingStars value={product.rating} count={product.reviewCount} className="mt-3" />
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-6">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-3 pt-6">
           <div className="min-w-0">
             <PriceBlock product={product} size="md" />
             {!soldOut && product.stock <= 5 && <p className="mt-1 text-xs font-bold text-clay-deep">Only {product.stock} left</p>}

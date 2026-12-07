@@ -21,12 +21,12 @@ export function PriceBlock({
   const pct = discountPercent(product);
   return (
     <p className={cn("flex flex-wrap items-baseline gap-x-2.5 gap-y-1", className)}>
-      <span className={cn("font-display font-extrabold tracking-tight", size === "lg" ? "text-[2.1rem]" : size === "md" ? "text-[1.3rem]" : "text-base", !!product.salePrice && "text-clay-deep")}>
+      <span className={cn("whitespace-nowrap font-display font-extrabold tracking-tight", size === "lg" ? "text-[2.1rem]" : size === "md" ? "text-[1.3rem]" : "text-base", !!product.salePrice && "text-clay-deep")}>
         {formatPKR(now)}
       </span>
       {was && (
         <>
-          <s className={cn("text-ink-soft", size === "lg" ? "text-lg" : "text-sm")}>
+          <s className={cn("whitespace-nowrap text-ink-soft", size === "lg" ? "text-lg" : "text-sm")}>
             <span className="sr-only">Was </span>
             {formatPKR(was)}
           </s>
