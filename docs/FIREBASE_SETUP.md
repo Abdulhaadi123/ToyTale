@@ -129,9 +129,9 @@ You will copy three things from Firebase into Vercel.
 
 ### Product photos (needs Google's pay-as-you-go plan)
 
-Firebase asks you to move the project to the **Blaze (pay as you go)** plan before it lets you use **Cloud Storage**. For a small shop the cost is tiny, but please add a **budget alert** (Google Cloud console → Billing → Budgets & alerts) so you are warned if it ever grows.
+Firebase asks you to move the project to the **Blaze (pay as you go)** plan before it lets you use **Cloud Storage**; the free Spark plan no longer includes it. Blaze has no separate monthly fee: you pay for usage above the no-cost amounts. Firebase's no-cost ("Always Free") Cloud Storage amounts apply only to buckets in **us-central1, us-east1 and us-west1**. A bucket in any other region, such as Mumbai (asia-south1), is billed from the first byte, so check Google's current Cloud Storage prices before you choose. Please add a **budget alert** (Google Cloud console → Billing → Budgets & alerts) so you are warned if the bill ever grows.
 
-1. In Firebase open **Build → Storage → Get started**, accept the upgrade prompt, choose the same location as the database, and finish the wizard.
+1. In Firebase open **Build → Storage → Get started**, accept the upgrade prompt, choose the bucket location if the wizard offers one (one of the three US regions above for the no-cost amounts, or the database's region to keep photos close to your shoppers), and finish the wizard.
 2. Open the **Rules** tab and paste the contents of `storage.rules` from this project (it refuses all direct access; the website uploads through its own server). Publish.
 3. Copy the **bucket name** shown at the top of the Storage page (for example `toytale-ab12c.firebasestorage.app`, **without** `gs://`).
 4. In Vercel add `FIREBASE_STORAGE_BUCKET` with that name (Production and Preview) and **redeploy**.

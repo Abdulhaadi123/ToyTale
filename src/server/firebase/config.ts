@@ -44,6 +44,8 @@ function readServiceAccount(): ServiceAccount | null {
     } catch {
       /* fall through to "not configured" */
     }
+    // Without this line a badly pasted key silently turns the live shop back into the demo. (Nothing secret is logged.)
+    console.error("[firebase] FIREBASE_SERVICE_ACCOUNT is set but is not a usable service-account key. Paste the whole JSON file (or its base64). The site is running as the demo.");
     return null;
   }
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
