@@ -128,13 +128,9 @@ const readSaved = unstable_cache(async () => readSavedFresh(), ["site-content-v1
 export async function getContent(): Promise<SiteContent> {
   const live = isBackendConfigured();
   if (!live) return defaultContent(false);
-  try {
-    const saved = await readSaved();
-    return mergeContent(true, Object.fromEntries(Object.entries(saved).map(([k, v]) => [k, v.data])));
-  } catch (e) {
-    console.error("[content] could not read the saved page text; using the shipped wording:", e);
-    return defaultContent(true);
-  }
+  // A failed read is thrown, not answered with the shipped wording: the platform then keeps the last good page.
+  const saved = await readSaved();
+  return mergeContent(true, Object.fromEntries(Object.entries(saved).map(([k, v]) => [k, v.data])));
 }
 
 /** One policy page's words, ready for display: the {{placeholders}} are not filled in yet. */

@@ -113,14 +113,10 @@ export function mergeCollections(saved: Saved): Merged[] {
 /** The collections the shop shows, in the owner's order (switched-off ones are left out). */
 export async function getCollections(): Promise<Collection[]> {
   if (!isBackendConfigured()) return DEFAULT_COLLECTIONS;
-  try {
-    return mergeCollections(await readSaved())
-      .filter((c) => !c.hidden)
-      .map(withCollectionPalette);
-  } catch (e) {
-    console.error("[collections] could not read the saved collections; using the shipped ones:", e);
-    return DEFAULT_COLLECTIONS;
-  }
+  // A failed read is thrown, not answered with the shipped list: the platform then keeps the last good page.
+  return mergeCollections(await readSaved())
+    .filter((c) => !c.hidden)
+    .map(withCollectionPalette);
 }
 
 export function revalidateCollections(): void {

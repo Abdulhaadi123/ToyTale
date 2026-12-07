@@ -26,18 +26,14 @@ const readDocs = unstable_cache(
 );
 
 /**
- * The products stored in Firestore, or null when the starter catalogue (code) should be used instead: Firebase is off
- * (the demo), or the shop has not imported its products yet (so a fresh deploy still shows a working shop).
+ * The products stored in Firestore, or null when the starter catalogue (code) should be used instead: only when Firebase
+ * is off (the demo). A live shop shows exactly what is in its database, even when that is nothing yet, and a failed
+ * read is thrown rather than hidden behind made-up toys that nobody could buy: the platform then keeps serving the
+ * last good page (or the build stops) instead of caching the sample catalogue as if it were the shop.
  */
 export async function storedProducts(): Promise<ProductDoc[] | null> {
   if (!isBackendConfigured()) return null;
-  try {
-    const docs = await readDocs();
-    return docs.length ? docs : null;
-  } catch (e) {
-    console.error("[catalog] could not read products from Firestore; showing the starter catalogue:", e);
-    return null;
-  }
+  return readDocs();
 }
 
 /** What the shop shows: published products only. */

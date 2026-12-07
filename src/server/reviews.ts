@@ -43,12 +43,8 @@ const readApproved = unstable_cache(
 
 /** What a product page shows: the approved reviews, without the server's own bookkeeping. */
 export async function approvedReviews(productId: string): Promise<Review[]> {
-  try {
-    return (await readApproved(productId)).map(publicReview);
-  } catch (e) {
-    console.error("[reviews] could not read reviews:", e);
-    return [];
-  }
+  // A failed read is thrown rather than answered with "no reviews": that empty answer would be cached into the page.
+  return (await readApproved(productId)).map(publicReview);
 }
 
 const publicReview = ({ uid: _uid, createdAt: _createdAt, ...review }: ReviewDoc): Review => {

@@ -102,12 +102,8 @@ export function mergeCategories(saved: Saved): CategoryDef[] {
 /** Every category, in the owner's order, ready for pages (hidden ones included: the settings say which are hidden). */
 export async function getCategories(): Promise<Category[]> {
   if (!isBackendConfigured()) return DEFAULT_CATEGORIES;
-  try {
-    return mergeCategories(await readSaved()).map(withPalette);
-  } catch (e) {
-    console.error("[categories] could not read the saved categories; using the shipped ones:", e);
-    return DEFAULT_CATEGORIES;
-  }
+  // A failed read is thrown, not answered with the shipped list: the platform then keeps the last good page.
+  return mergeCategories(await readSaved()).map(withPalette);
 }
 
 export function revalidateCategories(): void {

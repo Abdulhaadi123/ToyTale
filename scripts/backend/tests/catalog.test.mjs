@@ -32,13 +32,13 @@ describe("who may use the admin routes", () => {
 });
 
 describe("before the starter products are imported", () => {
-  test("the shop still shows the starter catalogue and the admin knows nothing is imported", async () => {
+  test("a live shop shows only what is in its database (the six story toys), never the sample catalogue", async () => {
     const list = await admin.get("/api/admin/products");
     assert.equal(list.status, 200);
     assert.equal(list.json.imported, false);
     assert.deepEqual(list.json.products, []);
     const shop = await publicProducts();
-    assert.equal(shop.length, 97, "the starter catalogue is shown until the shop imports its own");
+    assert.equal(shop.length, 6, "only the six toys the story pages are built around, until the shop imports its own");
   });
 });
 

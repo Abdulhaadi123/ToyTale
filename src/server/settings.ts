@@ -11,21 +11,21 @@ export const SETTINGS_TAG = "settings";
 const readSettings = unstable_cache(
   async (): Promise<StoreSettings> => {
     const snap = await db().collection("settings").doc("store").get();
-    return mergeSettings(snap.exists ? (snap.data() as Partial<StoreSettings>) : null);
+    // A live shop that has not saved its settings yet starts from the defaults but never from the demo's made-up
+    // ratings, reviews and testimonials: those only exist when the importer was asked to keep them (it writes the flag).
+    return mergeSettings(snap.exists ? (snap.data() as Partial<StoreSettings>) : { sampleContent: false });
   },
   ["store-settings-v1"],
   { tags: [SETTINGS_TAG], revalidate: CACHE_SECONDS }
 );
 
-/** The shop's settings: Firestore when it is on, the built-in defaults otherwise. */
+/**
+ * The shop's settings: Firestore when it is on, the built-in defaults otherwise (the demo). A failed read is thrown, not
+ * replaced by the defaults: they switch the demo's sample reviews and testimonials on, which a live shop must never show.
+ */
 export async function getSettings(): Promise<StoreSettings> {
   if (!isBackendConfigured()) return DEFAULT_SETTINGS;
-  try {
-    return await readSettings();
-  } catch (e) {
-    console.error("[settings] could not read settings; using the defaults:", e);
-    return DEFAULT_SETTINGS;
-  }
+  return readSettings();
 }
 
 const money = z.number().int().min(0).max(1_000_000);

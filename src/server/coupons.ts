@@ -76,15 +76,9 @@ const readAdvertised = unstable_cache(
  * has set, so a page never advertises a code that was switched off, has ended or changed. The demo shows both.
  */
 export async function advertisedCoupons(): Promise<Partial<Record<AdvertisedCode, Coupon>>> {
-  const fallback = COUPONS.filter((c) => c.active && (ADVERTISED as readonly string[]).includes(c.code));
-  let list = fallback;
-  if (isBackendConfigured()) {
-    try {
-      list = await readAdvertised();
-    } catch (e) {
-      console.error("[coupons] could not read the advertised coupons:", e);
-    }
-  }
+  // Only the demo falls back to the sample offers. A live shop advertises what its database says; a failed read is
+  // thrown (the platform keeps the last good page) rather than advertising codes that may not exist.
+  const list = isBackendConfigured() ? await readAdvertised() : COUPONS.filter((c) => c.active && (ADVERTISED as readonly string[]).includes(c.code));
   return Object.fromEntries(list.map((c) => [c.code, c])) as Partial<Record<AdvertisedCode, Coupon>>;
 }
 
