@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { api } from "@/lib/api";
+import { mergeWishlists } from "@/lib/account/wishlist-merge";
 import { useSessionStore } from "@/store/useSessionStore";
 import { useWishlistStore } from "@/store/useShopperStore";
 import { useBackendLive } from "./BackendProvider";
@@ -14,6 +15,8 @@ export function WishlistSync() {
   const live = useBackendLive();
   const uid = useSessionStore((s) => s.user?.uid ?? null);
   const merged = useRef<string | null>(null);
+  // The list the merge below put into the browser. The merge already saves what needs saving, so the change watcher skips it.
+  const fromMerge = useRef<string[] | null>(null);
 
   useEffect(() => {
     if (!live || !uid || merged.current === uid) return;
@@ -24,10 +27,13 @@ export function WishlistSync() {
         merged.current = null;
         return;
       }
-      const saved = res.data.ids;
-      const all = [...new Set([...useWishlistStore.getState().ids, ...saved])];
-      useWishlistStore.setState({ ids: all });
-      if (all.length !== saved.length) await api("PUT", "/api/account/wishlist", { ids: all });
+      const { all, changesBrowser, changesAccount } = mergeWishlists(useWishlistStore.getState().ids, res.data.ids);
+      // Leave the browser's list alone when the account had nothing new: every change to it is saved to the account again.
+      if (changesBrowser) {
+        fromMerge.current = all;
+        useWishlistStore.setState({ ids: all });
+      }
+      if (changesAccount) await api("PUT", "/api/account/wishlist", { ids: all });
     })();
   }, [live, uid]);
 
@@ -36,6 +42,10 @@ export function WishlistSync() {
     let timer: number | undefined;
     const stop = useWishlistStore.subscribe((state, previous) => {
       if (merged.current !== uid || state.ids === previous.ids) return;
+      if (state.ids === fromMerge.current) {
+        fromMerge.current = null;
+        return;
+      }
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void api("PUT", "/api/account/wishlist", { ids: state.ids }), 700);
     });
