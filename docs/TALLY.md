@@ -33,6 +33,16 @@ Switching to voice with the microphone starts listening at once. Switching to ch
 
 `src/lib/assistant/tour.ts` turns an answer into a list of stops, so the screen and her voice read from the same place. The first stop is her answer, with her pick in front. Every other toy gets a short stop of its own ("Next, the ... at Rs 3,800. For ages 2 to 6 years.", "Then the ...", "And last, the ..."). An answer without a pick (for example "show more") describes its first toy inside the first stop, so every toy is introduced exactly once; an answer without toys is one stop. The balloon shows each stop's line, the carousel moves to its toy, and her voice says the stop's `speech` (prices and ages written the way people say them). Ids that are no longer in the catalogue are skipped. A real AI brain needs nothing from this file: it returns the same `BrainReply` and the stops are built from it.
 
+### Her lips
+
+While she speaks, her mouth takes one of four shapes: closed (a small smile), open ("ah"), wide ("ee") and round ("oo"). A browser voice gives no sound to look at, so `src/lib/assistant/lips.ts` makes the shapes from the words she is saying: each syllable gets the shape of its vowel, m, b and p press the lips together, w rounds them, commas and full stops are short and long rests, and a number is said as words. The result is a timeline (about 5 to 7 shape changes a second) that is played from the moment the sound really starts.
+
+- `voice.ts` is the only caller: it starts the lips on the utterance's `start` event (or on its first word mark, or, for a browser that reports neither, 1.2 s after handing the sentence over), moves them to the right word on every `boundary` event (not every browser sends them, for example Chrome's online voices do not), and closes them on `end`, on an error or when she is stopped. A late "finished" report of a sentence that was replaced never closes the next sentence's lips.
+- Without word marks the pace comes from an estimate that corrects itself: after each line that was read to the end, the real time it took is compared with the estimate and the next lines are paced by it. A voice that is slower than the estimate keeps the mouth going through the same shapes.
+- `TallyAvatar` listens (`onMouth`) only while she is speaking and writes the shape on the picture as `data-mouth="m|a|e|o"`; the CSS under `.tally-v` in `globals.css` shows the matching shape. Nothing re-renders. Between two lines (the pause between toys) and before the first sound the mouth is closed.
+- A still picture and a device that asked for reduced motion get no `data-mouth`: the CSS then keeps one steady open mouth while she speaks, so she never has no mouth. The head nod, the eyebrows and the antenna keep moving for as long as she is in the speaking state.
+- To lip-sync from real audio later (a speech service that returns sound), drive `setMouth` in `lips.ts` from the loudness of the sound and leave the rest as it is.
+
 ## What the stand-in brain understands
 
 `demoBrain` in `src/lib/assistant/brain.ts` reads plain English:
@@ -85,16 +95,16 @@ The `Permissions-Policy` header in `next.config.ts` must keep `microphone=(self)
 | `useAssistantController.ts` | the conversation logic, one hook for both views: microphone, speech, "thinking", the walk-through, hands-free reopening, errors, stale-answer protection. `useAssistantController(talk)`: `talk` is true in the voice view; in the chat view she stays silent |
 | `AssistantScene.tsx`, `AssistantDeck.tsx`, `AssistantStatus.tsx`, `AssistantDock.tsx`, `AssistantTools.tsx` | the parts of the voice view: room with balloon, carousel, "speaking"/chips strip, microphone bar, corner buttons (also used by the chat view) |
 | `AssistantStage.tsx` | the chat view's sky-blue stage that folds into a slim header once the chat starts |
-| `TallyAvatar.tsx` | the character (SVG, unique ids per instance, eyes follow the pointer, mouth shapes while speaking, `crop="head"` for small faces) |
+| `TallyAvatar.tsx` | the character (SVG, unique ids per instance, eyes follow the pointer, the mouth shape from `lips.ts` while speaking, `crop="head"` for small faces) |
 | `AssistantMessages.tsx`, `ProductPickCard.tsx`, `AssistantComposer.tsx`, `MicIcon.tsx` | chat messages and typed-out text, the toy cards of the chat view (they reuse `AddButton`, `PriceBlock`, `RatingStars` and Quick Look), the chat's bottom bar |
-| `src/lib/assistant/` | `brain.ts` (the stand-in), `index.ts` (the hand-off point), `voice.ts` (listening and speaking), `tour.ts` (answer to stops) |
+| `src/lib/assistant/` | `brain.ts` (the stand-in), `index.ts` (the hand-off point), `voice.ts` (listening and speaking), `tour.ts` (answer to stops), `lips.ts` (the mouth shapes for the words she says) |
 | `src/app/globals.css` (search `tally-`) | all the avatar, room, carousel and card styling and animation; the global reduced-motion rule switches the animation off |
-| `scripts/assistant/` | unit tests for the brain and the walk-through, and the small loader they need |
+| `scripts/assistant/` | unit tests for the brain, the walk-through and the lips, and the small loader they need |
 
 ## Testing
 
-- `npm run test:assistant` runs 30 unit tests against the real starter catalogue: the stand-in brain (age, budget, toy type, "cheaper", "show more", unknown words, spoken prices, the session never changed in place) and the walk-through (stops, order, leads, spoken ages, skipped ids).
-- Both views were looked at in a throwaway browser harness (the real components, the real stylesheet, a **mocked** microphone and voice) on a computer, a short window, phones from 320 px wide and with reduced motion, including the carousel (keys, arrows, dots, tapping a neighbour, dragging), Look closer, Add, Stop, the chips, interrupting by tapping the microphone and switching between the views.
+- `npm run test:assistant` runs 41 unit tests against the real starter catalogue: the stand-in brain (age, budget, toy type, "cheaper", "show more", unknown words, spoken prices, the session never changed in place), the walk-through (stops, order, leads, spoken ages, skipped ids) and the lips (shapes for vowels, closed lips for m, b and p, rests, pacing of every line she really says, playing, following word marks, closing when the sound stops).
+- Both views were looked at in a throwaway browser harness (the real components, the real stylesheet, a **mocked** microphone and voice that starts late, says its words at a pace, reports them or not, and ends like a real one; the mouth was recorded while she talked at 11, 15 and 20 characters a second) on a computer, a short window, phones from 320 px wide and with reduced motion, including the carousel (keys, arrows, dots, tapping a neighbour, dragging), Look closer, Add, Stop, the chips, interrupting by tapping the microphone and switching between the views.
 - **Still needs a person:** the real microphone and voice. Try Chrome or Edge on a computer and on an Android phone (microphone allowed, denied, and no speech), Safari on an iPhone, a Bluetooth headset, and a quiet-room conversation of five or six turns.
 
 ## Gotchas
@@ -105,3 +115,4 @@ The `Permissions-Policy` header in `next.config.ts` must keep `microphone=(self)
 - In the chat view the toys are rendered into the answer at once and only pop in later (the CSS delay `--lead` in `globals.css`), so the panel can measure where to scroll.
 - The carousel is positioned by CSS custom properties (`--d` is the toy's distance from the front) and sized by container queries on the height of the row (small windows hide the small print, very short ones lay the card down); change those in `globals.css`, not in the component.
 - Tally's face is used in several sizes (launcher, header, message, room), so any change to `TallyAvatar.tsx` must be looked at small (32 px) and large.
+- **Animation shorthands need a name.** The production build minifies the stylesheet, and an `animation:` shorthand written without a keyframes name (`animation: 1.15s step-end infinite`, with the name given by a later rule) was turned into `animation: none`, so on the live site the speaking mouth had a duration of 0 and disappeared. A browser harness that does not minify never shows this. Always write the name in the same declaration (`animation: tally-x 1s linear infinite`) or use longhands, and when a Tally animation looks wrong only on the deployed site, read the computed `animation-duration` there. The lips avoid the problem altogether: they are plain opacity rules driven by `data-mouth`.

@@ -847,6 +847,7 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
 }
 .tally-m {
   opacity: 0;
+  transition: opacity 0.09s linear;
 }
 .tally[data-face="smile"] .tally-m-smile,
 .tally[data-face="grin"] .tally-m-grin,
@@ -855,20 +856,24 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
 .tally[data-face="oops"] .tally-m-oops {
   opacity: 1;
 }
-.tally[data-face="talk"] .tally-v {
-  animation: 1.15s step-end infinite;
-}
-.tally[data-face="talk"] .tally-v-m {
-  animation-name: tally-v-m;
+/* Talking: one of four shapes at a time (m closed, a open, e wide, o round). lips.ts picks the shape word by word and
+   TallyAvatar writes it on the picture as data-mouth. Without it (a still picture, or a device that asked for less
+   motion) she keeps one friendly open mouth. Every rule here is a plain opacity, so nothing depends on how a minifier
+   treats animation shorthands (a name-less `animation: 1.15s step-end infinite` used to be dropped from the live site). */
+.tally-v {
+  transition: opacity 0.04s linear;
 }
 .tally[data-face="talk"] .tally-v-a {
-  animation-name: tally-v-a;
+  opacity: 1;
 }
-.tally[data-face="talk"] .tally-v-e {
-  animation-name: tally-v-e;
+.tally[data-face="talk"][data-mouth] .tally-v {
+  opacity: 0;
 }
-.tally[data-face="talk"] .tally-v-o {
-  animation-name: tally-v-o;
+.tally[data-face="talk"][data-mouth="m"] .tally-v-m,
+.tally[data-face="talk"][data-mouth="a"] .tally-v-a,
+.tally[data-face="talk"][data-mouth="e"] .tally-v-e,
+.tally[data-face="talk"][data-mouth="o"] .tally-v-o {
+  opacity: 1;
 }
 .tally-led {
   opacity: 0.9;
@@ -1095,47 +1100,6 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
     transform: translateY(14px) scale(1);
   }
 }
-@keyframes tally-v-m {
-  0% { opacity: 1; }
-  12.5% { opacity: 0; }
-  25% { opacity: 0; }
-  37.5% { opacity: 0; }
-  50% { opacity: 0; }
-  62.5% { opacity: 1; }
-  75% { opacity: 0; }
-  87.5% { opacity: 0; }
-}
-@keyframes tally-v-a {
-  0% { opacity: 0; }
-  12.5% { opacity: 1; }
-  25% { opacity: 0; }
-  37.5% { opacity: 0; }
-  50% { opacity: 1; }
-  62.5% { opacity: 0; }
-  75% { opacity: 0; }
-  87.5% { opacity: 1; }
-}
-@keyframes tally-v-e {
-  0% { opacity: 0; }
-  12.5% { opacity: 0; }
-  25% { opacity: 1; }
-  37.5% { opacity: 0; }
-  50% { opacity: 0; }
-  62.5% { opacity: 0; }
-  75% { opacity: 1; }
-  87.5% { opacity: 0; }
-}
-@keyframes tally-v-o {
-  0% { opacity: 0; }
-  12.5% { opacity: 0; }
-  25% { opacity: 0; }
-  37.5% { opacity: 1; }
-  50% { opacity: 0; }
-  62.5% { opacity: 0; }
-  75% { opacity: 0; }
-  87.5% { opacity: 0; }
-}
-
 /* The stage: a sunny toy-room window. It is tall for the welcome and folds into a header once the chat starts. */
 .tally-stage {
   --k: 1;
