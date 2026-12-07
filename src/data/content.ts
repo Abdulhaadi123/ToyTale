@@ -1,6 +1,6 @@
 import { expandTokens } from "@/lib/richtext";
 import { PAYMENT_METHODS } from "./store";
-import { bankTransferEnabled, standardDelivery, type StoreSettings } from "./settings";
+import { bankTransferEnabled, publicEmail, standardDelivery, type StoreSettings } from "./settings";
 
 /**
  * The words on the pages a shop owner changes: the home page opening, the FAQ, the policy pages, the footer links and
@@ -113,12 +113,15 @@ export function contentTokens(s: StoreSettings, live: boolean): Record<string, s
   const exp = s.delivery.find((d) => d.id === "express");
   const methods = PAYMENT_METHODS.filter((m) => m.id !== "bank-transfer" || bankTransferEnabled(s, live));
   const bank = bankTransferEnabled(s, live);
+  // a live shop that still has the placeholder address shows none; the sentences that name it then point to the contact page
+  const email = publicEmail(s, live);
   const freeOver = s.freeShippingThreshold > 0 ? rs(s.freeShippingThreshold) : "";
   const cities = s.expressCities.join(", ");
   const standardPrice = `${std.label} is ${rs(std.fee)}${freeOver ? `, and free on orders of ${freeOver} or more` : ""}.`;
   return {
     storeName: s.name,
-    email: s.email,
+    email,
+    contactWays: email ? `[${email}](mailto:${email}) or through the [contact page](/contact)` : "us through the [contact page](/contact)",
     hours: s.hours,
     whatsapp: s.whatsappNumber ? `+${s.whatsappNumber}` : "",
     returnDays: String(s.returnWindowDays),
@@ -161,6 +164,7 @@ export function fillFaq(groups: FaqGroup[], tokens: Record<string, string>): Faq
 export const TOKEN_HELP: { name: string; label: string }[] = [
   { name: "storeName", label: "The shop's name" },
   { name: "email", label: "The shop's email address" },
+  { name: "contactWays", label: "How to reach the shop: the email address and the contact page (only the contact page until an email is set)" },
   { name: "hours", label: "Opening hours" },
   { name: "whatsapp", label: "The WhatsApp number" },
   { name: "returnDays", label: "Days to return a toy" },

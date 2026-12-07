@@ -201,7 +201,7 @@ const POLICY_DEFAULTS = (live: boolean): Record<PolicyId, PolicyContent> => ({
       {
         id: "choices",
         title: "Your choices",
-        body: "You can ask to see, correct or delete your information, or leave the newsletter, by writing to [{{email}}](mailto:{{email}}) or through the [contact page](/contact). Logged-in customers can edit or delete their account in settings.",
+        body: "You can ask to see, correct or delete your information, or leave the newsletter, by writing to {{contactWays}}. Logged-in customers can edit or delete their account in settings.",
       },
       {
         id: "children",
@@ -251,7 +251,7 @@ const POLICY_DEFAULTS = (live: boolean): Record<PolicyId, PolicyContent> => ({
       {
         id: "contact",
         title: "Contact",
-        body: "Questions about these terms? Write to [{{email}}](mailto:{{email}}) or use the [contact page](/contact).",
+        body: "Questions about these terms? Write to {{contactWays}}.",
       },
     ],
   },

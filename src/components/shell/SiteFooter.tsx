@@ -7,7 +7,7 @@ import { isStoryRoute } from "@/data/nav";
 import { useBackendLive } from "@/components/backend/BackendProvider";
 import { useSettings, useSiteLinks } from "@/components/backend/CatalogProvider";
 import { contentTokens } from "@/data/content";
-import { bankTransferEnabled, whatsappLinkFor } from "@/data/settings";
+import { bankTransferEnabled, publicEmail, whatsappLinkFor } from "@/data/settings";
 import { expandTokens } from "@/lib/richtext";
 import { useVisibleCategories } from "@/lib/commerce/useCategories";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
@@ -108,6 +108,7 @@ export function SiteFooter() {
   const topCategories = useVisibleCategories().slice(0, 8);
   const tokens = contentTokens(settings, live);
   const wa = whatsappLinkFor(settings);
+  const email = publicEmail(settings, live);
   // Only the profiles the owner has filled in (admin, Settings) are shown.
   const socials = socialLinks(settings);
   const story = isStoryRoute(pathname);
@@ -135,11 +136,13 @@ export function SiteFooter() {
               {expandTokens(links.footerBlurb, tokens)}
             </p>
             <ul className="mt-6 space-y-2 text-[0.95rem] text-bone/75">
-              <li>
-                <a href={`mailto:${settings.email}`} className="underline-offset-4 hover:text-mustard hover:underline">
-                  {settings.email}
-                </a>
-              </li>
+              {email && (
+                <li>
+                  <a href={`mailto:${email}`} className="underline-offset-4 hover:text-mustard hover:underline">
+                    {email}
+                  </a>
+                </li>
+              )}
               <li>{settings.hours}</li>
               {wa && (
                 <li>

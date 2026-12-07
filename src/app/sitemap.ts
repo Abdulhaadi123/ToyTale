@@ -8,6 +8,13 @@ import { getSiteUrl } from "@/lib/site";
 type Entry = MetadataRoute.Sitemap[number];
 
 /**
+ * Built for each request, not once when the site is deployed: a toy the owner adds in the admin must be listed straight
+ * away, and the sitemap is only fetched by search engines now and then. (A copy made at deploy time kept listing only the
+ * toys that existed then.) The lists it reads are cached, so this costs next to nothing.
+ */
+export const dynamic = "force-dynamic";
+
+/**
  * Only pages worth indexing. The cart, checkout, order, account and admin pages are private or
  * personal, so they are left out here and disallowed in robots.txt.
  */

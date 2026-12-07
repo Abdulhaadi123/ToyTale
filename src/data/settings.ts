@@ -75,6 +75,16 @@ export const isSampleBank = (bank: StoreSettings["bank"]): boolean =>
  */
 export const bankTransferEnabled = (settings: StoreSettings, live: boolean): boolean => !live || !isSampleBank(settings.bank);
 
+/** True while the contact email is still the placeholder address that ships with the starter shop. */
+export const isSampleEmail = (email: string): boolean => email.trim().toLowerCase() === DEFAULT_SETTINGS.email;
+
+/**
+ * The contact email shoppers are shown. A live shop that still has the placeholder address shows none (a customer would be
+ * writing to a mailbox that does not exist, and the contact form still reaches the owner); the demo keeps it so its pages
+ * look complete.
+ */
+export const publicEmail = (settings: Pick<StoreSettings, "email">, live: boolean): string => (live && isSampleEmail(settings.email) ? "" : settings.email);
+
 /** The "sample policy" notice stays on the policy pages until the shop owner confirms they are reviewed (the demo always shows it). */
 export const policiesNeedReview = (settings: StoreSettings, live: boolean): boolean => !live || !settings.policiesReviewed;
 

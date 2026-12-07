@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { SOCIAL_LABELS } from "@/data/brand";
-import { DEFAULT_SETTINGS, SOCIAL_IDS, isSampleBank, type SocialProfiles, type StoreSettings } from "@/data/settings";
+import { DEFAULT_SETTINGS, SOCIAL_IDS, isSampleBank, isSampleEmail, type SocialProfiles, type StoreSettings } from "@/data/settings";
 import { adminApi, useAdminResource } from "@/lib/admin/liveApi";
 import { CheckField, Field, Notice, PrimaryButton } from "@/components/ui/Form";
 import { AdminPage, Card, Dialog, SmallButton } from "../ui";
@@ -148,7 +148,7 @@ function SettingsForm({ initial }: { initial: StoreSettings }) {
   };
 
   const sampleBank = isSampleBank({ bankName: f.bankName, accountTitle: f.accountTitle, accountNumber: f.accountNumber, iban: f.iban });
-  const sampleEmail = f.email.trim().toLowerCase() === DEFAULT_SETTINGS.email;
+  const sampleEmail = isSampleEmail(f.email);
 
   return (
     <AdminPage title="Store settings" intro="Your contact details, delivery prices, return window and bank account. Saving changes the whole shop straight away: the footer, cart, checkout, product pages, policies and FAQ.">

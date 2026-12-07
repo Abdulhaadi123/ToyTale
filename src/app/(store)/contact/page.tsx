@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Clock, Mail, MessageCircle, PackageSearch, RotateCcw, Truck } from "lucide-react";
-import { whatsappLinkFor } from "@/data/settings";
+import { publicEmail, whatsappLinkFor } from "@/data/settings";
+import { isBackendConfigured } from "@/server/firebase/config";
 import { getSettings } from "@/server/settings";
 import { ContactForm } from "@/components/pages/ContactForm";
 import { PageIntro } from "@/components/shop/PageIntro";
@@ -21,6 +22,8 @@ const HELP = [
 export default async function ContactPage() {
   const settings = await getSettings();
   const wa = whatsappLinkFor(settings);
+  // a live shop that has not set its own email yet shows none: the form below is how people reach the owner
+  const email = publicEmail(settings, isBackendConfigured());
   return (
     <>
       <PageIntro eyebrow="We are here to help" title="Contact us" intro="A question about a toy, a gift idea or an order? Write to us and a real person will read it." crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
@@ -32,14 +35,16 @@ export default async function ContactPage() {
           <div className="rounded-[2rem] bg-bone p-7 shadow-paper ring-1 ring-ink/5">
             <h2 className="display-sm">Reach us directly</h2>
             <ul className="mt-5 space-y-4 text-[0.97rem]">
-              <li className="flex items-start gap-3.5">
-                <Mail className="mt-0.5 h-5 w-5 shrink-0 text-clay" />
-                <span>
-                  <a href={`mailto:${settings.email}`} className="font-semibold underline underline-offset-4">
-                    {settings.email}
-                  </a>
-                </span>
-              </li>
+              {email && (
+                <li className="flex items-start gap-3.5">
+                  <Mail className="mt-0.5 h-5 w-5 shrink-0 text-clay" />
+                  <span>
+                    <a href={`mailto:${email}`} className="font-semibold underline underline-offset-4">
+                      {email}
+                    </a>
+                  </span>
+                </li>
+              )}
               <li className="flex items-start gap-3.5">
                 <Clock className="mt-0.5 h-5 w-5 shrink-0 text-clay" />
                 <span>{settings.hours}</span>
