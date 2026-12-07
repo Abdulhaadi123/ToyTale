@@ -13,7 +13,7 @@ export const POST = handle(async (req) => {
   await enforceLimit(req, "login-account", 8, 600, "Too many sign-in attempts for this account. Please wait a few minutes.", email);
 
   const signedIn = await signInWithPassword(email, password);
-  const user = await adminAuth().getUser(signedIn.localId);
+  const user = await (await adminAuth()).getUser(signedIn.localId);
   const doc = await ensureUserDoc(user.uid, { name: user.displayName ?? "", email });
   const session = await mintSession(signedIn.idToken);
   const res = ok({

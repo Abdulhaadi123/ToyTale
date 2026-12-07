@@ -20,7 +20,7 @@ export const PATCH = handle(async (req) => {
   const patch = await readBody(req, profilePatchSchema);
   await ensureUserDoc(user.uid, { name: user.name, email: user.email });
   await updateUserDoc(user.uid, patch);
-  if (patch.name) await adminAuth().updateUser(user.uid, { displayName: patch.name });
+  if (patch.name) await (await adminAuth()).updateUser(user.uid, { displayName: patch.name });
   if (patch.newsletter !== undefined && user.email) await (patch.newsletter ? subscribe(user.email, "account") : unsubscribe(user.email));
   const doc = await ensureUserDoc(user.uid, { name: user.name, email: user.email });
   return ok({ profile: toProfile(user.uid, doc) });
@@ -37,7 +37,7 @@ export const DELETE = handle(async (req) => {
     throw new ApiError(401, "invalid-credentials", "That password is not right.", { password: "That password is not right." });
   }
   await deleteUserDoc(user.uid);
-  await adminAuth().deleteUser(user.uid);
+  await (await adminAuth()).deleteUser(user.uid);
   const res = ok({ ok: true });
   clearSessionCookies(res);
   return res;

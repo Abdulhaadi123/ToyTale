@@ -1,8 +1,7 @@
 import "server-only";
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
-import { getAuth, type Auth } from "firebase-admin/auth";
+import type { Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
-import { getStorage } from "firebase-admin/storage";
 import { BackendNotConfiguredError, getFirebaseConfig } from "./config";
 
 /**
@@ -22,7 +21,13 @@ function app(): App {
   });
 }
 
-export function adminAuth(): Auth {
+/**
+ * Firebase Auth and Storage are loaded only by the routes that really use them (sign-in, accounts, photo upload).
+ * Every other route (the catalogue, orders, searches ...) then starts faster, because these two parts of the SDK are the
+ * heaviest to load, and a problem with one of them can never take the whole shop down.
+ */
+export async function adminAuth(): Promise<Auth> {
+  const { getAuth } = await import("firebase-admin/auth");
   return getAuth(app());
 }
 
@@ -42,9 +47,10 @@ export function db(): Firestore {
   return firestore;
 }
 
-export function storageBucket() {
+export async function storageBucket() {
   const cfg = getFirebaseConfig();
   const name = cfg?.storageBucket || (cfg?.emulator.storage ? `${cfg.projectId}.appspot.com` : undefined);
   if (!name) throw new Error("Firebase Storage is not configured (set FIREBASE_STORAGE_BUCKET).");
+  const { getStorage } = await import("firebase-admin/storage");
   return getStorage(app()).bucket(name);
 }

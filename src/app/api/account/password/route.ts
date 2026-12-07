@@ -15,8 +15,9 @@ export const POST = handle(async (req) => {
   } catch {
     throw new ApiError(401, "invalid-credentials", "Your current password is not right.", { currentPassword: "Your current password is not right." });
   }
-  await adminAuth().updateUser(user.uid, { password: newPassword });
-  await adminAuth().revokeRefreshTokens(user.uid);
+  const auth = await adminAuth();
+  await auth.updateUser(user.uid, { password: newPassword });
+  await auth.revokeRefreshTokens(user.uid);
   const fresh = await signInWithPassword(user.email, newPassword);
   const session = await mintSession(fresh.idToken);
   const res = ok({ ok: true });

@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import type { SessionInfo } from "@/lib/account/types";
 import { adminAuth } from "./firebase/admin";
-import { adminEmails } from "./firebase/config";
+import { adminEmails, BackendNotConfiguredError } from "./firebase/config";
 import { ApiError } from "./http";
 
 /**
@@ -33,7 +33,7 @@ export interface MintedSession {
 /** Turns a fresh ID token (from a password check) into a session cookie value. */
 export async function mintSession(idToken: string): Promise<MintedSession> {
   const maxAge = sessionDays * 24 * 60 * 60;
-  const value = await adminAuth().createSessionCookie(idToken, { expiresIn: maxAge * 1000 });
+  const value = await (await adminAuth()).createSessionCookie(idToken, { expiresIn: maxAge * 1000 });
   return { value, maxAge };
 }
 
@@ -58,7 +58,7 @@ export async function currentUser(opts: { checkRevoked?: boolean } = {}): Promis
   const value = jar.get(SESSION_COOKIE)?.value;
   if (!value) return null;
   try {
-    const token = await adminAuth().verifySessionCookie(value, opts.checkRevoked ?? false);
+    const token = await (await adminAuth()).verifySessionCookie(value, opts.checkRevoked ?? false);
     const email = token.email ?? "";
     const verified = !!token.email_verified;
     return {
@@ -69,7 +69,10 @@ export async function currentUser(opts: { checkRevoked?: boolean } = {}): Promis
       role: roleFor(email, verified, token),
       claims: token,
     };
-  } catch {
+  } catch (e) {
+    // an expired, cancelled or forged cookie is a normal "not signed in"; anything else (the SDK could not load, no network) must show up in the logs
+    const code = (e as { code?: unknown } | null)?.code;
+    if (!(typeof code === "string" && code.startsWith("auth/")) && !(e instanceof BackendNotConfiguredError)) console.error("[auth] could not check the session cookie:", e);
     return null;
   }
 }

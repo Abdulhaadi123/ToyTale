@@ -26,7 +26,7 @@ export function checkPhoto(bytes: Buffer, contentType: string): string {
 /** Stores the picture and returns the public address the shop pages show it from. */
 export async function saveProductPhoto(bytes: Buffer, contentType: string): Promise<string> {
   const ext = checkPhoto(bytes, contentType);
-  const bucket = storageBucket();
+  const bucket = await storageBucket();
   const path = `products/${Date.now().toString(36)}-${randomUUID().slice(0, 8)}.${ext}`;
   const token = randomUUID();
   await bucket.file(path).save(bytes, {

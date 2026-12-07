@@ -14,7 +14,7 @@ export const POST = handle(async (req) => {
 
   let uid: string;
   try {
-    const created = await adminAuth().createUser({ email: input.email, password: input.password, displayName: input.name, emailVerified: false });
+    const created = await (await adminAuth()).createUser({ email: input.email, password: input.password, displayName: input.name, emailVerified: false });
     uid = created.uid;
   } catch (e) {
     const code = (e as { code?: string }).code;
