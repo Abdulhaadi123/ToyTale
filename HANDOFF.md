@@ -82,7 +82,7 @@ Two facts matter more than any others:
 | What visitors search for, saved and shown in the admin | **Done** | same |
 | Page text editor (home opening, featured toys, footer links, FAQ, 4 policy pages, social links) | **Done** | same |
 | Categories and collections editable (add, rename, reorder, hide, delete, pick toys) | **Done** | same |
-| Tally, the voice toy guide (floating avatar, speak or type, toys from the real catalogue appear under her answer) | **Frontend done with a small rule-based stand-in for the AI.** The real AI is not connected (section 6.14, 15.G) | 17 unit tests on the stand-in; the panel in a throwaway browser harness with a mocked microphone (desktop, short window, phones, reduced motion); real microphone and speech **not** tested |
+| Tally, the voice toy guide (floating avatar, speak or type, toys from the real catalogue appear under her answer) | **Frontend done with a small rule-based stand-in for the AI.** The real AI is not connected (section 6.14, 15.G, `docs/TALLY.md`) | 49 unit tests (brain, walk-through, lips, voice); the panel, the lips and the production build checked in a browser with a mocked microphone and voice; a real microphone and real speech are **not** tested by the assistant |
 | Real Firebase project and keys | **Not done. Owner's job.** | n/a |
 | Online payment (cards, JazzCash, Easypaisa...) | **Not started. Needs the owner to choose a provider.** | n/a |
 | Emails to customers (order confirmation, shipped) | **Not built.** Only Firebase's own auth emails exist. | n/a |
@@ -182,7 +182,7 @@ The harness of a Claude Code session may still print "commit and push" reminders
 | `80dc786` | 12-05 | Make collections editable: add, pick toys, reorder, switch off, delete | Collections CMS. |
 | `f3c272b` | 12-05 | Setup guide: say plainly what the admin cannot change yet, and how payment works | Docs. |
 | (next) | 12-06 | Add the project handoff and keep the browser test scripts in the repo | This file, `scripts/browser/`, README fixes. |
-| (newest) | 12-07 | Add Tally, a voice toy guide (frontend only) | `src/components/assistant/`, `src/lib/assistant/`, `src/store/useAssistantStore.ts`, `scripts/assistant/`, section 6.14 of this file. |
+| (newest) | 12-07 | Add Tally, a voice toy guide (frontend only); on `main` it was then redesigned (voice view, chat view, walk-through, lips, filler-word fix, microphone allowed in `Permissions-Policy`) and **merged into this branch** (`1ae69c3`) | `src/components/assistant/`, `src/lib/assistant/`, `src/store/useAssistantStore.ts`, `scripts/assistant/`, `docs/TALLY.md`, section 6.14 of this file. |
 
 ### 3.5 Git procedure on this project
 
@@ -391,9 +391,11 @@ Rules deny all direct access; every write passes `handle`; same-origin check; zo
 
 ### 6.14 Tally, the voice toy guide (frontend only)
 
-**What the shopper sees.** A round button with a cartoon face sits above the cart chest (bottom right; hidden on `/admin`, `/checkout`, `/order-confirmation`). It opens a panel (a card on a computer, the whole screen on a phone). Tally is an **original** cartoon character (a toy-pilot kid with a helmet and a headset; the owner asked for a "cartoon type" guide, not an animal, and not a copy of any existing mascot). She is drawn in SVG and reacts to what is happening: `idle`, `listening`, `thinking`, `speaking`, with moods `happy`, `oops`, `calm`. The shopper taps the big microphone (or types), the words appear live, then Tally answers in a line of text (typed out), says it aloud, and the toys she found appear under it one after another, the one she recommends most as a large "Tally's pick" card with "Look closer" (opens Quick Look) and "Add to cart", the rest as single rows. After she has spoken, the microphone opens again by itself ("hands-free") until the shopper taps stop, types, closes the panel or something goes wrong. A speaker button mutes her voice; the bin starts a new chat.
+**Source of truth: [`docs/TALLY.md`](docs/TALLY.md)** (what the shopper sees, the two views, the walk-through, her lips, the stand-in brain, the voice, how to plug in a real AI). This section is the short version and the things that matter to the backend.
 
-**What it is not (yet).** It is **frontend only**. There is no server route, no AI model and no database or file storage behind it. The answers come from `demoBrain` in `src/lib/assistant/brain.ts`: a small rule-based reader of age ("4 year old", "6 months", "8+"), budget ("under 5000", "between 3k and 6k"), toy type (matched to the shop's categories, purposes and skills), "cheaper", "show more", "on sale", "newest". It works on the shop's real, live catalogue (`useLiveCatalog()`: the demo data or Firestore, with real prices and stock). It is honest about not knowing: unknown words get an "oops" reply with suggestions.
+**What the shopper sees.** A round button with a cartoon face sits above the cart chest (bottom right; hidden on `/admin`, `/checkout`, `/order-confirmation`). It opens a card on a computer and the whole screen on a phone. Tally is an **original** cartoon character (a toy-pilot kid with a helmet and a headset; the owner asked for a "cartoon type" guide, not an animal, and not a copy of any existing mascot), drawn in SVG, with states `idle`, `listening`, `thinking`, `speaking` and moods `happy`, `oops`, `calm`. There are **two views of one conversation** and the shopper loses nothing by switching: a **voice view** (Tally in a toy room with a speech balloon, the toys she found as a coverflow carousel that follows what she says, one big microphone) and a **chat view** (bubbles and a text box). While she speaks her **lips** move (`lips.ts` makes mouth shapes from the words, `voice.ts` plays them from the real start of the sound). After she has answered aloud the microphone opens again by itself ("hands-free") until the shopper taps stop, types, closes the panel or something goes wrong.
+
+**What it is not (yet).** It is **frontend only**. There is no server route, no AI model and no database or file storage behind it. The answers come from `demoBrain` in `src/lib/assistant/brain.ts`: a small rule-based reader of age, budget, toy type (matched to the shop's categories, purposes and skills), "cheaper", "show more", "on sale", "newest"; filler words such as "ones", "things", "stuff", "items" are ignored. It works on the shop's real, live catalogue (`useLiveCatalog()`: the demo data or Firestore, with real prices and stock). It is honest about not knowing: unknown words get an "oops" reply with suggestions. **Nothing about Tally needs Firebase**, and Tally works the same in demo mode.
 
 **The one hand-off point for the real AI** (the owner has an AI developer who will do this):
 
@@ -404,26 +406,27 @@ src/lib/assistant/brain.ts   the types:  type Brain = (input: BrainInput) => Bra
   BrainReply  { text, speech, productIds, pickId?, hasMore, understood[], suggestions[], mood, session }
 ```
 
-A real brain should call a **server route** (a new `src/app/api/assistant/route.ts` wrapped in `handle`, with a zod body, `enforceLimit` and a size cap, like every other route; the AI key lives in Vercel, never in the browser), then return a `BrainReply` whose `productIds` are **filtered against the live catalogue** (never show an id that does not exist; prices, stock and names always come from the shop, never from the AI's text). The screen needs nothing else: it already shows cards, labels, buttons and speech from the reply. When words start going to a server, **change the privacy line** in the panel's welcome (`AssistantPanel.tsx`, currently "Your voice goes to your browser's own speech service, not to ToyTale. The chat is kept in this tab only.") and mention it in the privacy policy text.
+A real brain should call a **server route** (a new `src/app/api/assistant/route.ts` wrapped in `handle`, with a zod body, `enforceLimit` and a size cap, like every other route; the AI key lives in Vercel, never in the browser), then return a `BrainReply` whose `productIds` are **filtered against the live catalogue** (never show an id that does not exist; prices, stock and names always come from the shop, never from the AI's text). When words start going to a server, **change the privacy line** (in `AssistantVoiceView.tsx` and `AssistantChatView.tsx`, currently "Your voice goes to your browser's own speech service, not to ToyTale. The chat is kept in this tab only.") and mention it in the privacy policy text.
 
-**Voice.** Only the browser's own Web Speech API is used (`src/lib/assistant/voice.ts`): `SpeechRecognition` for listening (interim words shown live) and `speechSynthesis` for speaking. In Chrome and Edge the audio goes to the browser vendor's speech service; ToyTale's code only receives text. Browsers without it (for example Firefox, some in-app browsers) get a plain note and the typed box keeps working; speaking is optional. A microphone permission refusal, no speech heard, a network error and "not supported" each have their own message (`NOTICE` in `useAssistantController.ts`). The panel is the only place that uses the microphone; closing the panel stops the microphone and her voice at once.
+**Voice.** Only the browser's own Web Speech API is used (`src/lib/assistant/voice.ts`): `SpeechRecognition` for listening (interim words shown live) and `speechSynthesis` for speaking. In Chrome and Edge the audio goes to the browser vendor's speech service; ToyTale's code only receives text. Browsers without it get a plain note and the typed box keeps working. **The page must be allowed to use the microphone:** `next.config.ts` sends `Permissions-Policy: ... microphone=(self) ...` (it used to be `microphone=()`, which blocked the microphone on the live site; fixed in `172ecad`). A phone with "Remove animations / Reduce motion" turned on keeps one steady open mouth while she speaks, by design.
 
-**State.** `src/store/useAssistantStore.ts` (Zustand): the chat lives in memory (it survives closing the panel and moving between pages, and is gone when the tab is closed or reloaded); only the "muted" choice is saved in the browser (`toytale-assistant-v1`).
+**State.** `src/store/useAssistantStore.ts` (Zustand): the chat lives in memory (it survives closing the panel and moving between pages, and is gone when the tab is closed or reloaded); only the "muted" choice and the last view are kept in the browser.
 
 **Files.**
 
 | File | Job |
 | --- | --- |
 | `src/components/assistant/AssistantLauncher.tsx` | the round button, the once-per-visit hello, lazy-loads the panel (own chunk); mounted in `Shell.tsx` right after `CartDock` |
-| `AssistantPanel.tsx` | the card or full screen: welcome, scrolling (the answer is shown from the question down so the whole recommended card is in view), focus handling, Escape, phone scroll lock |
+| `AssistantPanel.tsx`, `AssistantScene.tsx`, `AssistantVoiceView.tsx`, `AssistantChatView.tsx` | the card or full screen and its two views; focus handling, Escape, phone scroll lock |
+| `AssistantDeck.tsx`, `AssistantStatus.tsx`, `AssistantDock.tsx`, `AssistantTools.tsx` | the toy carousel, the strip under it, the microphone dock, the small buttons |
+| `AssistantStage.tsx`, `AssistantMessages.tsx`, `ProductPickCard.tsx`, `AssistantComposer.tsx`, `MicIcon.tsx` | the chat view's stage, bubbles, toy cards (they reuse `AddButton`, `PriceBlock`, `RatingStars`, Quick Look) and bottom bar |
 | `useAssistantController.ts` | the conversation logic: microphone, speech, "thinking", hands-free reopening, errors, stale-answer protection (tokens) |
-| `AssistantStage.tsx` | the sky-blue stage with floating toys, the avatar, status pill and the buttons; folds into a slim header once the chat starts |
-| `TallyAvatar.tsx` | the character (SVG, unique ids per instance, eyes follow the pointer, mouth shapes while speaking, `crop="head"` for small faces) |
-| `AssistantMessages.tsx`, `ProductPickCard.tsx`, `AssistantComposer.tsx`, `MicIcon.tsx` | messages and typed-out text, the toy cards (they reuse `AddButton`, `PriceBlock`, `RatingStars`, Quick Look), the bottom bar |
-| `globals.css` (search `tally-`) | all the avatar, stage and card animation; the global reduced-motion rule switches them off |
-| `scripts/assistant/` | unit tests for the brain and the loader they need |
+| `TallyAvatar.tsx` | the character (SVG, unique ids per instance, eyes follow the pointer, `data-mouth` drives the lips, `crop="head"` for small faces) |
+| `src/lib/assistant/` | `brain.ts` (stand-in brain and types), `tour.ts` (walk-through stops), `lips.ts` (mouth shapes), `voice.ts` (Web Speech API), `index.ts` (the hand-off point) |
+| `globals.css` (search `tally-`) | all the avatar, stage, carousel and lip animation; the global reduced-motion rule switches them off |
+| `scripts/assistant/` | 49 unit tests (`brain`, `tour`, `lips`, `voice`) and the loader they need |
 
-**Gotchas.** The panel is `z-[90]`, the button `z-[54]` (the cart chest is `z-[55]`). Toys are rendered into the answer at once and only pop in later (CSS delay `--lead` in `globals.css`), so the panel can measure where to scroll. Answers that arrive after the panel was closed are shown but not spoken. The brain may be async; a newer question makes an older answer be dropped. Tally's face is used four ways (launcher, header, message and stage), so any change to `TallyAvatar.tsx` must be looked at small (32 px) and large.
+**Gotchas.** The panel is `z-[90]`, the button `z-[54]` (the cart chest is `z-[55]`). Answers that arrive after the panel was closed are shown but not spoken. The brain may be async; a newer question makes an older answer be dropped. Tally's face is used four ways (launcher, header, message and stage), so any change to `TallyAvatar.tsx` must be looked at small (32 px) and large. **Production minifier:** Lightning CSS drops an `animation:` shorthand that has no keyframes name, so always give the name or use the longhands (this once made her mouth disappear on the live site only).
 
 **Manual test still needed (only a person can do it):** Chrome or Edge on a computer and on an Android phone (microphone allowed, denied, and no speech), Safari on an iPhone (microphone and Siri/dictation settings), a Bluetooth headset, and a quiet-room hands-free conversation of five or six turns. The cloud sessions that built this have no microphone or speakers.
 
@@ -517,7 +520,7 @@ src/data/                      catalog (products, categories, collections, taxon
 src/lib/                       commerce (pricing, filters, search, orders, registry, trackSearch), services (service layer), admin (API client, stats), account, richtext, format (PKR), site, assistant (Tally's brain and voice helpers)
 src/server/                    everything that only runs on the server (6.3)
 src/store/                     Zustand stores (account, admin, assistant, cart, orders, live orders, session, shopper, UI)
-scripts/assistant/             unit tests for Tally's brain (`npm run test:assistant`)
+scripts/assistant/             unit tests for Tally: brain, walk-through, lips, voice (`npm run test:assistant`, 49 tests)
 ```
 
 **Cookbook:**
@@ -592,7 +595,7 @@ Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh
 | **Accessibility** (axe-core, WCAG 2 A/AA + best practice) | `axe-live.cjs` (live), `axe.cjs` (demo) | `node axe-live.cjs [--mobile]` | about 40 pages per run: every admin screen and dialog, customer pages, public pages |
 | **Demo-mode flows** | `flow1/2/3.cjs`, `feel.cjs`, `storymode.cjs`, `drag.cjs` | `scripts/browser/run/demo-regression.sh` (production build without Firebase, about 10 min) | purchase flow, demo admin, search/filters/compare/quick look, motion, story mode, drag-to-cart |
 | Old audit helpers | `crawl.cjs`, `audit.cjs`, `clipaudit.cjs`, `cls.cjs` | by hand | routes, overlaps, clipped text, layout shift |
-| **Tally's brain** (Node runner, no browser, no network) | `scripts/assistant/brain.test.mjs` (+ a small loader that resolves the `@/` imports) | `npm run test:assistant` | **17 tests**: age, budget, toy type, "cheaper", "show more", unknown words, the session is never changed in place |
+| **Tally** (Node runner, no browser, no network) | `scripts/assistant/{brain,tour,lips,voice}.test.mjs` (+ a small loader that resolves the `@/` imports) | `npm run test:assistant` | **49 tests**: the brain (age, budget, toy type, "cheaper", "show more", filler words, unknown words, the session is never changed in place), the walk-through, the lip timeline, the voice (lips follow word marks, late "finished" reports, pacing) |
 
 `rules.test.mjs` checks that the deny-all rules really refuse direct reads and writes to Firestore and Storage (a stranger and a signed-in customer alike), and that a photo can be viewed only through its own link. `orders.test.mjs` includes concurrency (the last unit cannot be bought twice), price-changed 409, idempotent retries, stock restore, coupon limits, and the order webhook (it listens on `:3398`).
 
@@ -606,7 +609,7 @@ Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh
 * **Typecheck and lint** (2026-12-06, just before the handoff commit): `tsc --noEmit -p .` and `eslint src scripts` both finished with exit code 0 and no messages.
 
 * **Added later, not yet run (no emulators in that session):** `scripts/backend/tests/import-scope.test.mjs` (2 tests for the clean-start import).
-* **Tally (2026-12-07):** `npm run test:assistant` 17/17. The panel was looked at in a throwaway browser harness (the real components bundled with esbuild, the real stylesheet compiled with Tailwind, headless Chrome, a **mocked** microphone and speech) at 1280x800, 1280x650, 390x844, 360x740 and with reduced motion: welcome, listening with live words, thinking, typed answer, toy cards, speaking, hands-free reopening. **Not run:** the real microphone and voice, `npm run typecheck`, `npm run lint`, the browser suites and the demo regression with the launcher in place; the first real compile is the Vercel Preview build.
+* **Tally (2026-12-07):** `npm run test:assistant` 49/49. The panel, the lips and the production build were looked at in headless Chrome with a **mocked** microphone and voice (the same on the Vercel Preview and on production: the mouth shapes change while she speaks, the microphone is allowed by `Permissions-Policy`). **Not run by the assistant:** the real microphone and real speech (the owner was asked to test on Chrome/Edge), the browser suites with the launcher in place.
 
 **What this does NOT prove:** nothing was run against a real Firebase project; the emulators do not enforce indexes, quotas or real email delivery; human screen-reader testing was never done (only axe); no load testing.
 
