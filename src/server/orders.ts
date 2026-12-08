@@ -303,6 +303,11 @@ export type Canceller = { kind: "owner"; viewer: Viewer } | { kind: "guest"; con
  * any time. Cancelling twice does nothing the second time, so the stock is never put back twice.
  */
 export async function cancelOrder(id: string, by: Canceller, reason?: string): Promise<Order> {
+  return (await cancelOrderDetailed(id, by, reason)).order;
+}
+
+/** Like `cancelOrder`, and also says whether this call is the one that cancelled it (so the customer is emailed once). */
+export async function cancelOrderDetailed(id: string, by: Canceller, reason?: string): Promise<{ order: Order; changed: boolean }> {
   const firestore = db();
   const orderRef = orders().doc(id);
   const result = await firestore.runTransaction(async (tx) => {
@@ -341,7 +346,7 @@ export async function cancelOrder(id: string, by: Canceller, reason?: string): P
     return { doc: next, changed: true };
   });
   if (result.changed) revalidateCatalog();
-  return toOrder(result.doc);
+  return { order: toOrder(result.doc), changed: result.changed };
 }
 
 /* ----------------------------------------------------------------- admin */
@@ -360,13 +365,21 @@ export async function adminGetOrder(id: string): Promise<Order> {
 
 /** Move an order along, or change its payment status. Cancelling goes through `cancelOrder` so the stock comes back. */
 export async function adminUpdateOrder(id: string, patch: AdminOrderPatch): Promise<Order> {
+  return (await adminUpdateOrderDetailed(id, patch)).order;
+}
+
+/** Like `adminUpdateOrder`, and also says whether the order's status really changed (so the customer is emailed once). */
+export async function adminUpdateOrderDetailed(id: string, patch: AdminOrderPatch): Promise<{ order: Order; statusChanged: boolean }> {
   if (patch.status === "cancelled") {
-    const cancelled = await cancelOrder(id, { kind: "admin" }, patch.note);
-    if (patch.paymentStatus) return adminUpdateOrder(id, { paymentStatus: patch.paymentStatus });
-    return cancelled;
+    const cancelled = await cancelOrderDetailed(id, { kind: "admin" }, patch.note);
+    if (patch.paymentStatus) {
+      const { order } = await adminUpdateOrderDetailed(id, { paymentStatus: patch.paymentStatus });
+      return { order, statusChanged: cancelled.changed };
+    }
+    return { order: cancelled.order, statusChanged: cancelled.changed };
   }
   const ref = orders().doc(id);
-  const doc = await db().runTransaction(async (tx) => {
+  const { doc, statusChanged } = await db().runTransaction(async (tx) => {
     const snap = await tx.get(ref);
     if (!snap.exists) throw notFound();
     const current = snap.data() as OrderDoc;
@@ -374,7 +387,8 @@ export async function adminUpdateOrder(id: string, patch: AdminOrderPatch): Prom
     let status: OrderStatus = current.status;
     let paymentStatus: PaymentStatus = patch.paymentStatus ?? knownPaymentStatus(current.paymentStatus);
     let timeline = current.timeline;
-    if (patch.status && patch.status !== current.status) {
+    const moves = !!patch.status && patch.status !== current.status;
+    if (patch.status && moves) {
       if (current.status === "cancelled") throw new ApiError(409, "cancelled", "A cancelled order can't be reopened. Ask the customer to place a new order.");
       status = patch.status;
       timeline = [...timeline, { status, at: nowIso, ...(patch.note ? { note: patch.note } : {}) }];
@@ -383,7 +397,7 @@ export async function adminUpdateOrder(id: string, patch: AdminOrderPatch): Prom
     }
     const next: OrderDoc = { ...current, status, paymentStatus, timeline, updatedAt: nowIso };
     tx.update(ref, { status, paymentStatus, timeline, updatedAt: nowIso });
-    return next;
+    return { doc: next, statusChanged: moves };
   });
-  return toOrder(doc);
+  return { order: toOrder(doc), statusChanged };
 }

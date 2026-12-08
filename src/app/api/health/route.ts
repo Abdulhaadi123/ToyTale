@@ -2,10 +2,11 @@ import { getCloudinaryConfig } from "@/server/cloudinary";
 import { adminAuth, db } from "@/server/firebase/admin";
 import { credentialMode, getFirebaseConfig } from "@/server/firebase/config";
 import { handle, ok } from "@/server/http";
+import { mailMode } from "@/server/mail";
 
 /**
  * "Is the shop connected?" for you (and for an uptime monitor). It says how the server signs in to Google, whether it can
- * read the database and Firebase Authentication, and whether photo upload is set up. No secrets and no customer data.
+ * read the database and Firebase Authentication, and whether photo upload and customer email are set up. No secrets and no customer data.
  * The two checks are repeated at most every 30 seconds, so calling this often costs nothing. Add ?timing=1 to also see how
  * many milliseconds each step took (repeated at most every 5 seconds), which tells a slow database from a slow sign-in.
  */
@@ -64,11 +65,12 @@ export const GET = handle(
   async (req) => {
     const cfg = getFirebaseConfig();
     const photos = getCloudinaryConfig() ? "cloudinary" : cfg?.storageBucket || cfg?.emulator.storage ? "firebase-storage" : "off";
-    if (!cfg) return ok({ status: "demo", backend: "off", photos });
+    const email = mailMode();
+    if (!cfg) return ok({ status: "demo", backend: "off", photos, email });
     const { database, auth, ms } = await check(req.nextUrl.searchParams.has("timing"));
     const healthy = database === "ok" && auth === "ok";
     return ok(
-      { status: healthy ? "ok" : "degraded", backend: "firebase", credentials: credentialMode(), database, auth, photos, ...(ms ? { ms } : {}) },
+      { status: healthy ? "ok" : "degraded", backend: "firebase", credentials: credentialMode(), database, auth, photos, email, ...(ms ? { ms } : {}) },
       { status: healthy ? 200 : 503 }
     );
   },

@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { handle, ok, readBody } from "@/server/http";
+import { emailCustomer } from "@/server/mail";
 import { notifyNewOrder } from "@/server/notify";
 import { listMyOrders, placeOrder, placeOrderSchema } from "@/server/orders";
 import { enforceLimit } from "@/server/rate-limit";
@@ -12,8 +13,11 @@ export const POST = handle(async (req) => {
   const input = await readBody(req, placeOrderSchema);
   const user = await currentUser();
   const { order, fresh } = await placeOrder(input, user ? { uid: user.uid, email: user.email, emailVerified: user.emailVerified } : null);
-  // tell the shop owner (if an order webhook is set) once the customer already has their answer
-  if (fresh) after(() => notifyNewOrder(order));
+  // once the customer already has their answer: tell the shop owner (if an order webhook is set) and email the customer
+  if (fresh) {
+    after(() => notifyNewOrder(order));
+    after(() => emailCustomer("placed", order));
+  }
   return ok({ order }, { status: 201 });
 });
 
