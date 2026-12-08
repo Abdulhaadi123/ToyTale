@@ -23,9 +23,18 @@ export const PAYMENT_STATUSES = [
 ] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]["id"];
 
+/** "bank-transfer" becomes "Bank transfer": an old order can carry a value the shop no longer offers, and it should read as what it was. */
+const plain = (id: string) => {
+  const words = id.replace(/-/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+/** An order saved before the shop became cash on delivery only may hold a payment status that no longer exists ("awaiting-transfer"); nothing was paid yet, so it counts as unpaid. */
+export const knownPaymentStatus = (s: string): PaymentStatus => (PAYMENT_STATUSES.find((x) => x.id === s)?.id ?? "unpaid");
+
 export const statusLabel = (s: OrderStatus) => (s === "cancelled" ? "Cancelled" : ORDER_STATUSES.find((x) => x.id === s)?.label ?? s);
-export const paymentLabel = (s: PaymentStatus) => PAYMENT_STATUSES.find((x) => x.id === s)?.label ?? s;
-export const paymentMethodLabel = (method: PaymentMethodId) => PAYMENT_METHODS.find((m) => m.id === method)?.label ?? "Cash on delivery";
+export const paymentLabel = (s: PaymentStatus) => PAYMENT_STATUSES.find((x) => x.id === s)?.label ?? plain(s);
+export const paymentMethodLabel = (method: PaymentMethodId) => PAYMENT_METHODS.find((m) => m.id === method)?.label ?? plain(method);
 
 export interface Address {
   fullName: string;

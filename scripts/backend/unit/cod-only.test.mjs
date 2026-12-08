@@ -13,7 +13,7 @@ const { DEFAULT_STORE, PAYMENT_METHODS } = await import(src("data", "store.ts"))
 const { contentTokens, fillFaq } = await import(src("data", "content.ts"));
 const { defaultContent } = await import(src("data", "content-defaults.ts"));
 const { expandTokens } = await import(src("lib", "richtext.ts"));
-const { PAYMENT_STATUSES, initialPaymentStatus, paymentLabel, paymentMethodLabel, seedOrders } = await import(src("lib", "commerce", "orders.ts"));
+const { PAYMENT_STATUSES, initialPaymentStatus, knownPaymentStatus, paymentLabel, paymentMethodLabel, seedOrders } = await import(src("lib", "commerce", "orders.ts"));
 
 /** Every sentence of the shipped policies, FAQ, home page and footer for one shop, with the placeholders filled in. */
 const wording = (live) => {
@@ -108,5 +108,21 @@ describe("the demo's sample orders", () => {
       if (o.status === "delivered") assert.equal(o.paymentStatus, "paid", `${o.number} was delivered but not paid`);
       if (o.status === "cancelled") assert.equal(o.paymentStatus, "unpaid", `${o.number} was cancelled but took money`);
     }
+  });
+});
+
+describe("an order saved before the shop became cash on delivery only", () => {
+  test("is read as unpaid when its payment status no longer exists", () => {
+    assert.equal(knownPaymentStatus("awaiting-transfer"), "unpaid");
+    assert.equal(knownPaymentStatus(""), "unpaid");
+    assert.equal(knownPaymentStatus("unpaid"), "unpaid");
+    assert.equal(knownPaymentStatus("paid"), "paid");
+    assert.equal(knownPaymentStatus("refunded"), "refunded");
+  });
+
+  test("keeps a readable name for the method and the status it was saved with", () => {
+    assert.equal(paymentMethodLabel("cod"), "Cash on delivery");
+    assert.equal(paymentMethodLabel("bank-transfer"), "Bank transfer");
+    assert.equal(paymentLabel("awaiting-transfer"), "Awaiting transfer");
   });
 });

@@ -8,6 +8,7 @@ import {
   formatOrderNumber,
   initialPaymentStatus,
   isCancellable,
+  knownPaymentStatus,
   type Order,
   type OrderStatus,
   type PaymentStatus,
@@ -100,7 +101,7 @@ export type AdminOrderPatch = z.infer<typeof adminOrderPatchSchema>;
 export function toOrder(doc: OrderDoc): Order {
   const { uid: _uid, emailKey: _emailKey, numberValue: _numberValue, stockRestored: _stockRestored, updatedAt: _updatedAt, ...order } = doc;
   void _uid; void _emailKey; void _numberValue; void _stockRestored; void _updatedAt;
-  return order;
+  return { ...order, paymentStatus: knownPaymentStatus(order.paymentStatus) };
 }
 
 const digitsOf = (s: string) => s.replace(/\D/g, "");
@@ -371,7 +372,7 @@ export async function adminUpdateOrder(id: string, patch: AdminOrderPatch): Prom
     const current = snap.data() as OrderDoc;
     const nowIso = new Date().toISOString();
     let status: OrderStatus = current.status;
-    let paymentStatus: PaymentStatus = patch.paymentStatus ?? current.paymentStatus;
+    let paymentStatus: PaymentStatus = patch.paymentStatus ?? knownPaymentStatus(current.paymentStatus);
     let timeline = current.timeline;
     if (patch.status && patch.status !== current.status) {
       if (current.status === "cancelled") throw new ApiError(409, "cancelled", "A cancelled order can't be reopened. Ask the customer to place a new order.");
