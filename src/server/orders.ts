@@ -3,7 +3,6 @@ import { FieldValue, type DocumentReference } from "firebase-admin/firestore";
 import * as z from "zod";
 import { docToSummary, type ProductDoc } from "@/data/catalog/doc";
 import { isPkMobile, PROVINCES } from "@/data/locations";
-import { bankTransferEnabled } from "@/data/settings";
 import {
   FIRST_STOREFRONT_ORDER_NUMBER,
   formatOrderNumber,
@@ -65,7 +64,8 @@ export const placeOrderSchema = z
       .max(30, "That is a lot of different toys for one order. Please split it in two."),
     couponCode: z.string().trim().max(40).nullish(),
     delivery: z.enum(["standard", "express"]),
-    paymentMethod: z.enum(["cod", "bank-transfer"]),
+    /** cash on delivery is the only way to pay */
+    paymentMethod: z.literal("cod", "Cash on delivery is the only way to pay."),
     customer: z.object({
       name: text(2, 80, "Please enter your name."),
       email: z.string().trim().toLowerCase().max(160).pipe(z.email("Please enter a valid email.")),
@@ -87,7 +87,7 @@ export const trackSchema = z.object({ number: text(3, 24), contact: text(3, 160)
 export const adminOrderPatchSchema = z
   .object({
     status: z.enum(["pending", "confirmed", "packed", "shipped", "out-for-delivery", "delivered", "cancelled"]),
-    paymentStatus: z.enum(["unpaid", "awaiting-transfer", "paid", "refunded"]),
+    paymentStatus: z.enum(["unpaid", "paid", "refunded"]),
     note: text(1, 300),
   })
   .partial()
@@ -136,9 +136,6 @@ function ownedBy(doc: OrderDoc, viewer: Viewer): boolean {
  */
 export async function placeOrder(input: PlaceOrderInput, viewer: Viewer | null): Promise<{ order: Order; fresh: boolean }> {
   const settings = await getSettings();
-  if (input.paymentMethod === "bank-transfer" && !bankTransferEnabled(settings, true)) {
-    throw new ApiError(422, "payment-unavailable", "Bank transfer isn't available right now. Please choose cash on delivery.", { paymentMethod: "Choose cash on delivery." });
-  }
 
   const firestore = db();
   const productIds = [...new Set(input.lines.map((l) => l.productId))];
@@ -234,7 +231,7 @@ export async function placeOrder(input: PlaceOrderInput, viewer: Viewer | null):
       updatedAt: nowIso,
       status: "pending",
       paymentMethod: input.paymentMethod,
-      paymentStatus: initialPaymentStatus(input.paymentMethod),
+      paymentStatus: initialPaymentStatus(),
       uid: viewer?.uid ?? null,
       emailKey: customer.email,
       customer,
@@ -381,7 +378,7 @@ export async function adminUpdateOrder(id: string, patch: AdminOrderPatch): Prom
       status = patch.status;
       timeline = [...timeline, { status, at: nowIso, ...(patch.note ? { note: patch.note } : {}) }];
       // cash on delivery is paid when the parcel is handed over
-      if (status === "delivered" && current.paymentMethod === "cod" && paymentStatus === "unpaid" && !patch.paymentStatus) paymentStatus = "paid";
+      if (status === "delivered" && paymentStatus === "unpaid" && !patch.paymentStatus) paymentStatus = "paid";
     }
     const next: OrderDoc = { ...current, status, paymentStatus, timeline, updatedAt: nowIso };
     tx.update(ref, { status, paymentStatus, timeline, updatedAt: nowIso });

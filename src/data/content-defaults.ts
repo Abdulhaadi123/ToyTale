@@ -16,13 +16,12 @@ function faqDefaults(live: boolean): FaqGroup[] {
       items: [
         {
           q: "How do I place an order?",
-          a: "Add toys to your cart, open the cart and press “Go to checkout”. Fill in your contact and delivery details, choose a payment method and place the order. You can check out as a guest, or log in to use saved addresses.",
+          a: "Add toys to your cart, open the cart and press “Go to checkout”. Fill in your contact and delivery details and place the order. You pay in cash when it arrives. You can check out as a guest, or log in to use saved addresses.",
         },
         {
-          q: "Which payment methods can I use?",
-          a: "We accept {{paymentNames}}. We do not take card payments or use an online payment gateway at the moment.",
+          q: "How can I pay?",
+          a: "We accept {{paymentNames}}: you pay the courier in cash when your order arrives, and you can check the parcel before paying. We do not take card or online payments at the moment.",
         },
-        { q: "How does bank transfer work?", a: "{{bankTransferHow}}" },
         {
           q: "Can I use a coupon?",
           a: "Yes. Enter the code in your cart or at checkout. Each coupon has its own conditions, such as a minimum order, and the cart tells you straight away if a code cannot be used.",
@@ -156,7 +155,7 @@ const POLICY_DEFAULTS = (live: boolean): Record<PolicyId, PolicyContent> => ({
       {
         id: "refunds",
         title: "Refunds",
-        body: "Once we have received and checked the returned toy we will confirm your refund. Cash on delivery orders are refunded by bank transfer to an account you give us.{{bankRefundNote}}\n\nDelivery charges are refunded only if the item was faulty, damaged or wrong.",
+        body: "Once we have received and checked the returned toy we will confirm your refund. Cash on delivery orders are refunded to a bank account you give us.\n\nDelivery charges are refunded only if the item was faulty, damaged or wrong.",
       },
       {
         id: "cancel",
@@ -196,7 +195,7 @@ const POLICY_DEFAULTS = (live: boolean): Record<PolicyId, PolicyContent> => ({
         title: "Who we share it with",
         body: live
           ? "We keep account and order information in a database run by Google (Firebase), which stores it on our behalf. We share only what is needed with the courier delivering your order and, if payment services are connected later, with those providers. We do not sell your information."
-          : "We share only what is needed with the courier delivering your order and, once bank or payment services are connected, with those providers. We do not sell your information.",
+          : "We share only what is needed with the courier delivering your order and, once payment services are connected, with those providers. We do not sell your information.",
       },
       {
         id: "choices",

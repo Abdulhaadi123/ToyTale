@@ -1,7 +1,7 @@
 # ToyTale — premium educational toys, with a storybook of their own
 
 An online toy store for educational, STEM, Montessori, wooden and creative toys (ages 0–14),
-priced in **PKR** and delivered across Pakistan with **cash on delivery** or **bank transfer**.
+priced in **PKR** and delivered across Pakistan with **cash on delivery** (the only way to pay).
 It is a real shop (catalogue, cart, checkout, accounts) that keeps the feel of the original ToyTale storybook:
 a floating header, smooth scrolling, a custom cursor, page-turn transitions, a 3D "ToyTale" hero, 3D toy
 characters, a play room, and drag-a-toy-onto-the-cart-chest. The story itself lives on `/story` and `/about`
@@ -59,10 +59,10 @@ The site decides which mode it is in by itself: if the Firebase variables are se
 | Feature | Demo (no setup) | Connected (Firebase) |
 | --- | --- | --- |
 | Product catalogue, categories, filters, search | 97 sample products in `src/data/catalog` (9 photographed, the rest drawn). | Products live in Firestore; the admin adds, edits, hides, deletes and uploads photos, live without a redeploy. The 97 starter toys are imported with one click. |
-| Store settings (contact, bank details, delivery fees, free-delivery limit, returns) | Sample values in `src/data/store.ts`. | Saved in Firestore, edited in **Admin → Settings**, applied across the whole site. |
+| Store settings (contact, delivery fees, free-delivery limit, returns) | Sample values in `src/data/store.ts`. | Saved in Firestore, edited in **Admin → Settings**, applied across the whole site. |
 | Cart, wishlist, comparison, recently viewed | Browser storage. | Same, and a signed-in wishlist follows the account to any device. |
 | Coupons | Sample codes checked in the browser. | Stored in Firestore with limits and end dates, checked by the server on every order. |
-| Checkout, cash on delivery, bank transfer | Orders are made in the browser. **No payment is taken.** | The server re-prices every order, takes stock in a transaction (no overselling), numbers it and stores it. Guests can still check out. **No payment gateway** (cash on delivery and bank transfer only). |
+| Checkout (cash on delivery) | Orders are made in the browser. **No payment is taken.** | The server re-prices every order, takes stock in a transaction (no overselling), numbers it and stores it. Guests can still check out. **No payment gateway**: cash on delivery is the only way to pay. |
 | Orders, history, tracking, cancellation | Browser storage. | Stored in Firestore; tracking by order number plus email or phone; customers cancel until it is packed and the stock comes back. |
 | Customer accounts | Browser-only profile, no password check. | Firebase Authentication (email and password): verification and password-reset emails, saved addresses, order history, change password, delete account. |
 | Admin (`/admin`) | Open demo that saves to the browser. | Only allow-listed, verified admin emails get in. Products, inventory, categories and collections (add, rename, pick toys, reorder, switch off, delete), orders, customers, coupons, reviews, messages, newsletter list, what visitors search for, the words on the home page, FAQ and policy pages, footer links, settings (including social profiles). |
@@ -92,7 +92,7 @@ Set these in your host (Vercel: Settings → Environment Variables). All are opt
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Your custom domain (with protocol, no trailing slash). Until then leave it unset: the sitemap, canonical links and share image use Vercel's own URLs. |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Digits only with country code, e.g. `923001234567`. Shows the WhatsApp chat button and the "send your receipt" link for bank transfers. |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Digits only with country code, e.g. `923001234567`. Shows the WhatsApp chat buttons. |
 | `CONTACT_WEBHOOK_URL` | Also forwards every contact message somewhere (Slack, Zapier, Formspree, your own relay). With Firebase on, messages are saved in the admin anyway. |
 | `FIREBASE_SERVICE_ACCOUNT` | **Secret.** The Firebase service-account key (JSON or base64). Switches the backend on. |
 | `FIREBASE_API_KEY` | The Firebase project's Web API key (not secret; needed to check passwords). |
@@ -106,11 +106,11 @@ troubleshooting) is in **[`docs/FIREBASE_SETUP.md`](docs/FIREBASE_SETUP.md)**.
 
 **Before you take real orders:**
 
-- complete **Admin → Settings** (contact email, WhatsApp number, **bank account** (bank transfer stays hidden until you do), delivery fees);
+- complete **Admin → Settings** (contact email, WhatsApp number, delivery fees);
 - review the **shipping, returns, privacy and terms** text (they are written from your settings but marked as sample policies);
 - add **real product photographs** and descriptions, and real **certifications** only where you hold the paperwork;
 - use **Admin → Settings → Remove the sample content** to drop the made-up ratings, reviews and testimonials;
-- choose your **payment providers** (none are integrated: only cash on delivery and bank transfer work today) and add your social profile links in **Admin → Settings** (empty on purpose, so nothing points at a wrong account).
+- choose your **payment providers** (none are integrated: only cash on delivery works today) and add your social profile links in **Admin → Settings** (empty on purpose, so nothing points at a wrong account).
 
 ## Deploy to Vercel
 

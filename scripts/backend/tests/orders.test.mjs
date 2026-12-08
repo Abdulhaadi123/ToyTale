@@ -30,8 +30,6 @@ before(async () => {
   await clearFirestore();
   admin = await adminBrowser();
   assert.equal((await admin.post("/api/admin/import", { samples: true })).status, 200);
-  // a real bank account, so bank transfer is on offer
-  await admin.put("/api/admin/settings", { bank: { bankName: "Meezan Bank", accountTitle: "ToyTale Pvt Ltd", accountNumber: "0123-4567890", iban: "PK36MEZN0001230123456789" } });
 });
 after(async () => {
   sink.close();
@@ -196,16 +194,20 @@ describe("delivery and payment", () => {
     assert.equal(remote.json.error.code, "express-unavailable");
   });
 
-  test("bank transfer waits for the transfer, and is off while the bank details are samples", async () => {
-    const bank = await guest().post("/api/orders", orderBody({ paymentMethod: "bank-transfer" }));
-    assert.equal(bank.status, 201, bank.text);
-    assert.equal(bank.json.order.paymentStatus, "awaiting-transfer");
+  test("cash on delivery is the only way to pay: the order starts unpaid and any other method is refused", async () => {
+    const cod = await guest().post("/api/orders", orderBody({ paymentMethod: "cod" }));
+    assert.equal(cod.status, 201, cod.text);
+    assert.equal(cod.json.order.paymentMethod, "cod");
+    assert.equal(cod.json.order.paymentStatus, "unpaid");
 
-    await admin.put("/api/admin/settings", { bank: { bankName: "Your bank name", accountTitle: "ToyTale (sample)", accountNumber: "0000-0000000-00", iban: "PK00 XXXX 0000 0000 0000 0000" } });
-    const off = await guest().post("/api/orders", orderBody({ paymentMethod: "bank-transfer" }));
-    assert.equal(off.status, 422);
-    assert.equal(off.json.error.code, "payment-unavailable");
-    await admin.put("/api/admin/settings", { bank: { bankName: "Meezan Bank", accountTitle: "ToyTale Pvt Ltd", accountNumber: "0123-4567890", iban: "PK36MEZN0001230123456789" } });
+    const bank = await guest().post("/api/orders", orderBody({ paymentMethod: "bank-transfer" }));
+    assert.equal(bank.status, 422, "bank transfer no longer exists");
+    assert.equal(bank.json.error.code, "invalid");
+    assert.equal(bank.json.error.fields.paymentMethod, "Cash on delivery is the only way to pay.");
+
+    const missing = orderBody();
+    delete missing.paymentMethod;
+    assert.equal((await guest().post("/api/orders", missing)).status, 422, "the payment method must be sent");
   });
 
   test("a delivery fee changed in the settings is what the next order pays", async () => {

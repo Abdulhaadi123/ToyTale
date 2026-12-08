@@ -32,7 +32,6 @@ async function setupShop() {
   if (login.json?.user?.role !== "admin") throw new Error("admin login failed " + JSON.stringify(login));
   const imp = await call("POST", "/api/admin/import", { samples: true });
   if (imp.status !== 200) throw new Error("import failed " + JSON.stringify(imp));
-  await call("PUT", "/api/admin/settings", { bank: { bankName: "Meezan Bank", accountTitle: "ToyTale Pvt Ltd", accountNumber: "0123-4567890", iban: "PK36MEZN0001230123456789" } });
 }
 const stockOf = async (id) => (await call("GET", "/api/admin/products")).json.products.find((p) => p.id === id).stock;
 

@@ -197,12 +197,13 @@ describe("adding, editing and removing products", () => {
 describe("store settings", () => {
   test("can be read and changed, and bad values are refused", async () => {
     const before = await admin.get("/api/admin/settings");
-    assert.equal(before.json.settings.bank.accountTitle, "ToyTale (sample)");
+    assert.equal("bank" in before.json.settings, false, "the shop takes cash on delivery only, so its settings hold no bank account");
 
     const res = await admin.put("/api/admin/settings", {
       email: "orders@toytale.pk",
       whatsappNumber: "923001234567",
       freeShippingThreshold: 6000,
+      // an old admin page that still sends a bank account: it is ignored, not stored
       bank: { bankName: "Meezan Bank", accountTitle: "ToyTale Pvt Ltd", accountNumber: "0123-4567890", iban: "PK36MEZN0001230123456789" },
       hiddenCategories: ["board-games"],
     });
@@ -212,7 +213,8 @@ describe("store settings", () => {
     assert.equal(res.json.settings.delivery.length, 2, "untouched settings are kept");
 
     const stored = await readDoc("settings/store");
-    assert.equal(stored.bank.bankName, "Meezan Bank");
+    assert.equal(stored.email, "orders@toytale.pk");
+    assert.equal("bank" in stored, false, "no bank account is kept");
     assert.deepEqual(stored.hiddenCategories, ["board-games"]);
 
     assert.equal((await admin.put("/api/admin/settings", { email: "not an email" })).status, 422);
@@ -265,11 +267,10 @@ describe("what the settings change across the shop", () => {
     assert.equal((await page("/category/board-games")).status, 200);
   });
 
-  test("bank transfer stays hidden while the bank details are still the samples", async () => {
-    await admin.put("/api/admin/settings", { bank: { bankName: "Your bank name", accountTitle: "ToyTale (sample)", accountNumber: "0000-0000000-00", iban: "PK00 XXXX 0000 0000 0000 0000" } });
-    assert.doesNotMatch((await page("/shipping")).text, /Bank transfer(<!-- -->)?:/);
-    await admin.put("/api/admin/settings", { bank: { bankName: "Meezan Bank", accountTitle: "ToyTale Pvt Ltd", accountNumber: "0123-4567890", iban: "PK36MEZN0001230123456789" } });
-    assert.match((await page("/shipping")).text, /Bank transfer(<!-- -->)?:/);
+  test("the shipping page offers cash on delivery and nothing else", async () => {
+    const text = (await page("/shipping")).text;
+    assert.match(text, /Cash on delivery(<!-- -->)?:(<\/strong>)?/);
+    assert.doesNotMatch(text, /Bank transfer/i);
   });
 });
 

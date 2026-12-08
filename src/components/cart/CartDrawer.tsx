@@ -3,9 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { Gift, X } from "lucide-react";
-import { useBackendLive } from "@/components/backend/BackendProvider";
 import { useSettings } from "@/components/backend/CatalogProvider";
-import { bankTransferEnabled } from "@/data/settings";
 import { trapFocus } from "@/lib/focus";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 import { formatPKR } from "@/lib/format";
@@ -49,7 +47,6 @@ export function CartDrawer() {
   const setGiftNote = useCartStore((s) => s.setGiftNote);
   const totals = useCartPricing();
   const settings = useSettings();
-  const live = useBackendLive();
   const catalog = useLiveCatalog();
   const sheet = useMediaQuery("(max-width: 639px)");
   const panelRef = useRef<HTMLElement>(null);
@@ -237,7 +234,7 @@ export function CartDrawer() {
                   </TLink>
                 </div>
                 <p className="mt-4 text-center text-xs leading-relaxed text-ink-soft">
-                  {bankTransferEnabled(settings, live) ? "Pay by cash on delivery or bank transfer." : "Pay by cash on delivery."} Delivery across Pakistan{settings.freeShippingThreshold ? `, free over ${formatPKR(settings.freeShippingThreshold)}` : ""}.
+                  Pay by cash on delivery. Delivery across Pakistan{settings.freeShippingThreshold ? `, free over ${formatPKR(settings.freeShippingThreshold)}` : ""}.
                 </p>
               </div>
             )}

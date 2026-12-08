@@ -1,6 +1,6 @@
 import { expandTokens } from "@/lib/richtext";
 import { PAYMENT_METHODS } from "./store";
-import { bankTransferEnabled, publicEmail, standardDelivery, type StoreSettings } from "./settings";
+import { publicEmail, standardDelivery, type StoreSettings } from "./settings";
 
 /**
  * The words on the pages a shop owner changes: the home page opening, the FAQ, the policy pages, the footer links and
@@ -111,8 +111,7 @@ const sentenceList = (items: string[], word: "and" | "or" = "and") => (items.len
 export function contentTokens(s: StoreSettings, live: boolean): Record<string, string> {
   const std = standardDelivery(s);
   const exp = s.delivery.find((d) => d.id === "express");
-  const methods = PAYMENT_METHODS.filter((m) => m.id !== "bank-transfer" || bankTransferEnabled(s, live));
-  const bank = bankTransferEnabled(s, live);
+  const methods = PAYMENT_METHODS;
   // a live shop that still has the placeholder address shows none; the sentences that name it then point to the contact page
   const email = publicEmail(s, live);
   const freeOver = s.freeShippingThreshold > 0 ? rs(s.freeShippingThreshold) : "";
@@ -144,15 +143,10 @@ export function contentTokens(s: StoreSettings, live: boolean): Record<string, s
     paymentNames: sentenceList(methods.map((m) => m.label.toLowerCase())),
     paymentNamesOr: sentenceList(methods.map((m) => m.label.toLowerCase()), "or"),
     paymentList: methods.map((m) => `- **${m.label}:** ${m.blurb} ${m.detail}`).join("\n"),
-    bankTransferHow: bank
-      ? "Choose “Bank transfer” at checkout. You will see our account details and your order number to use as the reference. We confirm and pack the order once the transfer is received."
-      : "",
-    // a refund sentence about bank-transfer orders only makes sense while the shop takes them
-    bankRefundNote: bank ? " Bank transfer orders are refunded to the account the payment came from." : "",
   };
 }
 
-/** The FAQ as visitors see it: placeholders filled in, and any question whose answer came out empty (a payment method the shop does not offer) left out. */
+/** The FAQ as visitors see it: placeholders filled in, and any question whose answer came out empty (a placeholder that no longer exists, or an email that is not set) left out. */
 export function fillFaq(groups: FaqGroup[], tokens: Record<string, string>): FaqGroup[] {
   return groups
     .map((g) => ({
@@ -179,7 +173,7 @@ export const TOKEN_HELP: { name: string; label: string }[] = [
   { name: "expressDays", label: "How long express delivery takes" },
   { name: "expressCities", label: "Cities with express delivery" },
   { name: "deliveryList", label: "The delivery options as a bulleted list" },
-  { name: "paymentNames", label: "The payment methods, in a sentence (cash on delivery and bank transfer)" },
-  { name: "paymentNamesOr", label: "The payment methods with “or” (cash on delivery or bank transfer)" },
-  { name: "paymentList", label: "The payment methods as a bulleted list" },
+  { name: "paymentNames", label: "How customers pay, in a sentence (cash on delivery)" },
+  { name: "paymentNamesOr", label: "How customers pay, for a sentence with “or” (cash on delivery)" },
+  { name: "paymentList", label: "How customers pay, as a bulleted list" },
 ];

@@ -10,7 +10,7 @@ import { formatDate, formatPKR } from "@/lib/format";
 import { isCancellable, paymentMethodLabel, type Order } from "@/lib/commerce/orders";
 import { orderService } from "@/lib/services";
 import { Notice } from "@/components/ui/Form";
-import { AddressBlock, BankDetails, OrderItems, OrderMeta, OrderTimeline, OrderTotals, WhatsAppReceiptLink } from "./OrderParts";
+import { AddressBlock, OrderItems, OrderMeta, OrderTimeline, OrderTotals } from "./OrderParts";
 
 /** Everything about one order: progress, items, totals, addresses, payment and (while allowed) cancellation. */
 /** `titleAsHeading` makes the order number the page's top-level heading, for pages that have no title of their own. */
@@ -67,19 +67,12 @@ export function OrderDetail({ order, allowCancel = true, contact, onChange, titl
             <span className="block font-semibold">{order.delivery.label}</span>
             {order.delivery.eta}
             <span className="mt-2 block font-semibold">{paymentMethodLabel(order.paymentMethod)}</span>
-            {order.paymentMethod === "cod" ? `Pay ${formatPKR(order.total)} in cash on delivery.` : order.paymentStatus === "paid" ? "Payment received." : "Waiting for your transfer."}
+            {order.paymentStatus === "paid" ? "Paid in cash." : order.paymentStatus === "refunded" ? "Refunded." : order.status === "cancelled" ? "Nothing is due." : `Pay ${formatPKR(order.total)} in cash on delivery.`}
           </p>
           {order.giftNote && <p className="mt-3 rounded-xl bg-mustard/25 px-4 py-3 text-sm">Gift note: “{order.giftNote}”</p>}
           {order.notes && <p className="mt-3 text-sm text-ink-soft">Your note: {order.notes}</p>}
         </div>
       </div>
-
-      {order.paymentMethod === "bank-transfer" && order.paymentStatus === "awaiting-transfer" && order.status !== "cancelled" && (
-        <div className="space-y-4">
-          <BankDetails reference={order.number} amount={order.total} />
-          <WhatsAppReceiptLink orderNumber={order.number} />
-        </div>
-      )}
 
       {order.status === "cancelled" ? (
         <Notice tone="info">This order was cancelled. {order.paymentStatus === "refunded" ? "The payment has been marked as refunded." : order.paymentStatus === "paid" ? "We have your payment and will refund it. Please contact us if you have any questions." : "Nothing is due."}</Notice>

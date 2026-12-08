@@ -1,7 +1,6 @@
 import { Check, Package, Sparkles, Wrench } from "lucide-react";
 import { PURPOSES, SKILLS, type ProductDetail } from "@/data/catalog";
-import { bankTransferEnabled, standardDelivery } from "@/data/settings";
-import { isBackendConfigured } from "@/server/firebase/config";
+import { standardDelivery } from "@/data/settings";
 import { getSettings } from "@/server/settings";
 import { Accordion } from "@/components/ui/Accordion";
 import { TLink } from "@/components/shell/Transition";
@@ -13,7 +12,6 @@ import { TLink } from "@/components/shell/Transition";
 export async function ProductDetails({ product }: { product: Pick<ProductDetail, "description" | "highlights" | "box" | "specs" | "care" | "skills" | "purposes" | "ageLabel"> }) {
   const settings = await getSettings();
   const express = settings.delivery.find((d) => d.id === "express");
-  const bank = bankTransferEnabled(settings, isBackendConfigured());
   const skills = product.skills.map((id) => SKILLS.find((s) => s.id === id)?.label).filter(Boolean);
   const purposes = product.purposes.map((id) => PURPOSES.find((s) => s.id === id)?.label).filter(Boolean);
   return (
@@ -84,7 +82,7 @@ export async function ProductDetails({ product }: { product: Pick<ProductDetail,
           <div className="mt-10">
             <Accordion title="Delivery &amp; payment" defaultOpen>
               <p>
-                We deliver across Pakistan in {standardDelivery(settings).eta}{express ? `, with express delivery in ${settings.expressCities.length ? "major cities" : "selected cities"}` : ""}. {settings.freeShippingThreshold > 0 ? `Delivery is free over Rs ${settings.freeShippingThreshold.toLocaleString("en-PK")}. ` : ""}Pay by cash on delivery{bank ? " or by bank transfer" : ""}.{" "}
+                We deliver across Pakistan in {standardDelivery(settings).eta}{express ? `, with express delivery in ${settings.expressCities.length ? "major cities" : "selected cities"}` : ""}. {settings.freeShippingThreshold > 0 ? `Delivery is free over Rs ${settings.freeShippingThreshold.toLocaleString("en-PK")}. ` : ""}Pay by cash on delivery.{" "}
                 <TLink href="/shipping" className="font-bold underline underline-offset-4">
                   Delivery details
                 </TLink>

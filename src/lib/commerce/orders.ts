@@ -1,4 +1,4 @@
-import type { DeliveryId, PaymentMethodId } from "@/data/store";
+import { PAYMENT_METHODS, type DeliveryId, type PaymentMethodId } from "@/data/store";
 import type { ProductSummary } from "@/data/catalog";
 import { COUPONS } from "@/data/coupons";
 import { DEFAULT_SETTINGS, standardDelivery, type StoreSettings } from "@/data/settings";
@@ -15,9 +15,9 @@ export const ORDER_STATUSES = [
 export type FlowStatus = (typeof ORDER_STATUSES)[number]["id"];
 export type OrderStatus = FlowStatus | "cancelled";
 
+/** Cash on delivery: an order is "unpaid" until the courier hands the cash over, and "refunded" if money goes back after a return. */
 export const PAYMENT_STATUSES = [
   { id: "unpaid", label: "Unpaid" },
-  { id: "awaiting-transfer", label: "Awaiting transfer" },
   { id: "paid", label: "Paid" },
   { id: "refunded", label: "Refunded" },
 ] as const;
@@ -25,7 +25,7 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]["id"];
 
 export const statusLabel = (s: OrderStatus) => (s === "cancelled" ? "Cancelled" : ORDER_STATUSES.find((x) => x.id === s)?.label ?? s);
 export const paymentLabel = (s: PaymentStatus) => PAYMENT_STATUSES.find((x) => x.id === s)?.label ?? s;
-export const paymentMethodLabel = (m: PaymentMethodId) => (m === "cod" ? "Cash on delivery" : "Bank transfer");
+export const paymentMethodLabel = (method: PaymentMethodId) => PAYMENT_METHODS.find((m) => m.id === method)?.label ?? "Cash on delivery";
 
 export interface Address {
   fullName: string;
@@ -84,9 +84,8 @@ export const isCancellable = (o: Pick<Order, "status">) => o.status === "pending
 
 export const formatOrderNumber = (n: number) => `TT-${n}`;
 
-export function initialPaymentStatus(method: PaymentMethodId): PaymentStatus {
-  return method === "cod" ? "unpaid" : "awaiting-transfer";
-}
+/** Every order is cash on delivery, so it starts unpaid and becomes paid when the courier collects the cash. */
+export const initialPaymentStatus = (): PaymentStatus => "unpaid";
 
 /* ------------------------------------------------------------------------ */
 /*  Sample orders so the admin dashboard has something to show.             */
@@ -123,7 +122,7 @@ export function seedOrders(products: ProductSummary[], now = Date.UTC(2026, 11, 
     }
     const lines = picked.map((p, k) => priceLine(p, undefined, 1 + (rnd(i + k + 17) > 0.8 ? 1 : 0)));
     const withCoupon = rnd(i + 19) > 0.78;
-    const method: PaymentMethodId = rnd(i + 23) > 0.7 ? "bank-transfer" : "cod";
+    const method: PaymentMethodId = "cod";
     const delivery: DeliveryId = rnd(i + 29) > 0.85 ? "express" : "standard";
     const totals = computeTotals(lines, { couponCode: withCoupon ? "WELCOME10" : null, coupons: COUPONS, delivery, city, settings });
     const option = settings.delivery.find((d) => d.id === (totals.expressAvailable ? delivery : "standard")) ?? standardDelivery(settings);
@@ -136,10 +135,8 @@ export function seedOrders(products: ProductSummary[], now = Date.UTC(2026, 11, 
     else if (daysAgo > 1) status = "confirmed";
     else status = "pending";
 
-    let payment: PaymentStatus;
-    if (status === "cancelled") payment = method === "bank-transfer" && rnd(i + 37) > 0.5 ? "refunded" : "unpaid";
-    else if (method === "cod") payment = status === "delivered" ? "paid" : "unpaid";
-    else payment = status === "pending" ? "awaiting-transfer" : "paid";
+    // cash on delivery: nothing is paid until the parcel is delivered, and a cancelled order never took any money
+    const payment: PaymentStatus = status === "delivered" ? "paid" : "unpaid";
 
     const phone = `03${(10 + (i % 5) * 10)}-${String(1000000 + i * 7919).slice(0, 7)}`;
     const address: Address = { fullName: `${first} ${last}`, phone, line1: `House ${10 + i * 3}, Street ${1 + (i % 9)}`, city, province };

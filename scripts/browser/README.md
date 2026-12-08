@@ -44,7 +44,7 @@ Each of these starts by **wiping the emulators' Auth and Firestore data** and bu
 
 | Script | What it checks |
 | --- | --- |
-| `flow1.cjs` | product → cart → coupon → checkout (bank transfer) → track → register → orders → cancel → wishlist |
+| `flow1.cjs` | product → cart → coupon → checkout (cash on delivery) → track → register → orders → cancel → wishlist |
 | `flow2.cjs` | the demo admin: overview, orders, add/edit products, inventory, coupons, reviews, hide a category, reset |
 | `flow3.cjs` | search autocomplete, filters and sorting via the URL, load more, compare, Quick Look, cart drawer, mobile filter sheet, mobile menu, sticky buy bar |
 | `feel.cjs` | smooth scroll, custom cursor, header hide/show, menu overlay, page-turn curtain |

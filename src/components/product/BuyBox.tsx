@@ -4,9 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Check, Minus, Plus, RotateCcw, ShieldCheck, Truck, Wallet } from "lucide-react";
 import type { ProductSummary } from "@/data/catalog";
-import { useBackendLive } from "@/components/backend/BackendProvider";
 import { useSettings } from "@/components/backend/CatalogProvider";
-import { bankTransferEnabled, standardDelivery } from "@/data/settings";
+import { standardDelivery } from "@/data/settings";
 import { cn } from "@/lib/cn";
 import { MAX_QTY } from "@/lib/commerce/pricing";
 import { formatPKR } from "@/lib/format";
@@ -107,7 +106,6 @@ export function BuyBox({
 }) {
   const router = useRouter();
   const settings = useSettings();
-  const live = useBackendLive();
   const [qty, setQty] = useState(1);
   const option = product.variants?.options.find((o) => o.id === variantId);
   const available = option?.stock !== undefined ? Math.min(option.stock, product.stock) : product.stock;
@@ -164,7 +162,7 @@ export function BuyBox({
         <li className="flex items-start gap-3">
           <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-sage-deep" />
           <span>
-            <strong className="font-display font-bold">Pay your way.</strong> Cash on delivery{bankTransferEnabled(settings, live) ? " or bank transfer" : ""}.
+            <strong className="font-display font-bold">Pay on delivery.</strong> Cash when your parcel arrives.
           </span>
         </li>
         <li className="flex items-start gap-3">

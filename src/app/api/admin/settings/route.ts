@@ -6,7 +6,7 @@ import type { StoreSettings } from "@/data/settings";
 
 export const GET = adminHandle(async () => ok({ settings: await getSettings() }));
 
-/** Change any of the shop's settings (contact, bank, delivery, which categories are switched off). */
+/** Change any of the shop's settings (contact, delivery, which categories are switched off). */
 export const PUT = adminHandle(async (req) => {
   const change = (await readBody(req, settingsPatchSchema)) as Partial<StoreSettings>;
   const settings = await saveSettings(change);

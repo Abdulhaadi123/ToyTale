@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { SOCIAL_LABELS } from "@/data/brand";
-import { DEFAULT_SETTINGS, SOCIAL_IDS, isSampleBank, isSampleEmail, type SocialProfiles, type StoreSettings } from "@/data/settings";
+import { DEFAULT_SETTINGS, SOCIAL_IDS, isSampleEmail, type SocialProfiles, type StoreSettings } from "@/data/settings";
 import { adminApi, useAdminResource } from "@/lib/admin/liveApi";
 import { CheckField, Field, Notice, PrimaryButton } from "@/components/ui/Form";
 import { AdminPage, Card, Dialog, SmallButton } from "../ui";
@@ -23,10 +23,6 @@ interface FormState {
   expressEta: string;
   expressFee: string;
   expressCities: string;
-  bankName: string;
-  accountTitle: string;
-  accountNumber: string;
-  iban: string;
   social: SocialProfiles;
   policiesReviewed: boolean;
 }
@@ -41,7 +37,6 @@ function toState(s: StoreSettings): FormState {
     standardLabel: std.label, standardEta: std.eta, standardFee: String(std.fee),
     expressOn: !!exp, expressLabel: (exp ?? defExp).label, expressEta: (exp ?? defExp).eta, expressFee: String((exp ?? defExp).fee),
     expressCities: s.expressCities.join(", "),
-    bankName: s.bank.bankName, accountTitle: s.bank.accountTitle, accountNumber: s.bank.accountNumber, iban: s.bank.iban,
     social: { ...DEFAULT_SETTINGS.social, ...s.social },
     policiesReviewed: s.policiesReviewed,
   };
@@ -84,14 +79,13 @@ function build(f: FormState, current: StoreSettings): { errors: Record<string, s
       freeShippingThreshold: Number(f.freeShippingThreshold),
       delivery,
       expressCities: f.expressCities.split(",").map((c) => c.trim()).filter(Boolean),
-      bank: { bankName: f.bankName.trim(), accountTitle: f.accountTitle.trim(), accountNumber: f.accountNumber.trim(), iban: f.iban.trim() },
       social: Object.fromEntries(SOCIAL_IDS.map((id) => [id, f.social[id].trim()])) as SocialProfiles,
       policiesReviewed: f.policiesReviewed,
     },
   };
 }
 
-/** The shop's contact details, delivery prices, return window and bank account: saved to Firestore, live across the whole shop. */
+/** The shop's contact details, delivery prices and return window: saved to Firestore, live across the whole shop. */
 export function LiveSettings() {
   const load = useCallback(() => adminApi.settings(), []);
   const { state, reload } = useAdminResource(load);
@@ -147,17 +141,13 @@ function SettingsForm({ initial }: { initial: StoreSettings }) {
     setRemoved(res.data.removed.products ? `Done. The made-up ratings were taken off ${res.data.removed.products} toys, and the sample reviews and testimonials are gone.` : "Done. The sample reviews and testimonials are gone.");
   };
 
-  const sampleBank = isSampleBank({ bankName: f.bankName, accountTitle: f.accountTitle, accountNumber: f.accountNumber, iban: f.iban });
   const sampleEmail = isSampleEmail(f.email);
 
   return (
-    <AdminPage title="Store settings" intro="Your contact details, delivery prices, return window and bank account. Saving changes the whole shop straight away: the footer, cart, checkout, product pages, policies and FAQ.">
+    <AdminPage title="Store settings" intro="Your contact details, delivery prices and return window. Saving changes the whole shop straight away: the footer, cart, checkout, product pages, policies and FAQ.">
       <form onSubmit={submit} noValidate className="grid gap-6">
-        {(sampleEmail || sampleBank) && (
-          <Notice tone="warning">
-            Some details are still the sample ones that come with the site{sampleEmail ? ": the contact email" : ""}{sampleEmail && sampleBank ? " and" : ""}{sampleBank ? `${sampleEmail ? "" : ":"} the bank account` : ""}. Replace them before you take real orders.
-            {sampleBank && " Until you do, bank transfer is hidden at checkout."}
-          </Notice>
+        {sampleEmail && (
+          <Notice tone="warning">The contact email is still the sample one that comes with the site. Replace it before you take real orders.</Notice>
         )}
 
         <Card title="Shop details">
@@ -215,16 +205,6 @@ function SettingsForm({ initial }: { initial: StoreSettings }) {
             label="I have read the shipping, returns, privacy and terms pages and adjusted them to my business"
             hint="Until you tick this, those pages show a small “sample policy” notice to your customers. The pages are written from your settings, but they are standard text, so please have them checked."
           />
-        </Card>
-
-        <Card title="Bank transfer">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Bank name" value={f.bankName} onChange={(e) => set({ bankName: e.target.value })} error={errors["bank.bankName"]} />
-            <Field label="Account title" value={f.accountTitle} onChange={(e) => set({ accountTitle: e.target.value })} error={errors["bank.accountTitle"]} />
-            <Field label="Account number" value={f.accountNumber} onChange={(e) => set({ accountNumber: e.target.value })} error={errors["bank.accountNumber"]} />
-            <Field label="IBAN" value={f.iban} onChange={(e) => set({ iban: e.target.value })} error={errors["bank.iban"]} />
-          </div>
-          <p className="mt-4 text-sm text-ink-soft">Customers who pay by bank transfer see these details on the order page. Double-check them: money goes straight to this account.</p>
         </Card>
 
         {formError && <Notice tone="error">{formError}</Notice>}

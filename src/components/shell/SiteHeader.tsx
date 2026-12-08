@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, Menu as MenuIcon, Search, User, X } from "lucide-react";
+import { Heart, LayoutDashboard, Menu as MenuIcon, Search, User, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { formatPKR } from "@/lib/format";
 import { useCartPricing } from "@/lib/commerce/live";
@@ -52,7 +53,7 @@ export function SiteHeader() {
   const setDrawerOpen = useCartStore((s) => s.setDrawerOpen);
   const totals = useCartPricing();
   const wishCount = useWishlistStore((s) => s.ids.length);
-  const { ready: accountReady, profile } = useAccount();
+  const { ready: accountReady, profile, session, live } = useAccount();
 
   // Slide away while reading downward, come back on any upward scroll.
   useEffect(() => {
@@ -84,6 +85,8 @@ export function SiteHeader() {
   }, [pathname, setSearchOpen]);
 
   const loggedIn = accountReady && !!profile;
+  // the shop owner has one place to go, the admin panel; the customer account pages are not for them
+  const isAdmin = accountReady && live && session?.role === "admin";
   const count = hydrated ? totals.itemCount : 0;
   const onCartPage = pathname === "/cart";
 
@@ -113,6 +116,14 @@ export function SiteHeader() {
         </TLink>
 
         <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 lg:flex">
+          <TLink
+            href="/"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className={cn("inline-flex h-10 items-center rounded-full px-3.5 font-display text-[0.92rem] font-bold transition-colors hover:bg-ink/6", pathname === "/" && "bg-ink/6")}
+            data-cursor="Home"
+          >
+            Home
+          </TLink>
           <MegaMenu />
           <TLink href="/shop" className="inline-flex h-10 items-center rounded-full px-3.5 font-display text-[0.92rem] font-bold transition-colors hover:bg-ink/6" data-cursor="Shop">
             Shop all
@@ -135,13 +146,22 @@ export function SiteHeader() {
             {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
           </button>
 
-          <IconLink href={loggedIn ? "/account" : "/login"} label={loggedIn ? `Your account, ${profile?.name}` : "Log in or create an account"} className="max-sm:hidden">
-            {loggedIn && profile ? (
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-ink font-display text-sm font-extrabold text-bone">{profile.name.trim()[0]?.toUpperCase()}</span>
-            ) : (
-              <User className="h-5 w-5" />
-            )}
-          </IconLink>
+          {isAdmin ? (
+            // a plain link: the admin panel is outside the shop's page-turn
+            <Link href="/admin" aria-label="Admin panel" title="Admin panel" className="relative grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-ink/8 max-sm:hidden">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-mustard text-ink">
+                <LayoutDashboard className="h-4 w-4" />
+              </span>
+            </Link>
+          ) : (
+            <IconLink href={loggedIn ? "/account" : "/login"} label={loggedIn ? `Your account, ${profile?.name}` : "Log in or create an account"} className="max-sm:hidden">
+              {loggedIn && profile ? (
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-ink font-display text-sm font-extrabold text-bone">{profile.name.trim()[0]?.toUpperCase()}</span>
+              ) : (
+                <User className="h-5 w-5" />
+              )}
+            </IconLink>
+          )}
 
           <IconLink href="/wishlist" label={`Wishlist, ${hydrated ? wishCount : 0} saved`} count={hydrated ? wishCount : 0} className="max-sm:hidden">
             <Heart className="h-5 w-5" />

@@ -29,7 +29,8 @@ export function Overview() {
       count: orders.length,
       aov: live.length ? revenue / live.length : 0,
       toProcess: orders.filter((o) => o.status === "pending" || o.status === "confirmed").length,
-      awaiting: orders.filter((o) => o.paymentStatus === "awaiting-transfer" && o.status !== "cancelled").length,
+      // cash on delivery: what the couriers still have to collect for orders that are not cancelled and not paid yet
+      toCollect: orders.filter((o) => o.paymentStatus === "unpaid" && o.status !== "cancelled").reduce((sum, o) => sum + o.total, 0),
       daily: dailyRevenue(orders, 30),
       status: statusCounts(orders),
       payment: paymentCounts(orders),
@@ -47,7 +48,7 @@ export function Overview() {
         <li><StatTile label="Revenue" value={formatPKR(m.revenue)} hint="Excludes cancelled orders" /></li>
         <li><StatTile label="Orders" value={m.count} hint={`${formatPKR(m.aov)} average`} /></li>
         <li><StatTile label="To process" value={m.toProcess} hint="Placed or confirmed" tone={m.toProcess > 6 ? "warn" : undefined} /></li>
-        <li><StatTile label="Awaiting transfer" value={m.awaiting} hint="Bank transfer, unpaid" /></li>
+        <li><StatTile label="Cash to collect" value={formatPKR(m.toCollect)} hint="Open orders, pay on delivery" /></li>
         <li className="col-span-2 xl:col-span-1"><StatTile label="Low stock" value={low.length} hint={`${LOW} or fewer left`} tone={low.length ? "warn" : undefined} /></li>
       </ul>
 

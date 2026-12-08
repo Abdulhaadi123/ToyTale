@@ -12,6 +12,7 @@ export const MENU_LINKS = [
 ] as const;
 
 export const QUICK_LINKS = [
+  { href: "/", label: "Home" },
   { href: "/track-order", label: "Track an order" },
   { href: "/wishlist", label: "Wishlist" },
   { href: "/account", label: "My account" },

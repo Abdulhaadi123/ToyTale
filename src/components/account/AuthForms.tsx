@@ -107,7 +107,8 @@ export function LoginForm() {
       setBusy(false);
       if (!res.ok) return setErrors({ ...(res.fields ?? {}), form: res.error });
       useSessionStore.getState().setSession(res.data.user, res.data.profile);
-      return router.push(next);
+      // the shop owner lands in the admin panel, never in the customer account pages
+      return router.push(res.data.user.role === "admin" && !next.startsWith("/admin") ? "/admin" : next);
     }
     await new Promise((r) => setTimeout(r, 500));
     const res = login(email);

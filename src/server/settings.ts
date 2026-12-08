@@ -39,7 +39,6 @@ export const settingsSchema = z.object({
   hours: text(80).min(2),
   freeShippingThreshold: money,
   returnWindowDays: z.number().int().min(0).max(90),
-  bank: z.object({ bankName: text(80), accountTitle: text(80), accountNumber: text(60), iban: text(60) }),
   delivery: z
     .array(
       z.object({

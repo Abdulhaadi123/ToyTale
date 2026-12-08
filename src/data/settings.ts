@@ -1,7 +1,7 @@
 import { DEFAULT_DELIVERY, DEFAULT_EXPRESS_CITIES, DEFAULT_STORE, type DeliveryOption } from "./store";
 
 /**
- * The shop's own details: contact, bank account, delivery prices and the free-delivery limit. They live in Firestore
+ * The shop's own details: contact, delivery prices and the free-delivery limit. They live in Firestore
  * (`settings/store`) and are edited in the admin under "Store settings". The values in src/data/store.ts are only the
  * starting point used until the shop saves its own.
  */
@@ -19,7 +19,6 @@ export interface StoreSettings {
   /** standard delivery is free from this order total */
   freeShippingThreshold: number;
   returnWindowDays: number;
-  bank: { bankName: string; accountTitle: string; accountNumber: string; iban: string };
   delivery: DeliveryOption[];
   expressCities: string[];
   /** the shop's own pages on social networks (full https:// addresses). Empty ones are not shown. */
@@ -39,7 +38,6 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   hours: DEFAULT_STORE.hours,
   freeShippingThreshold: DEFAULT_STORE.freeShippingThreshold,
   returnWindowDays: DEFAULT_STORE.returnWindowDays,
-  bank: { ...DEFAULT_STORE.bank },
   delivery: DEFAULT_DELIVERY.map((d) => ({ ...d })),
   expressCities: [...DEFAULT_EXPRESS_CITIES],
   social: { ...NO_SOCIAL },
@@ -48,32 +46,26 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   policiesReviewed: false,
 };
 
-/** Saved settings over the defaults, so a missing field never breaks a page. */
-export function mergeSettings(saved: Partial<StoreSettings> | null | undefined): StoreSettings {
+/**
+ * Saved settings over the defaults, so a missing field never breaks a page. A shop saved before cash on delivery became the
+ * only way to pay still has a `bank` field in its stored settings; it is dropped here so it never reaches a page.
+ */
+export function mergeSettings(saved: (Partial<StoreSettings> & { bank?: unknown }) | null | undefined): StoreSettings {
   if (!saved) return DEFAULT_SETTINGS;
-  const delivery = Array.isArray(saved.delivery) && saved.delivery.length ? saved.delivery : DEFAULT_SETTINGS.delivery;
+  const current: Partial<StoreSettings> & { bank?: unknown } = { ...saved };
+  delete current.bank;
+  const delivery = Array.isArray(current.delivery) && current.delivery.length ? current.delivery : DEFAULT_SETTINGS.delivery;
   return {
     ...DEFAULT_SETTINGS,
-    ...saved,
-    bank: { ...DEFAULT_SETTINGS.bank, ...(saved.bank ?? {}) },
+    ...current,
     delivery,
-    expressCities: Array.isArray(saved.expressCities) ? saved.expressCities : DEFAULT_SETTINGS.expressCities,
-    social: { ...NO_SOCIAL, ...(saved.social ?? {}) },
-    hiddenCategories: Array.isArray(saved.hiddenCategories) ? saved.hiddenCategories : [],
-    sampleContent: typeof saved.sampleContent === "boolean" ? saved.sampleContent : DEFAULT_SETTINGS.sampleContent,
-    policiesReviewed: saved.policiesReviewed === true,
+    expressCities: Array.isArray(current.expressCities) ? current.expressCities : DEFAULT_SETTINGS.expressCities,
+    social: { ...NO_SOCIAL, ...(current.social ?? {}) },
+    hiddenCategories: Array.isArray(current.hiddenCategories) ? current.hiddenCategories : [],
+    sampleContent: typeof current.sampleContent === "boolean" ? current.sampleContent : DEFAULT_SETTINGS.sampleContent,
+    policiesReviewed: current.policiesReviewed === true,
   };
 }
-
-/** True while the bank details are still the placeholders that ship with the starter shop. */
-export const isSampleBank = (bank: StoreSettings["bank"]): boolean =>
-  bank.accountNumber === DEFAULT_SETTINGS.bank.accountNumber && bank.iban === DEFAULT_SETTINGS.bank.iban;
-
-/**
- * Bank transfer is offered when the shop has entered its real account. A live shop that still has the sample details
- * hides it (so nobody is shown a made-up account); the demo shop keeps it so the whole flow can be tried.
- */
-export const bankTransferEnabled = (settings: StoreSettings, live: boolean): boolean => !live || !isSampleBank(settings.bank);
 
 /** True while the contact email is still the placeholder address that ships with the starter shop. */
 export const isSampleEmail = (email: string): boolean => email.trim().toLowerCase() === DEFAULT_SETTINGS.email;

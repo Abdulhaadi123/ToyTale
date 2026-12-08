@@ -58,7 +58,7 @@ export const useOrdersStore = create<OrdersState>()(
           number: formatOrderNumber(number),
           createdAt: now,
           status: "pending",
-          paymentStatus: initialPaymentStatus(draft.paymentMethod),
+          paymentStatus: initialPaymentStatus(),
           timeline: [{ status: "pending", at: now }],
           source: "storefront",
         };
@@ -74,7 +74,8 @@ export const useOrdersStore = create<OrdersState>()(
             if (o.id !== id) return o;
             const at = new Date().toISOString();
             let paymentStatus = o.paymentStatus;
-            if (status === "delivered" && o.paymentMethod === "cod") paymentStatus = "paid";
+            // cash on delivery: the money is collected when the parcel is handed over
+            if (status === "delivered") paymentStatus = "paid";
             if (status === "cancelled" && o.paymentStatus === "paid") paymentStatus = "refunded";
             return { ...o, status, paymentStatus, timeline: [...o.timeline, { status, at, note }] };
           }),
@@ -85,6 +86,7 @@ export const useOrdersStore = create<OrdersState>()(
       setPayment: (id, paymentStatus) =>
         set((s) => ({ orders: s.orders.map((o) => (o.id === id ? { ...o, paymentStatus } : o)) })),
     }),
-    { name: "toytale-orders-v1", version: 1 }
+    // v2: the sample orders of v1 included bank-transfer ones, which no longer exist
+    { name: "toytale-orders-v2", version: 1 }
   )
 );

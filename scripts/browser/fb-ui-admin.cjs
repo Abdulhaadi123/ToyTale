@@ -130,13 +130,10 @@ async function createAdmin() {
 
   // --- settings
   await page.goto(BASE + "/admin/settings", { waitUntil: "load" }); await page.waitForTimeout(2500);
-  ok("the sample-details warning is shown", (await page.getByText(/still the sample ones/).count()) > 0);
+  ok("the sample-email warning is shown", (await page.getByText(/still the sample one that comes with the site/).count()) > 0);
+  ok("the settings have no bank account", (await page.getByText(/Bank name|IBAN/).count()) === 0);
   await main().getByLabel("Contact email").fill("hello@ui-test-shop.pk");
   await main().getByLabel("Free standard delivery from (Rs)").fill("9000");
-  await main().getByLabel("Bank name").fill("Meezan Bank");
-  await main().getByLabel("Account title").fill("ToyTale Pvt Ltd");
-  await main().getByLabel("Account number").fill("0123-4567890");
-  await main().getByLabel("IBAN").fill("PK36MEZN0001230123456789");
   await main().getByRole("button", { name: "Save settings" }).click();
   await page.waitForSelector("text=/Saved\\./", { timeout: 15000 });
   await page.screenshot({ path: `${shots}/fb-admin-settings.png` });

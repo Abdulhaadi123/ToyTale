@@ -1,7 +1,5 @@
-import { Banknote, Landmark, RotateCcw, Truck } from "lucide-react";
-import { bankTransferEnabled } from "@/data/settings";
+import { Banknote, RotateCcw, Truck } from "lucide-react";
 import { formatPKR } from "@/lib/format";
-import { isBackendConfigured } from "@/server/firebase/config";
 import { getSettings } from "@/server/settings";
 
 export async function TrustBar() {
@@ -9,7 +7,6 @@ export async function TrustBar() {
   const ITEMS = [
     { icon: Truck, title: "Delivery across Pakistan", text: settings.freeShippingThreshold > 0 ? `Free over ${formatPKR(settings.freeShippingThreshold)}` : "Right to your door" },
     { icon: Banknote, title: "Cash on delivery", text: "Pay when the parcel arrives" },
-    ...(bankTransferEnabled(settings, isBackendConfigured()) ? [{ icon: Landmark, title: "Bank transfer", text: "Easy and clearly explained" }] : []),
     { icon: RotateCcw, title: `${settings.returnWindowDays}-day returns`, text: "On unused toys in their box" },
   ];
   return (

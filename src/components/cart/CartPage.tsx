@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { ArrowRight, Gift, Lock, ShoppingBag, Trash2 } from "lucide-react";
 import { useBackendLive } from "@/components/backend/BackendProvider";
 import { useCatalog, useSettings } from "@/components/backend/CatalogProvider";
-import { bankTransferEnabled } from "@/data/settings";
 import { relatedProducts } from "@/lib/commerce/related";
 import { useCartPricing } from "@/lib/commerce/live";
 import { cn } from "@/lib/cn";
@@ -138,7 +137,7 @@ export function CartPage() {
               <Lock className="h-4 w-4" /> Go to checkout
             </TLink>
             <ul className="mt-6 space-y-2 text-sm text-ink-soft">
-              <li>{bankTransferEnabled(settings, live) ? "Pay by cash on delivery or bank transfer." : "Pay by cash on delivery."}</li>
+              <li>Pay by cash on delivery.</li>
               <li>{settings.returnWindowDays}-day returns on unused toys in their box.</li>
               {!live && <li>Nothing is charged in this demo store.</li>}
             </ul>

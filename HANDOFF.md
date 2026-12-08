@@ -59,8 +59,7 @@ written in this repository; keep it that way.
 
 ## 1. Status at a glance
 
-ToyTale is an online toy shop for Pakistan (prices in PKR, cash on delivery; bank transfer appears only once real bank details are
-saved). The website is finished and tested for everything agreed so far **except** online card/wallet payment, customer emails and the
+ToyTale is an online toy shop for Pakistan (prices in PKR; cash on delivery is the only way to pay). The website is finished and tested for everything agreed so far **except** online card/wallet payment, customer emails and the
 optional play-guide editor. Those need decisions or accounts only the owner can provide.
 
 Two facts matter more than any others:
@@ -94,7 +93,7 @@ Two facts matter more than any others:
 | Merging the Firebase work into `main` / going live | **Done (2026-12-07)**, fast-forward, with the owner's go-ahead once the real-project tests passed | production `/api/health`, public pages, no-login API checks |
 
 **Only the owner can unblock:** (1) choose a payment provider and open a merchant account, (2) fill the shop (section 15.A3: real email, WhatsApp,
-opening hours, bank details, review the policies, photos), (3) try customer sign-up, the verification and reset emails, and Tally's microphone,
+opening hours, review the policies, photos), (3) try customer sign-up, the verification and reset emails, and Tally's microphone,
 (4) say when to merge anything further into `main`.
 
 ---
@@ -222,7 +221,7 @@ demo (a half-set variable group is logged and also means demo). Check `/api/heal
 
 ## 4. What the project is
 
-**ToyTale** sells educational, STEM, Montessori, wooden and creative toys (ages 0 to 14) in Pakistan, priced in **PKR**, paid by **cash on delivery** or **bank transfer**. It is a real shop (catalogue, cart, checkout, accounts, admin) that keeps the feel of the original ToyTale "pop-up storybook": a floating header, smooth scrolling, a custom cursor, page-turn transitions, a 3D hero, 3D toy characters, a play room, and drag-a-toy-onto-the-cart-chest. The story lives on `/story` and `/about` and never takes over the home page.
+**ToyTale** sells educational, STEM, Montessori, wooden and creative toys (ages 0 to 14) in Pakistan, priced in **PKR**, paid by **cash on delivery** (the only way to pay). It is a real shop (catalogue, cart, checkout, accounts, admin) that keeps the feel of the original ToyTale "pop-up storybook": a floating header, smooth scrolling, a custom cursor, page-turn transitions, a 3D hero, 3D toy characters, a play room, and drag-a-toy-onto-the-cart-chest. The story lives on `/story` and `/about` and never takes over the home page.
 
 **Stack:** Next.js 16.4.6 (App Router, Turbopack) · React 19.3 · TypeScript (strict) · Tailwind CSS v4 · Zustand 5 · Framer Motion 14 · GSAP, Lenis, React Three Fiber / three.js (all loaded after first paint) · zod 4 · firebase-admin 14 · Node 22 · deployed on Vercel (production branch `main`).
 
@@ -241,13 +240,13 @@ The switch is automatic: `isBackendConfigured()` in `src/server/firebase/config.
 
 **Business decisions already made by the owner** (do not re-ask):
 
-* PKR only. Cash on delivery and bank transfer. Pakistan only.
+* PKR only. Cash on delivery only (no bank transfer, no gateway). Pakistan only.
 * Login: **email and password only** (no Google or phone login). **Guest checkout stays.**
 * Products live in **Firestore** and are managed from the admin.
 * **Data migration:** only the starter data goes to Firestore: the 97 products, the 4 live coupons (`WELCOME10`, `FREESHIP`, `SAVE500`, `STEM15`), the default store settings and the sample reviews (flagged as sample). The demo's pretend orders (38) and customers, and everything in visitors' browsers, are **not** migrated. The 9 photographed toys were first served from `/public/images`; on 2026-12-07 their pictures were moved to Cloudinary (see 12.2). The files stay in `/public/images` because the six story toys (`src/data/toys.ts`) show them on the story pages.
 * Photo upload to Firebase Storage is optional and gated on `FIREBASE_STORAGE_BUCKET`. It needs Google's pay-as-you-go plan (Blaze). The owner answered the paid-plan question with *"i prvoide u ss for this"* and it was never followed up, so whether they will enable it is **still unknown**.
 
-**Honesty rules in the product itself:** the catalogue's brands are fictional; ratings, reviews and testimonials are sample until the owner clicks "Remove the sample content"; product JSON-LD omits ratings and reviews on purpose; policy pages show a "sample policy" notice until the owner confirms they reviewed them; bank transfer is hidden in live mode until real bank details are saved.
+**Honesty rules in the product itself:** the catalogue's brands are fictional; ratings, reviews and testimonials are sample until the owner clicks "Remove the sample content"; product JSON-LD omits ratings and reviews on purpose; policy pages show a "sample policy" notice until the owner confirms they reviewed them; cash on delivery is the only way to pay, so no bank account is ever shown.
 
 ---
 
@@ -365,11 +364,11 @@ The cart, checkout, login, account and similar pages are the same HTML for every
 
 ### 6.5 Orders (the most important flow)
 
-* **Placing.** `POST /api/orders` (guests and signed-in people) → rate limit → zod `placeOrderSchema` (`lines` of productId, optional variantId and quantity, at most 30 lines; `couponCode`; `delivery` standard or express; `paymentMethod` cod or bank-transfer; `customer` name, email and Pakistani mobile; `shipping` with a Pakistani province, optional `billing`; `giftNote`; `notes`; `requestId`; `expectedTotal`) → `placeOrder()` runs **one Firestore transaction** that: reads every product doc, re-prices each line with the shared pure functions in `src/lib/commerce/pricing.ts`, checks stock (per product **and** per option/variant), validates the coupon (active, minimum, categories, expiry, `usageCount < usageLimit`) and increments its count, compares the total with `expectedTotal` (**409 `price-changed`** if the shop's price moved since the cart was priced), takes the stock, takes the next number from `counters/orders`, and writes the order.
+* **Placing.** `POST /api/orders` (guests and signed-in people) → rate limit → zod `placeOrderSchema` (`lines` of productId, optional variantId and quantity, at most 30 lines; `couponCode`; `delivery` standard or express; `paymentMethod` the literal `cod`; `customer` name, email and Pakistani mobile; `shipping` with a Pakistani province, optional `billing`; `giftNote`; `notes`; `requestId`; `expectedTotal`) → `placeOrder()` runs **one Firestore transaction** that: reads every product doc, re-prices each line with the shared pure functions in `src/lib/commerce/pricing.ts`, checks stock (per product **and** per option/variant), validates the coupon (active, minimum, categories, expiry, `usageCount < usageLimit`) and increments its count, compares the total with `expectedTotal` (**409 `price-changed`** if the shop's price moved since the cart was priced), takes the stock, takes the next number from `counters/orders`, and writes the order.
 * **Idempotent.** The order document id is `o<requestId without dashes>`, so a double click or retry places one order.
 * **Numbers.** `FIRST_STOREFRONT_ORDER_NUMBER = 100240`, so the first live order is `TT-100241`.
-* **Payment methods.** `cod` and `bank-transfer`. In live mode bank transfer is refused while the bank details are still the sample ones (`bankTransferEnabled`). COD starts `unpaid`; bank transfer starts `awaiting-transfer`.
-* **Statuses.** `pending → confirmed → packed → shipped → out-for-delivery → delivered`, or `cancelled`. Payment statuses: `unpaid`, `awaiting-transfer`, `paid`, `refunded`. The admin moves the status (`PATCH /api/admin/orders/[id]`); when a COD order is marked delivered it becomes `paid`.
+* **Payment method.** Only `cod`. On 2026-12-08 the owner asked for cash on delivery only, so the bank-transfer option, the bank account settings, `bankTransferEnabled`, `BankDetails`, the receipt link and the `awaiting-transfer` status were all removed; the server refuses any other `paymentMethod` with a 422. A COD order starts `unpaid`.
+* **Statuses.** `pending → confirmed → packed → shipped → out-for-delivery → delivered`, or `cancelled`. Payment statuses: `unpaid`, `paid`, `refunded`. The admin moves the status (`PATCH /api/admin/orders/[id]`); when a COD order is marked delivered it becomes `paid`.
 * **Cancelling.** Allowed only while `pending` or `confirmed` (`isCancellable`). The transaction puts the stock back **once** (`stockRestored`) and adds a timeline entry. The signed-in owner can cancel; a guest proves it with the email or mobile used at checkout. The admin can cancel too.
 * **Reading.** The owner (by `uid`, or by verified email) sees their orders; a guest tracks by number plus email or mobile (a wrong number and a wrong contact look the same). The admin lists the newest 500.
 * **Alerts.** If `ORDER_WEBHOOK_URL` is set, each new order is posted as JSON (with a ready-written `text` line for Slack-style hooks) through `after()`, so a failing webhook never affects the customer.
@@ -386,7 +385,7 @@ The cart, checkout, login, account and similar pages are the same HTML for every
 
 * Keys (`CONTENT_KEYS` in `src/data/content.ts`): `hero`, `featured`, `links`, `faq`, `policy-shipping`, `policy-returns`, `policy-privacy`, `policy-terms`.
 * **Defaults live in code** (`src/data/content-defaults.ts`). The owner's edits are saved in `content/{key}` and override them. Nothing is stored until the owner changes something; **Reset** deletes the document. A damaged saved document is ignored with a log line, never breaks a page.
-* **Tokens.** Text may contain `{{placeholders}}` filled from the settings: `storeName`, `email`, `hours`, `whatsapp`, `returnDays`, `freeOver`, `freeOverClause`, `standardName`, `standardFee`, `standardDays`, `expressName`, `expressFee`, `expressDays`, `expressCities`, `expressAvailability`, `deliveryTimes`, `deliveryPrices`, `deliveryList`, `paymentNames`, `paymentNamesOr`, `paymentList`, `bankTransferHow` (`contentTokens(settings, live)`). A FAQ answer that is empty after filling is hidden.
+* **Tokens.** Text may contain `{{placeholders}}` filled from the settings: `storeName`, `email`, `hours`, `whatsapp`, `returnDays`, `freeOver`, `freeOverClause`, `standardName`, `standardFee`, `standardDays`, `expressName`, `expressFee`, `expressDays`, `expressCities`, `expressAvailability`, `deliveryTimes`, `deliveryPrices`, `deliveryList`, `paymentNames`, `paymentNamesOr`, `paymentList` (`contentTokens(settings, live)`; the old `bankTransferHow` and `bankRefundNote` are gone, and a placeholder that does not exist fills in as nothing, so an old saved text that still uses them just loses that sentence, or that FAQ question). A FAQ answer that is empty after filling is hidden.
 * **Rich text** (`src/lib/richtext.ts`, `src/components/ui/RichText.tsx`) is a deliberately small subset: paragraphs, `- ` bullets, `**bold**`, `[text](link)`. Links may only be `http(s)`, `mailto`, `tel`, `/...` or `#...`. **Never raw HTML.**
 * Policy pages are 12-line wrappers around `PolicyFromContent`. The footer text, links and payment chips come from the same system plus `socialLinks(settings)`.
 * Editors: `src/components/admin/live/LiveContent.tsx` and `live/content/*`. `src/data/faq.ts` was deleted (moved into the defaults).
@@ -402,7 +401,7 @@ The cart, checkout, login, account and similar pages are the same HTML for every
 
 ### 6.9 Settings
 
-`settings/store` (`StoreSettings` in `src/data/settings.ts`): `name`, `email`, `whatsappNumber`, `hours`, `freeShippingThreshold`, `returnWindowDays`, `bank {bankName, accountTitle, accountNumber, iban}`, `delivery[]` (standard and express: label, eta, fee, `freeOver`), `expressCities[]`, `social {instagram, facebook, tiktok, youtube, pinterest}` (https only), `hiddenCategories[]`, `sampleContent` (true until "Remove the sample content"), `policiesReviewed`. `mergeSettings` puts saved values over defaults so a missing field never breaks a page. Defaults are the sample values in `src/data/store.ts`.
+`settings/store` (`StoreSettings` in `src/data/settings.ts`): `name`, `email`, `whatsappNumber`, `hours`, `freeShippingThreshold`, `returnWindowDays`, `delivery[]` (standard and express: label, eta, fee, `freeOver`), `expressCities[]`, `social {instagram, facebook, tiktok, youtube, pinterest}` (https only), `hiddenCategories[]`, `sampleContent` (true until "Remove the sample content"), `policiesReviewed`. `mergeSettings` puts saved values over defaults so a missing field never breaks a page, and drops a `bank` field that an older version stored (it disappears from the document on the next save). Defaults are the sample values in `src/data/store.ts`.
 
 ### 6.10 Reviews and ratings
 
@@ -651,7 +650,7 @@ Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh
   * `/api/health?timing=1` on the Preview and on production: status `ok`, credentials `vercel-oidc`, database `ok`, auth `ok`, photos `cloudinary`. A cold first Firestore read takes about 1 s, the next about 50 ms.
   * **Admin, against the real database:** all screens load real data; import of 97 toys, 4 coupons and the settings (samples off); product create, full edit, quick edit (stock, price, sale), hide, show and delete; a Cloudinary photo upload; categories and collections (hide, show, reorder); coupons; reviews (approve recalculates the rating, "verified" comes from a delivered order); messages; subscribers; searches; settings; the page text editors (home headline, featured toys, FAQ, footer links, a policy) each saved, seen on the public page at once, then put back to normal; orders through every status (a cash-on-delivery order becomes paid when delivered), admin cancel.
   * **Shop, against the real database:** the whole customer flow in the UI (cart, coupon, form errors, order, confirmation, tracking, customer cancel with stock and coupon restored), a product with variants, wishlist (heart, saved to the account, clear), account addresses, profile and newsletter, contact form, search logging, Tally's typed chat with live prices.
-  * **Order rules, by API:** sold out, quantity cap, unknown toy, bank transfer refused while no real bank details exist, express-only city, stale total (409), coupon rules, and the rate limit (429 after 25 orders per hour per IP, rejected attempts count too).
+  * **Order rules, by API:** sold out, quantity cap, unknown toy, any payment method but cash on delivery refused (422), express-only city, stale total (409), coupon rules, and the rate limit (429 after 25 orders per hour per IP, rejected attempts count too).
   * **Public pages:** 156 public pages (the sitemap plus the cart, checkout, login and similar pages) answered 200 with no placeholder text; cached pages answer in 0.1 to 0.5 s, the first render of a page nobody has asked for yet in 0.5 to 2 s. No 5xx in the function logs for the last 30 minutes (the free Vercel plan shows no more than that).
   * **Production, without a login (a guest on the public address):** every admin and account API answers 401 with `no-store`, `/admin` redirects to the login page, the public pages are 200 and fast, checkout offers cash on delivery only, and a real guest order went all the way: placed (TT-100246, cash on delivery, Rs 1,550), shown on the confirmation page, tracked with the order number and email, cancelled by the customer, stock back (76 to 75 to 76). Robots, sitemap and canonical links use the production address; the product JSON-LD has `offers` and no `aggregateRating` (no real reviews yet).
   * **Pictures moved to Cloudinary (late on 2026-12-07).** The owner asked that everything live comes from the database. The nine toys that had a picture file in `/public/images` (6 JPG, 3 SVG) were uploaded to Cloudinary through the admin upload API and saved with a Cloudinary `photo.src` through the admin product `PUT`, all driven from a browser on the Preview (the admin session is per domain). The upload takes no SVG, so the three SVG files were drawn to a canvas and uploaded as 1600 px PNG. Each save keeps `tint`, `shape`, `hasStory`, rating and popularity (they are in the document); `art` and `pal` were added with their defaults. Checked: the product pages look the same, `/_next/image` serves all nine on the Preview and on production (5 to 11 KB at 640 px), the catalog API shows the Cloudinary addresses. **Found and fixed on the way:** the JSON-LD of a product page put the site address in front of a Cloudinary photo (`absoluteUrl`, `3609874`). To put one toy back: Admin → Products → Edit → "Picture address (advanced)" → `/images/<file>`. The files stay in `/public/images` because the six story toys (`src/data/toys.ts`) show them on the home page chapters, the Cast, Stories, the quiz, the Play Room and About: **those pages, and their pictures, are still code, not database** (section 15.E). The other 88 toys have no photo and show their drawn illustration until one is uploaded.
@@ -719,7 +718,7 @@ The assistant's container is ephemeral and restarts: emulators and dev servers d
 | new | Connect a real AI to Tally | Pending: the owner's AI developer (15.G) |
 | new | Real Firebase project, variables in Vercel, first real run | Done 2026-12-07 (12.2) |
 | new | Customer emails (order confirmation, shipped) | Pending: needs an email provider |
-| new | Owner's content work: real contact email and WhatsApp, bank details, policy review, real photos for the 88 toys that only have drawings | Pending: owner (15.A3) |
+| new | Owner's content work: real contact email and WhatsApp, policy review, real photos for the 88 toys that only have drawings | Pending: owner (15.A3) |
 | new | Merge into `main` and production go-live | Done 2026-12-07 |
 | new | Speed: PageSpeed, cache test, 3D off on software WebGL, shop placeholder shift | Done 2026-12-08 (12.2, 6.4) |
 
@@ -742,8 +741,7 @@ price wrapping on narrow phones, and a wishlist saved on every page load. Still 
 once `ORDER_WEBHOOK_URL` is set, and real verification/reset emails (the owner has to try them).
 
 **A3. (owner) Fill the shop.** Admin → Settings: the real contact email (until then the starter placeholder is hidden from customers and the pages point to the contact form), the
-WhatsApp number, the opening hours (the starter text is "Mon – Sat, 10am – 6pm PKT"), delivery fees, free-delivery limit, return window, **real bank details** (bank transfer stays
-hidden until they are real), social links. Admin → Pages and text: read the four policies, then tick "policies reviewed" in Settings (that removes the "Sample policy" notice).
+WhatsApp number, the opening hours (the starter text is "Mon – Sat, 10am – 6pm PKT"), delivery fees, free-delivery limit, return window, social links. Admin → Pages and text: read the four policies, then tick "policies reviewed" in Settings (that removes the "Sample policy" notice).
 Admin → Coupons: `WELCOME10`, `STEM15`, `SAVE500` and `FREESHIP` are **live and usable** now; keep, change or delete them. Admin → Products → Edit: upload real photos (Cloudinary) for
 the 88 toys that only have drawings (9 already have photos) and check descriptions; the six story toys cannot be hidden or deleted. **Change the admin password** (it was typed in a
 chat). Try customer sign-up, the verification email, "forgot password" and Tally's microphone on a real phone or computer.
@@ -754,13 +752,13 @@ optionally set `ORDER_WEBHOOK_URL`; mark the Cloudinary and WIF variables as "Se
 
 ### B. Online payment (blocked on the owner's choice)
 
-Today: cash on delivery and bank transfer only; no gateway is pretended. The owner has **not** said which provider. Names that appear in vendor guides for Pakistan (not verified by us, and these are vendor blogs): Safepay, PayFast, JazzCash, Easypaisa. Sources read: `https://www.payoneer.com/resources/business/guide-to-payment-gateways-in-pakistan/` and `https://www.xstak.com/blog/payment-gateways-in-pakistan`. Check the provider's own current documentation before building.
+Today: cash on delivery only; no gateway is pretended. The owner has **not** said which provider. Names that appear in vendor guides for Pakistan (not verified by us, and these are vendor blogs): Safepay, PayFast, JazzCash, Easypaisa. Sources read: `https://www.payoneer.com/resources/business/guide-to-payment-gateways-in-pakistan/` and `https://www.xstak.com/blog/payment-gateways-in-pakistan`. Check the provider's own current documentation before building.
 
 What the owner must do: choose a provider, open a **merchant account**, get **sandbox keys first**, and put keys into Vercel (never chat).
 
 Suggested design (adapt to the provider's API):
 
-1. Add a payment method id (for example `card`) to `PAYMENT_METHODS` in `src/data/store.ts` and to `placeOrderSchema`; hide it unless the provider keys exist (like `bankTransferEnabled`).
+1. Add a payment method id (for example `card`) to `PAYMENT_METHODS` in `src/data/store.ts` and to `placeOrderSchema`; hide it unless the provider keys exist.
 2. `POST /api/orders` creates the order as `pending` with payment `unpaid`, takes stock (as today), then creates the provider's checkout session and returns its URL; the customer is redirected.
 3. A provider **webhook route** (for example `POST /api/payments/<provider>/webhook`) that **verifies the signature**, is **idempotent**, and sets `paymentStatus = paid` (and the order `confirmed`). Never trust the browser's return page for payment truth.
 4. **Unpaid expiry:** online orders that are never paid must be cancelled and their stock restored after a time limit (Vercel Cron or a scheduled job calling an authenticated route). Cancel flow must also handle refunds (`paymentStatus: refunded` already exists).
@@ -822,7 +820,7 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 | `unstable_cache` with tags and a 300 s safety net | Fast pages, instant refresh on admin saves, self-heal for console edits | `server/cache.ts` |
 | Rich text is a tiny safe subset, never HTML | Owner-edited text cannot inject scripts | `src/lib/richtext.ts` |
 | Search tracking stores only committed, non-personal terms | Useful for the owner, no privacy cost | `server/searches.ts` |
-| Bank transfer hidden in live mode until real bank details exist | Never show customers a made-up account | `bankTransferEnabled` |
+| Cash on delivery is the only payment method | The owner asked for it (2026-12-08); nothing pretends to take money, and there is no bank account to keep right | `PAYMENT_METHODS`, `placeOrderSchema` |
 | Starter data imported on demand, never automatically | The owner decides when; re-import never undoes their edits | `server/seed.ts` |
 | Import has a "clean start" choice (`toys: "story"`): only the six story toys | A real shop does not want 91 made-up toys; the six story toys must exist because the Characters, Play Room and Picture Book pages are built around them. The code fallback that shows all 97 toys before any import stays (a backend test relies on it) | `server/seed.ts`, `ImportCard.tsx`, `import-scope.test.mjs` |
 | Photos optional | Needs the paid Firebase plan; 9 photographed toys already ship in `/public/images` | `FIREBASE_STORAGE_BUCKET` |
@@ -838,7 +836,7 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 | Strict live mode: a failed Firestore read is thrown, never replaced by sample data | After an outage a customer must never see made-up prices or stock; only the demo (no variables) uses the built-in data | `src/server/*` |
 | Functions run in `bom1` (Mumbai), next to the database | Latency of every Firestore call | `vercel.json` / project setting |
 | The starter import is run once with the samples off and nothing overwritten | No made-up ratings or reviews on a real shop; "No reviews yet" is honest; a star rating appears only when a real review exists | `server/seed.ts`, `HomeBento`, `ProductCard` |
-| A live shop hides placeholder details: the starter email and bank account, the "sample" bank-transfer wording | Never show customers an address or account that does not exist; the pages say "cash on delivery" and point to the contact form until the owner saves real details | `isSampleEmail`, `publicEmail`, `bankTransferEnabled`, `{{contactWays}}`, `{{bankRefundNote}}` |
+| A live shop hides the placeholder contact email | Never show customers an address that does not exist; the pages point to the contact form until the owner saves a real one | `isSampleEmail`, `publicEmail`, `{{contactWays}}` |
 | The sitemap is built per request | It froze at build time with 6 toys; it must follow the database | `src/app/sitemap.ts` |
 | The wishlist is saved only when it changes, and `GET /api/catalog` is cached by the CDN for 30 s | Free database quota and low load times | `WishlistSync.tsx`, `wishlist-merge.ts`, `api/catalog` |
 
@@ -846,7 +844,7 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 
 ## 18. Open questions for the owner
 
-1. **Which payment provider** will you use (if any), and are you ready to open a merchant account and get sandbox keys? Until then the shop is cash on delivery and bank transfer only.
+1. **Which payment provider** will you use (if any), and are you ready to open a merchant account and get sandbox keys? Until then the shop is cash on delivery only.
 2. **Photos:** upload works on Cloudinary's free plan (Admin → Products → Edit). 88 toys still use drawn art until you add photos.
 3. **Firebase project:** created and running (15.A1). Never paste keys or passwords into chat; change the admin password that was shared there.
 4. **Go-live:** `main` is live at the Vercel address. Which domain should it have? (Set `NEXT_PUBLIC_SITE_URL` and add the domain in Vercel when you have one.)
@@ -858,11 +856,10 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 
 ## 19. Things that look like bugs but are not
 
-* In live mode, **bank transfer is missing at checkout** until real bank details are saved in Settings.
 * **Policy pages show a "sample policy" notice** until "policiesReviewed" is ticked in Settings.
 * The first live order is **TT-100241**, not TT-1. (If test orders were placed and the counter was not reset, it is higher; the counter is `counters/orders`.)
 * Every toy says **"No reviews yet"** and no star number shows until a real review is approved: the live shop starts without made-up ratings.
-* **Only cash on delivery** is offered at checkout, and the policy pages mention no bank transfer, until real bank details are saved.
+* **Only cash on delivery** is offered at checkout, and the checkout shows it as a fixed card, not a choice: that is intended (the owner asked for it on 2026-12-08), and the policy pages mention no bank transfer.
 * **The contact email is missing** from the footer and policies until the owner saves a real one; they point to the contact form instead.
 * Right after a deployment the pages answer with `x-vercel-cache: PRERENDER` (the build-time copy); they refresh from the database after 5 minutes or on the next admin save.
 * A **429** on orders or login is the rate limiter (section 13), not an outage; it carries `Retry-After`.
@@ -870,7 +867,7 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 * Hidden categories are stored in `settings.hiddenCategories`; hidden collections have `hidden: true` in their own document.
 * The six **story toys cannot be hidden or deleted** (they power the Characters, Play Room and Picture Book).
 * **88 toys show a drawn illustration, not a photo.** That is the fallback until a photo is uploaded (Admin → Products → Edit), and it is what lets a toy's colour options recolour the picture. Only 9 toys have a photo, and those are on Cloudinary now. Do not "convert" the drawings into uploaded pictures: a photo cannot be recoloured.
-* **The page data (view-source) of every page carries the public settings, including the placeholder email and the sample bank block.** The screen hides both while they are placeholders (`publicEmail`, `bankTransferEnabled`); they only travel with the page so it can decide. Once real values are saved, they are shown.
+* **The page data (view-source) of every page carries the public settings, including the placeholder email.** The screen hides it while it is a placeholder (`publicEmail`); it only travels with the page so it can decide. Once real values are saved, they are shown.
 * The **Characters, Stories, Cast, Play Room, Picture Book, quiz, About page and the home page chapters** still read `src/data/toys.ts` and the files in `/public/images`, not the database (section 15.E). Replacing a story toy's photo in the admin changes the shop, not those pages.
 * The footer, FAQ and policy pages contain **`{{placeholders}}`** in the saved text; they are filled at render time.
 * `firestore.indexes.json` is empty on purpose (section 7).
@@ -891,7 +888,7 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 
 1. Register with the owner's email, click the verification link, log in, open `/admin` (a customer account must see "no access").
 2. Admin → Products → **Import the starter toys**; confirm 97 toys, 4 coupons and settings appear; click import again and confirm nothing is undone.
-3. Settings: enter real bank details; confirm bank transfer appears at checkout.
+3. Settings: enter the real contact email, WhatsApp number and hours; confirm they show in the footer and on the contact page, and that checkout offers cash on delivery only.
 4. As a guest: add toys, apply `WELCOME10`, choose delivery, place a **cash-on-delivery** order; see the confirmation; track it by number plus email; cancel it; confirm stock is back.
 5. As a customer: register, place an order, see it under My orders, write a review, add a wishlist item and see it on a second device.
 6. Admin: move an order through every status (COD becomes paid at delivered), approve the review, see the rating change on the toy.

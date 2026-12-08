@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Boxes, ExternalLink, FileText, Inbox, Layers, LayoutDashboard, LogOut, MessageSquareText, Package, RotateCcw, Search, Settings, ShoppingCart, Tags, TicketPercent, Users } from "lucide-react";
@@ -39,6 +39,17 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const resetAdmin = useAdminStore((s) => s.resetDemoData);
   const { live, session, actions } = useAccount();
   const catalog = useCatalog();
+  const sideNav = useRef<HTMLElement>(null);
+  // on a short window the menu scrolls inside the sidebar: keep the page you are on in view when you move between pages
+  useEffect(() => {
+    const nav = sideNav.current;
+    const here = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !here) return;
+    const top = here.offsetTop;
+    const bottom = top + here.offsetHeight;
+    if (top < nav.scrollTop) nav.scrollTop = Math.max(0, top - 8);
+    else if (bottom > nav.scrollTop + nav.clientHeight) nav.scrollTop = bottom - nav.clientHeight + 8;
+  }, [pathname]);
   // after the shop owner saves something, fetch the shop's products and settings again so the whole site is up to date
   useEffect(() => {
     let timer: number | undefined;
@@ -73,7 +84,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         aria-current={active ? "page" : undefined}
         className={cn(
           "flex items-center gap-3 rounded-2xl font-display text-sm font-bold transition-colors",
-          mobile ? "h-10 shrink-0 rounded-full px-4" : "h-11 px-4",
+          mobile ? "h-10 shrink-0 rounded-full px-4" : "h-10 shrink-0 px-4",
           active ? "bg-bone text-ink" : mobile ? "bg-ink/8 hover:bg-ink/15" : "text-bone/80 hover:bg-bone/10 hover:text-bone"
         )}
       >
@@ -83,35 +94,43 @@ export function AdminShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-paper text-ink lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+    <div data-admin-shell className="min-h-screen bg-paper text-ink lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-bone">
         Skip to content
       </a>
       <aside className="hidden bg-ink text-bone lg:block">
-        <div className="sticky top-0 flex h-screen flex-col px-4 py-6">
-          <Link href="/admin" className="mb-8 flex items-center gap-3 px-3" aria-label="ToyTale admin home">
+        {/*
+          Fixed to the window, not sticky: it cannot move or shimmer while the page scrolls. On a short window the menu
+          scrolls inside it, and the "View the store" and log-out buttons stay pinned at the bottom, always in reach.
+        */}
+        <div className="fixed inset-y-0 left-0 flex w-[16.5rem] flex-col bg-ink px-4 pb-4 pt-5">
+          <Link href="/admin" className="mb-5 flex shrink-0 items-center gap-3 px-3" aria-label="ToyTale admin home">
             <LogoMark className="h-9" />
             <span>
               <Wordmark className="!text-[1.3rem] text-bone" />
               <span className="mt-1 block text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-mustard">{live ? "Admin" : "Admin demo"}</span>
             </span>
           </Link>
-          <nav aria-label="Admin" className="flex flex-1 flex-col gap-1">
+          <nav
+            ref={sideNav}
+            aria-label="Admin"
+            className="relative -mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-1 [scrollbar-color:rgb(255_255_255/0.28)_transparent] [scrollbar-width:thin]"
+          >
             {NAV.map((n) => link(n.href, n.label, n.icon))}
           </nav>
-          <div className="space-y-2 border-t border-bone/15 pt-5">
-            <Link href="/" className="flex h-11 items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
+          <div className="shrink-0 space-y-1 border-t border-bone/15 pt-3">
+            <Link href="/" className="flex h-10 items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
               <ExternalLink className="h-[1.1rem] w-[1.1rem]" /> View the store
             </Link>
             {live ? (
               <>
                 {session && <p className="truncate px-4 text-xs text-bone/60">Signed in as {session.email}</p>}
-                <button type="button" onClick={signOut} className="flex h-11 w-full items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
+                <button type="button" onClick={signOut} className="flex h-10 w-full items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
                   <LogOut className="h-[1.1rem] w-[1.1rem]" /> Log out
                 </button>
               </>
             ) : (
-              <button type="button" onClick={() => setConfirm(true)} className="flex h-11 w-full items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
+              <button type="button" onClick={() => setConfirm(true)} className="flex h-10 w-full items-center gap-3 rounded-2xl px-4 font-display text-sm font-bold text-bone/80 hover:bg-bone/10 hover:text-bone">
                 <RotateCcw className="h-[1.1rem] w-[1.1rem]" /> Reset demo data
               </button>
             )}

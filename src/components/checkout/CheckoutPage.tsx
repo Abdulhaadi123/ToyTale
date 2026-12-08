@@ -2,10 +2,9 @@
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Banknote, Landmark, Lock, ShoppingBag, Truck } from "lucide-react";
+import { ArrowRight, Banknote, Lock, ShoppingBag, Truck } from "lucide-react";
 import { useBackendLive } from "@/components/backend/BackendProvider";
 import { useSettings } from "@/components/backend/CatalogProvider";
-import { bankTransferEnabled } from "@/data/settings";
 import { PAYMENT_METHODS, type DeliveryId, type PaymentMethodId } from "@/data/store";
 import { CITIES, PROVINCES, isPkMobile, provinceOf } from "@/data/locations";
 import { cn } from "@/lib/cn";
@@ -17,7 +16,6 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { useAccount } from "@/lib/account/useAccount";
 import type { Profile } from "@/lib/account/types";
 import { useCartStore } from "@/store/useCartStore";
-import { BankDetails } from "@/components/orders/OrderParts";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { TLink } from "@/components/shell/Transition";
 import { CouponForm, TotalsList } from "@/components/cart/CartParts";
@@ -143,11 +141,14 @@ const toAddress = (a: AddressForm): Address => ({
   city: a.city.trim(), province: a.province, postalCode: a.postalCode.trim() || undefined,
 });
 
+/** Cash on delivery is the only way to pay, so the form has nothing to choose: it just shows how payment works. */
+const PAYMENT = PAYMENT_METHODS[0];
+const payment: PaymentMethodId = PAYMENT.id;
+
 function CheckoutForm({ profile }: { profile: Profile | null }) {
   const router = useRouter();
   const settings = useSettings();
   const live = useBackendLive();
-  const methods = PAYMENT_METHODS.filter((m) => m.id !== "bank-transfer" || bankTransferEnabled(settings, live));
   const formRef = useRef<HTMLFormElement>(null);
   const defaultAddress = profile?.addresses.find((a) => a.isDefault) ?? profile?.addresses[0];
   const delivery = useCartStore((s) => s.delivery);
@@ -161,7 +162,6 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
   );
   const [billingSame, setBillingSame] = useState(true);
   const [bill, setBill] = useState<AddressForm>(blankAddress());
-  const [payment, setPayment] = useState<PaymentMethodId>("cod");
   const [notes, setNotes] = useState("");
   const [agree, setAgree] = useState(false);
   // after the first attempt, errors are re-checked on every change so they disappear as soon as a field is fixed
@@ -334,20 +334,18 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
           </div>
         </Step>
 
-        <Step n={4} title="Payment method">
-          <div className="grid gap-3" role="radiogroup" aria-label="Payment method">
-            {methods.map((m) => (
-              <OptionCard key={m.id} name="payment" checked={payment === m.id} onChange={() => setPayment(m.id)}>
-                <span className="flex items-center gap-2.5 font-display font-bold">
-                  {m.id === "cod" ? <Banknote className="h-5 w-5 text-sage-deep" /> : <Landmark className="h-5 w-5 text-sage-deep" />} {m.label}
-                </span>
-                <span className="mt-1.5 block text-sm text-ink-soft">{m.blurb}</span>
-                {payment === m.id && <span className="mt-2 block text-sm leading-relaxed text-ink/80">{m.detail}</span>}
-              </OptionCard>
-            ))}
+        <Step n={4} title="Payment">
+          <div className="flex items-start gap-4 rounded-[1.4rem] bg-paper p-5 ring-2 ring-ink">
+            <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sage/35 text-sage-deep">
+              <Banknote className="h-5 w-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display font-bold">{PAYMENT.label}</span>
+              <span className="mt-1.5 block text-sm text-ink-soft">{PAYMENT.blurb}</span>
+              <span className="mt-2 block text-sm leading-relaxed text-ink/80">{PAYMENT.detail}</span>
+            </span>
           </div>
-          {payment === "bank-transfer" && <BankDetails className="mt-5" amount={totals.total} />}
-          <p className="mt-5 text-sm text-ink-soft">No card payments and no payment gateway: this store takes cash on delivery{bankTransferEnabled(settings, live) ? " or bank transfer" : ""} only.</p>
+          <p className="mt-5 text-sm text-ink-soft">Cash on delivery is the only way to pay. No card is charged here.</p>
         </Step>
 
         <Step n={5} title="Anything else?">
@@ -418,7 +416,7 @@ function CheckoutForm({ profile }: { profile: Profile | null }) {
             <Lock className="h-4 w-4" /> Place order
           </PrimaryButton>
           <p className="mt-4 text-xs leading-relaxed text-ink-soft">
-            {live ? `Your order goes straight to us. You pay when it arrives (cash on delivery)${bankTransferEnabled(settings, live) ? " or by bank transfer" : ""}. No card is charged here.` : "Demo store: placing an order saves it in this browser so you can try order history, tracking and the admin. Nothing is sent to a shop and no money moves."}
+            {live ? `Your order goes straight to us. You pay when it arrives (cash on delivery). No card is charged here.` : "Demo store: placing an order saves it in this browser so you can try order history, tracking and the admin. Nothing is sent to a shop and no money moves."}
           </p>
         </div>
       </aside>

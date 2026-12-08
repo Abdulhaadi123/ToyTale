@@ -7,7 +7,7 @@ import { isStoryRoute } from "@/data/nav";
 import { useBackendLive } from "@/components/backend/BackendProvider";
 import { useSettings, useSiteLinks } from "@/components/backend/CatalogProvider";
 import { contentTokens } from "@/data/content";
-import { bankTransferEnabled, publicEmail, whatsappLinkFor } from "@/data/settings";
+import { publicEmail, whatsappLinkFor } from "@/data/settings";
 import { expandTokens } from "@/lib/richtext";
 import { useVisibleCategories } from "@/lib/commerce/useCategories";
 import { useFinePointer, useReducedMotion } from "@/hooks/useMediaQuery";
@@ -189,7 +189,6 @@ export function SiteFooter() {
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-bone/12 pt-6">
           <ul className="flex flex-wrap items-center gap-2" aria-label="Payment methods">
             <li className="rounded-full bg-bone/10 px-3.5 py-1.5 text-xs font-bold">Cash on delivery</li>
-            {bankTransferEnabled(settings, live) && <li className="rounded-full bg-bone/10 px-3.5 py-1.5 text-xs font-bold">Bank transfer</li>}
             <li className="rounded-full bg-bone/10 px-3.5 py-1.5 text-xs font-bold">All prices in PKR</li>
           </ul>
           <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-bone/65">

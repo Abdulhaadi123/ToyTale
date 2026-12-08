@@ -33,7 +33,7 @@ design and storytelling rather than shop content, and changing them needs a deve
   (you choose from the pictures that exist; new pictures need a developer).
 * The wording of the cart, checkout, account and tracking screens.
 
-**Payment:** cash on delivery and bank transfer only. There is no card or wallet payment yet: that needs a payment
+**Payment:** cash on delivery only. There is no card, wallet or bank-transfer payment: that needs a payment
 provider account (for example JazzCash, Easypaisa, PayFast or Safepay in Pakistan) and a small integration.
 
 ## What you need
@@ -113,8 +113,7 @@ You will copy three things from Firebase into Vercel.
    Want a clean start with no sample toys? In the **Which toys?** box choose **A clean start: only the 6 story toys** first. That copies just the six toys the site's story pages need (they have to exist), no sample coupons and no made-up star ratings, and saves the default store settings. You then add your own toys under Admin → Products. You can still add the other 91 starter toys later by choosing **All 97 starter toys** and clicking again.
 5. **Admin → Settings.** Replace the sample details with your own:
    * contact email, WhatsApp number (digits with country code, e.g. `923001234567`), opening hours,
-   * delivery fees, the free-delivery limit, return window, express cities,
-   * **bank account details.** Until you enter real ones, bank transfer is hidden at checkout so nobody is shown a made-up account.
+   * delivery fees, the free-delivery limit, return window and express cities.
 6. Look through the toys: change prices and stock, hide what you do not sell, add your own.
 7. **Place a test order** from the shop (cash on delivery), move it through the steps in **Admin → Orders**, then cancel it and watch the stock come back.
 8. When you are ready to open to customers: **Admin → Settings → Remove the sample content.** That removes the made-up star ratings, sample reviews and sample testimonials. Real customer reviews are never touched.

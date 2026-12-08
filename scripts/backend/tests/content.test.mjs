@@ -55,15 +55,15 @@ describe("page text before the owner changes anything", () => {
     assert.match(await page("/terms"), /Prices and payment/);
   });
 
-  test("placeholders are filled in from the store settings, and bank transfer stays out while it is not set up", async () => {
+  test("placeholders are filled in from the store settings, and cash on delivery is the only way to pay", async () => {
     const shipping = await page("/shipping");
     assert.match(shipping, /Standard delivery:<\/strong> 3–5 working days\. Rs 250, or free on orders of Rs 5,000 or more\./);
     assert.match(shipping, /Express delivery:<\/strong> 1–2 working days\. Rs 450\. Available in Karachi, Lahore/);
     assert.doesNotMatch(visible(shipping), /\{\{/, "no raw placeholder shows");
     assert.match(shipping, /Cash on delivery:<\/strong>/);
-    assert.doesNotMatch(shipping, /Bank transfer:<\/strong>/, "the sample bank account is not offered");
+    assert.doesNotMatch(shipping, /Bank transfer/i, "bank transfer is not offered");
     const faq = await page("/faq");
-    assert.match(faq, /We accept cash on delivery\./);
+    assert.match(faq, /We accept cash on delivery: you pay the courier in cash/);
     assert.doesNotMatch(faq, /How does bank transfer work\?/, "no question about a payment method the shop does not offer");
   });
 
@@ -129,7 +129,7 @@ describe("the FAQ", () => {
         title: "Gifts",
         items: [
           { q: "Do you wrap gifts?", a: "Yes, for **free**. Tell us in the [contact page](/contact). Returns take {{returnDays}} days.\n\n- Birthday paper\n- Eid paper" },
-          { q: "Is there a hidden question?", a: "{{expressName}}{{bankTransferHow}}" },
+          { q: "Is there a hidden question?", a: "{{expressName}}" },
         ],
       },
     ]);
@@ -155,14 +155,20 @@ describe("the FAQ", () => {
     assert.match(without, /Do you wrap gifts\?/);
   });
 
-  test("a question about bank transfer appears once real bank details are saved", async () => {
-    assert.equal((await reset("faq")).status, 200);
-    assert.doesNotMatch(await page("/faq"), /How does bank transfer work\?/);
-    assert.equal((await admin.put("/api/admin/settings", { bank: { bankName: "Meezan Bank", accountTitle: "ToyTale Pvt Ltd", accountNumber: "0123-4567890", iban: "PK36MEZN0001230123456789" } })).status, 200);
+  test("a question saved earlier with a placeholder that no longer exists is left out, never shown as raw text", async () => {
+    const saved = await put("faq", [
+      { title: "Paying", items: [{ q: "How does bank transfer work?", a: "{{bankTransferHow}}" }, { q: "When do I pay?", a: "When the parcel arrives." }] },
+    ]);
+    assert.equal(saved.status, 200, saved.text);
     const faq = await page("/faq");
-    assert.match(faq, /How does bank transfer work\?/);
-    assert.match(faq, /We accept cash on delivery and bank transfer\./);
-    assert.match(await page("/shipping"), /Bank transfer:<\/strong>/);
+    assert.match(faq, /When do I pay\?/);
+    assert.doesNotMatch(faq, /How does bank transfer work\?/);
+    assert.doesNotMatch(visible(faq), /\{\{/);
+    assert.equal((await reset("faq")).status, 200);
+    const shipped = await page("/faq");
+    assert.match(shipped, /How can I pay\?/);
+    assert.doesNotMatch(shipped, /bank transfer/i);
+    assert.match(await page("/shipping"), /Cash on delivery:<\/strong>/);
   });
 });
 
@@ -228,7 +234,7 @@ describe("footer links, search suggestions and social profiles", () => {
     const html = await page("/contact");
     assert.match(html, /Gift boxes/);
     assert.match(html, /Our workshop/);
-    assert.match(html, /Toys chosen with love\. Pay by cash on delivery or bank transfer\./);
+    assert.match(html, /Toys chosen with love\. Pay by cash on delivery\./);
     assert.match(html, /Eid gifts/);
     assert.doesNotMatch(html, /Track your order/, "the shipped links are replaced");
     assert.equal((await reset("links")).status, 200);

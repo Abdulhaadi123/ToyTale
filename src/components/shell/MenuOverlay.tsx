@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Volume2, VolumeX } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { useCatalog, useSettings } from "@/components/backend/CatalogProvider";
@@ -13,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { useUIStore } from "@/store/useUIStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useAccount } from "@/lib/account/useAccount";
 import { ProductMedia } from "@/components/product/ProductMedia";
 import { ShapeGlyph, SHAPE_CYCLE } from "@/components/ui/Shapes";
 import { TLink } from "./Transition";
@@ -37,6 +39,9 @@ export function MenuOverlay() {
   const soundEnabled = useCartStore((s) => s.soundEnabled);
   const toggleSound = useCartStore((s) => s.toggleSound);
   const hydrated = useHydrated();
+  const { ready: accountReady, session, live } = useAccount();
+  // the shop owner's account link is the admin panel; the customer account pages are not for them
+  const isAdmin = accountReady && live && session?.role === "admin";
   const soundOn = hydrated ? soundEnabled : true;
   const rootRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
@@ -165,11 +170,18 @@ export function MenuOverlay() {
 
         <div data-extra className="col-span-full flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-bone/20 pt-5 lg:col-span-2 lg:row-start-2">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-display text-base font-bold">
-            {QUICK_LINKS.map((l) => (
-              <TLink key={l.href} href={l.href} className="underline-offset-4 hover:text-mustard hover:underline">
-                {l.label}
-              </TLink>
-            ))}
+            {QUICK_LINKS.map((l) =>
+              l.href === "/account" && isAdmin ? (
+                // a plain link: the admin panel is outside the shop's page-turn
+                <Link key="/admin" href="/admin" className="underline-offset-4 hover:text-mustard hover:underline">
+                  Admin panel
+                </Link>
+              ) : (
+                <TLink key={l.href} href={l.href} className="underline-offset-4 hover:text-mustard hover:underline">
+                  {l.label}
+                </TLink>
+              )
+            )}
             {wa && (
               <a href={wa} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-mustard hover:underline">
                 WhatsApp

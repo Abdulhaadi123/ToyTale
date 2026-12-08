@@ -31,11 +31,10 @@ const verify = async (email) => {
   jars.admin.clear();
   await call("admin", "POST", "/api/auth/login", ADMIN);
   await call("admin", "POST", "/api/admin/import", { samples: true });
-  await call("admin", "PUT", "/api/admin/settings", { bank: { bankName: "Meezan Bank", accountTitle: "ToyTale Pvt Ltd", accountNumber: "0123-4567890", iban: "PK36MEZN0001230123456789" } });
   // a customer with an order, a review waiting, a message and a newsletter sign-up, so every admin screen has something to show
   await call("customer", "POST", "/api/auth/register", { ...CUSTOMER, newsletter: true });
   const placed = await call("customer", "POST", "/api/orders", {
-    lines: [{ productId: "cloud-rattle-set", quantity: 2 }, { productId: "rainbow-stacker", quantity: 1 }], delivery: "standard", paymentMethod: "bank-transfer",
+    lines: [{ productId: "cloud-rattle-set", quantity: 2 }, { productId: "rainbow-stacker", quantity: 1 }], delivery: "standard", paymentMethod: "cod",
     customer: { name: CUSTOMER.name, email: CUSTOMER.email, phone: CUSTOMER.phone },
     shipping: { fullName: CUSTOMER.name, phone: CUSTOMER.phone, line1: "House 5, Street 2, Model Town", city: "Lahore", province: "Punjab" }, billingSameAsShipping: true, couponCode: "WELCOME10",
   });

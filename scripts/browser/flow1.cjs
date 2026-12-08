@@ -33,13 +33,12 @@ const SP = __dirname;
   });
   await step("go to checkout", async () => { await page.getByRole("link", { name: /Go to checkout/ }).click(); await page.waitForURL("**/checkout"); await page.waitForSelector("text=Contact details"); });
   await step("validation errors", async () => { await page.getByRole("button", { name: /Place order/ }).first().click(); await page.waitForSelector("text=Please enter your name."); await page.screenshot({ path: `${SP}/shots/flow-checkout-errors.png` }); });
-  await step("fill + place order (bank transfer)", async () => {
+  await step("fill + place order (cash on delivery)", async () => {
     await page.fill("#cname", "Sana Malik"); await page.fill("#cphone", "0312 3456789"); await page.fill("#cemail", "sana.test@example.com");
     await page.fill("#s_fullName", "Sana Malik"); await page.fill("#s_phone", "03123456789");
     await page.fill("#s_line1", "House 12, Street 4, DHA"); await page.fill("#s_city", "Lahore");
     await page.waitForTimeout(200);
-    await page.getByLabel(/Bank transfer/).check({ force: true });
-    await page.waitForSelector("text=Bank transfer details");
+    await page.waitForSelector("text=Cash on delivery is the only way to pay.");
     await page.locator("#agree-terms").check({ force: true });
     await page.screenshot({ path: `${SP}/shots/flow-checkout-filled.png`, fullPage: true });
     await page.getByRole("button", { name: /Place order/ }).first().click();

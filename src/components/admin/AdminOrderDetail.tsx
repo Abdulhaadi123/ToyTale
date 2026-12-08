@@ -85,9 +85,6 @@ export function AdminOrderDetail({ id }: { id: string }) {
                   {PAYMENT_STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                 </select>
               </label>
-              {order.paymentMethod === "bank-transfer" && order.paymentStatus === "awaiting-transfer" && (
-                <SmallButton tone="dark" disabled={busy} onClick={() => run(() => orderService.setPayment(order.id, "paid"))}>Mark transfer as received</SmallButton>
-              )}
               {order.status !== "cancelled" && order.status !== "delivered" && (
                 <SmallButton tone="danger" disabled={busy} onClick={() => setConfirm(true)}><Ban className="h-4 w-4" /> Cancel this order</SmallButton>
               )}

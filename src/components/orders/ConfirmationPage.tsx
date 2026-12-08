@@ -13,7 +13,7 @@ import { useOrdersStore } from "@/store/useOrdersStore";
 import { TLink } from "@/components/shell/Transition";
 import { Notice } from "@/components/ui/Form";
 import { EmptyState, ghostButton, linkButton } from "@/components/ui/EmptyState";
-import { AddressBlock, BankDetails, OrderItems, OrderTotals, WhatsAppReceiptLink } from "./OrderParts";
+import { AddressBlock, OrderItems, OrderTotals } from "./OrderParts";
 
 export function ConfirmationPage() {
   const live = useBackendLive();
@@ -80,21 +80,11 @@ export function ConfirmationPage() {
         <div className="space-y-8">
           <section className="rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:p-8" aria-labelledby="pay-title">
             <h2 id="pay-title" className="font-display text-xl font-extrabold">
-              {order.paymentMethod === "cod" ? "Pay when it arrives" : "Complete your bank transfer"}
+              Pay when it arrives
             </h2>
-            {order.paymentMethod === "cod" ? (
-              <p className="mt-3 leading-relaxed text-ink/80">
-                Please keep <strong>{formatPKR(order.total)}</strong> in cash ready for the courier. You can check the parcel before you pay.
-              </p>
-            ) : (
-              <div className="mt-4 space-y-5">
-                <p className="leading-relaxed text-ink/80">
-                  Transfer <strong>{formatPKR(order.total)}</strong> and use <strong>{order.number}</strong> as the reference. We confirm and pack the order once the payment is received.
-                </p>
-                <BankDetails reference={order.number} amount={order.total} />
-                <WhatsAppReceiptLink orderNumber={order.number} />
-              </div>
-            )}
+            <p className="mt-3 leading-relaxed text-ink/80">
+              Please keep <strong>{formatPKR(order.total)}</strong> in cash ready for the courier. You can check the parcel before you pay.
+            </p>
           </section>
 
           <section className="rounded-[2rem] bg-bone p-6 shadow-paper ring-1 ring-ink/5 sm:p-8" aria-labelledby="what-next">

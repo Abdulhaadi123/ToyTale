@@ -3,7 +3,7 @@
  * (src/data/settings.ts), which the shop owner edits in the admin under "Store settings" and which are kept in
  * Firestore. Pages must read the settings, never these constants.
  *
- * DEMO NOTE: the contact email and the bank details below are placeholders. Replace them in the admin before launch.
+ * DEMO NOTE: the contact email below is a placeholder. Replace it in the admin before launch.
  */
 export const DEFAULT_STORE = {
   name: "ToyTale",
@@ -15,12 +15,6 @@ export const DEFAULT_STORE = {
   /** digits only with country code, e.g. 923001234567. Leave empty to hide WhatsApp buttons. */
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
   hours: "Mon – Sat, 10am – 6pm PKT",
-  bank: {
-    bankName: "Your bank name",
-    accountTitle: "ToyTale (sample)",
-    accountNumber: "0000-0000000-00",
-    iban: "PK00 XXXX 0000 0000 0000 0000",
-  },
 } as const;
 
 export type DeliveryId = "standard" | "express";
@@ -42,18 +36,13 @@ export const DEFAULT_DELIVERY: DeliveryOption[] = [
 
 export const DEFAULT_EXPRESS_CITIES = ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "Multan"];
 
+/** The shop takes cash on delivery only: no card, no bank transfer and no payment gateway. */
 export const PAYMENT_METHODS = [
   {
     id: "cod",
     label: "Cash on delivery",
     blurb: "Pay in cash when your order arrives.",
     detail: "Please keep the exact amount ready. You can check the parcel before paying.",
-  },
-  {
-    id: "bank-transfer",
-    label: "Bank transfer",
-    blurb: "Pay by bank transfer, then share the receipt.",
-    detail: "We show the account details on the next page. Your order is confirmed once the transfer is received.",
   },
 ] as const;
 export type PaymentMethodId = (typeof PAYMENT_METHODS)[number]["id"];
