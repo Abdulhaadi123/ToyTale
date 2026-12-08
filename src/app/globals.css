@@ -500,6 +500,10 @@ body.is-dragging * {
   .marquee-track {
     animation: none !important;
   }
+  /* Tally's front card does not sway on its own */
+  .tally-slide[data-active="true"] .tally-slide-card {
+    animation: none;
+  }
 }
 
 /* Intro loader is part of the SSR HTML; the boot script marks returning
@@ -1694,7 +1698,10 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
   flex: 1 1 0;
   min-height: 0;
   container-type: size;
-  perspective: 60rem;
+  /* The row is a real 3D space: the cards beside the front one turn towards it and sink back (see .tally-slide), and the
+     front card leans towards the mouse (--tx and --ty, set by AssistantDeck). The eye is a little above the middle. */
+  perspective: 58rem;
+  perspective-origin: 50% 36%;
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
@@ -1708,16 +1715,24 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
 .tally-deck[data-dragging] {
   cursor: grabbing;
 }
-.tally-deck[data-dragging] .tally-slide {
+.tally-deck[data-dragging] .tally-slide,
+.tally-deck[data-dragging] .tally-slide-card::after {
   transition: none;
 }
 
 /* One card of the row. --d is how far it is from the card in front (0 = in front, 1 = the next one), --ad the same
-   without the sign. The row is laid out from these two numbers only, so moving along is just a change of --d. */
+   without the sign. The row is laid out from these two numbers only, so moving along is just a change of --d.
+   While a finger drags the row, --drag (px) and --dn (the same drag in cards, see AssistantDeck) are added, so each card
+   keeps turning on its way and the row rolls like a drum. --gap is the distance between two cards, in card widths.
+   The cards beside the front one are turned 38 degrees towards it and pushed back 4.5rem (perspective makes them
+   smaller); their darker veil is on the card itself (.tally-slide-card::after), not an opacity on the row, so the front
+   card is never semi-transparent and keeps its own 3D layers. */
 .tally-slide {
   --w: min(78cqw, 16.5rem);
   --info: 6.9rem;
   --pic: max(6rem, min(calc(var(--w) - 1rem), calc(100cqh - var(--info) - 1.6rem)));
+  --e: calc(var(--d) + var(--dn, 0));
+  --ae: max(var(--e), var(--e) * -1);
   position: absolute;
   inset-block: 0;
   left: 50%;
@@ -1726,8 +1741,8 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
   margin-left: calc(var(--w) / -2);
   flex-direction: column;
   justify-content: center;
-  transform: translateX(calc(var(--d) * var(--w) * 0.7 + var(--drag, 0px))) rotateY(calc(var(--d) * -13deg)) scale(calc(1 - var(--ad) * 0.14));
-  opacity: calc(1 - var(--ad) * 0.36);
+  transform-style: preserve-3d;
+  transform: translate3d(calc(var(--d) * var(--w) * var(--gap, 0.62) + var(--drag, 0px)), 0, calc(var(--ae) * -4.5rem)) rotateY(calc(var(--e) * -38deg));
   z-index: calc(10 - var(--ad));
   transition:
     transform 0.65s var(--ease-out-expo),
@@ -1743,15 +1758,20 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
     opacity 0.35s ease,
     visibility 0s linear 0.35s;
 }
+/* A new answer: the cards are dealt up onto the row, tilted back and deeper, the front one first. The fade is over in the
+   first quarter, because a card that is not fully opaque is drawn flat and would jump when its picture lifts. */
 .tally-slide[data-enter="true"] {
-  animation: tally-slide-in 0.8s var(--ease-spring) backwards;
+  animation: tally-slide-in 0.9s var(--ease-out-expo) backwards;
   animation-delay: calc(var(--ad) * 0.16s + 0.1s);
 }
 @keyframes tally-slide-in {
-  from {
+  0% {
     opacity: 0;
-    translate: 0 1.6rem;
-    scale: 0.8;
+    translate: 0 2.2rem -6rem;
+    rotate: x 34deg;
+  }
+  25% {
+    opacity: 1;
   }
 }
 .tally-slide-hit {
@@ -1761,23 +1781,58 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
   cursor: pointer;
   border-radius: 1.6rem;
 }
+/* The card is a thick toy-box card: a hard edge underneath (like the buttons) and a soft shadow below that. Its picture
+   lifts off it (below), and the whole card leans towards the mouse while it is the front one. */
 .tally-slide-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.5rem 0.5rem 0.65rem;
   border-radius: 1.6rem;
   background: var(--color-bone);
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-spring);
   box-shadow:
     0 1px 0 rgb(255 255 255 / 0.8) inset,
     0 0 0 1px rgb(27 39 66 / 0.07),
-    0 1rem 1.6rem -1.1rem rgb(27 39 66 / 0.5);
+    0 0.32rem 0 #dccfb2,
+    0 1.1rem 1.6rem -1.1rem rgb(27 39 66 / 0.5);
 }
 .tally-slide[data-active="true"] .tally-slide-card {
+  /* --tx and --ty (-1 to 1) are where the mouse is on the card; with no mouse the card sways a little by itself */
+  transform: rotateX(calc(var(--ty, 0) * -9deg)) rotateY(calc(var(--tx, 0) * 11deg));
+  animation: tally-card-sway 7s ease-in-out infinite;
   box-shadow:
     0 1px 0 rgb(255 255 255 / 0.8) inset,
     0 0 0 1px rgb(27 39 66 / 0.08),
+    0 0.32rem 0 #dccfb2,
     0 1.5rem 2.2rem -1.1rem rgb(27 39 66 / 0.6);
+}
+.tally-deck[data-tilt] .tally-slide[data-active="true"] .tally-slide-card {
+  transition: transform 0.14s linear;
+  animation-play-state: paused;
+}
+@keyframes tally-card-sway {
+  0%,
+  100% {
+    rotate: y -3deg;
+    translate: 0 0.12rem;
+  }
+  50% {
+    rotate: y 3deg;
+    translate: 0 -0.2rem;
+  }
+}
+/* the cards beside the front one are a little darker, the more the further away */
+.tally-slide-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgb(27 39 66 / calc(var(--ae) * 0.22));
+  transition: background-color 0.5s;
 }
 .tally-slide-pic {
   position: relative;
@@ -1786,6 +1841,28 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
   place-items: center;
   overflow: hidden;
   border-radius: 1.2rem;
+  transition:
+    transform 0.7s var(--ease-spring),
+    box-shadow 0.5s;
+}
+/* the front card's picture floats 1.4rem above the card, so it shifts against the card when the card leans */
+.tally-slide[data-active="true"] .tally-slide-pic {
+  transform: translateZ(1.4rem);
+  box-shadow: 0 0.8rem 1rem -0.7rem rgb(27 39 66 / 0.5);
+}
+/* a patch of light on the picture that follows the mouse */
+.tally-slide-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at calc(50% + var(--tx, 0) * 42%) calc(32% + var(--ty, 0) * 42%), rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 58%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.tally-deck[data-tilt] .tally-slide[data-active="true"] .tally-slide-pic::after {
+  opacity: 1;
 }
 .tally-slide-art {
   display: block;

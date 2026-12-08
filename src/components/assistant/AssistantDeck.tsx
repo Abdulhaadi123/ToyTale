@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import type { ProductSummary } from "@/data/catalog";
 import { cn } from "@/lib/cn";
+import { useReducedMotion } from "@/hooks/useMediaQuery";
 import { AddButton } from "@/components/cart/AddButton";
 import { PriceBlock } from "@/components/product/PriceBlock";
 import { ProductMedia } from "@/components/product/ProductMedia";
@@ -14,6 +15,9 @@ import { useCartStore } from "@/store/useCartStore";
 
 /** How far a finger or the mouse has to travel sideways before it counts as "next toy". */
 const SWIPE_PX = 44;
+
+/** The distance between two cards in the row, in card widths (the stylesheet lays the row out with it: `--gap`). */
+const CARD_GAP = 0.62;
 
 /**
  * One toy in the carousel. `offset` is how far it is from the toy in front (0 = in front, 1 = next one on the right):
@@ -141,8 +145,10 @@ export function AssistantDeck({
   onNavigate: () => void;
 }) {
   const deck = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; id: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; id: number; moved: boolean; unit: number } | null>(null);
   const justDragged = useRef(false);
+  const lean = useRef(0);
+  const reduced = useReducedMotion();
   const ids = items.map((p) => p.id);
   const last = items.length - 1;
   const go = (to: number) => {
@@ -160,24 +166,61 @@ export function AssistantDeck({
     e.preventDefault();
   };
 
+  // With a mouse over the deck the front card leans towards it, its picture shifting against the card and a patch of
+  // light following (--tx and --ty are where the mouse is on the card, -1 to 1; the styles are in globals.css).
+  // Touch has no hover, so there the card just sways a little on its own.
+  const leanTo = (e: PointerEvent<HTMLDivElement>) => {
+    const el = deck.current;
+    if (!el || reduced || e.pointerType !== "mouse") return;
+    const { clientX, clientY } = e;
+    cancelAnimationFrame(lean.current);
+    lean.current = requestAnimationFrame(() => {
+      const front = el.querySelector<HTMLElement>('.tally-slide[data-active="true"] .tally-slide-card');
+      if (!front) return;
+      const box = el.getBoundingClientRect();
+      const aim = (n: number) => Math.max(-1, Math.min(1, n)).toFixed(3);
+      el.style.setProperty("--tx", aim((clientX - box.left - box.width / 2) / (front.offsetWidth / 2)));
+      el.style.setProperty("--ty", aim((clientY - box.top - box.height / 2) / (front.offsetHeight / 2)));
+      el.dataset.tilt = "";
+    });
+  };
+  const levelOut = () => {
+    cancelAnimationFrame(lean.current);
+    const el = deck.current;
+    if (!el) return;
+    delete el.dataset.tilt;
+    el.style.removeProperty("--tx");
+    el.style.removeProperty("--ty");
+  };
+  useEffect(() => () => cancelAnimationFrame(lean.current), []);
+
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    drag.current = { x: e.clientX, id: e.pointerId, moved: false };
+    const card = deck.current?.querySelector<HTMLElement>(".tally-slide");
+    drag.current = { x: e.clientX, id: e.pointerId, moved: false, unit: (card?.offsetWidth ?? 264) * CARD_GAP };
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     const el = deck.current;
-    if (!d || !el || d.id !== e.pointerId) return;
+    if (!d) {
+      leanTo(e);
+      return;
+    }
+    if (!el || d.id !== e.pointerId) return;
     const dx = e.clientX - d.x;
     if (!d.moved && Math.abs(dx) > 8) {
       d.moved = true;
       el.setPointerCapture(e.pointerId);
       el.dataset.dragging = "";
+      levelOut();
     }
     // the row follows the finger, but not further than one toy, and with some give at the ends
     if (d.moved) {
       const atEdge = (dx > 0 && step === 0) || (dx < 0 && step === last);
-      el.style.setProperty("--drag", `${atEdge ? dx * 0.25 : dx}px`);
+      const shift = atEdge ? dx * 0.25 : dx;
+      el.style.setProperty("--drag", `${shift}px`);
+      // the same distance in cards: each card turns and sinks as it travels, so the row rolls like a drum under the finger
+      el.style.setProperty("--dn", (shift / d.unit).toFixed(3));
     }
   };
   const onPointerEnd = (e: PointerEvent<HTMLDivElement>) => {
@@ -191,6 +234,7 @@ export function AssistantDeck({
       window.setTimeout(() => (justDragged.current = false), 0);
       delete el.dataset.dragging;
       el.style.removeProperty("--drag");
+      el.style.removeProperty("--dn");
       if (e.type === "pointerup" && Math.abs(dx) > SWIPE_PX) go(step + (dx < 0 ? 1 : -1));
     }
   };
@@ -209,6 +253,8 @@ export function AssistantDeck({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
+        onPointerLeave={levelOut}
+        style={{ ["--gap"]: CARD_GAP } as CSSProperties}
         // a drag that ends on a button must not press it
         onClickCapture={(e) => {
           if (justDragged.current) {
