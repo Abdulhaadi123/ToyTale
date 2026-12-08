@@ -55,7 +55,8 @@ describe("what each email says", () => {
     for (const body of [text, html]) {
       assert.match(body, /Ayesha/);
       assert.match(body, /Coding Bot/);
-      assert.match(body, /Wooden Train \(Red\)/);
+      assert.match(body, /Wooden Train/);
+      assert.match(body, /Red/);
       assert.match(body, /Rs 11,050/);
       assert.match(body, /Rs 250/);
       assert.match(body, /Lahore/);
@@ -63,6 +64,9 @@ describe("what each email says", () => {
       assert.match(body, /\+923001234567/);
     }
     assert.match(text, /Cash on delivery: please pay Rs 11,050 in cash when it arrives\./);
+    assert.match(text, /Wooden Train \(Red\)/);
+    assert.match(html, /Pay when it arrives \(cash on delivery\)/);
+    assert.match(html, /8 Dec 2026/, "the order date, in Pakistan time");
     assert.match(text, /https:\/\/shop\.example\/track-order\?order=TT-100250/, "one slash between the site and the path");
     assert.match(html, /href="https:\/\/shop\.example\/track-order\?order=TT-100250"/);
   });
@@ -91,6 +95,34 @@ describe("what each email says", () => {
     assert.match(cancelled, /Nothing is due\./);
     assert.doesNotMatch(cancelled, /please pay/);
     assert.match(buildOrderEmail("cancelled", order({ status: "cancelled", paymentStatus: "paid" }), ctx).text, /refund/);
+  });
+
+  test("the progress bar fills up to the step the parcel is at, and a cancelled order has none", () => {
+    const filled = (kind, status) => (buildOrderEmail(kind, order({ status }), ctx).html.match(/height:8px;line-height:8px;font-size:0;border-radius:4px;background:(#[0-9a-f]{6})/gi) ?? []).map((m) => m.slice(-7));
+    const placed = filled("placed", "pending");
+    assert.equal(placed.length, 4);
+    assert.deepEqual(placed.map((c) => c === "#bc5039"), [true, false, false, false]);
+    assert.deepEqual(filled("shipped", "shipped").map((c) => c === "#bc5039"), [true, true, false, false]);
+    assert.deepEqual(filled("out-for-delivery", "out-for-delivery").map((c) => c === "#bc5039"), [true, true, true, false]);
+    assert.deepEqual(filled("delivered", "delivered").map((c) => c === "#3f6b57"), [true, true, true, true], "all four, in green");
+    assert.equal(filled("cancelled", "cancelled").length, 0);
+  });
+
+  test("the button follows the order, shows it after delivery and goes back to the shop after a cancel", () => {
+    const track = "https://shop.example/track-order?order=TT-100250".replace(/[.?]/g, "\\$&");
+    for (const kind of ["placed", "shipped", "out-for-delivery"]) assert.match(buildOrderEmail(kind, order(), ctx).html, new RegExp(`href="${track}"[^>]*>Follow your order<`), kind);
+    assert.match(buildOrderEmail("delivered", order({ status: "delivered" }), ctx).html, new RegExp(`href="${track}"[^>]*>View your order<`));
+    const cancelled = buildOrderEmail("cancelled", order({ status: "cancelled" }), ctx);
+    assert.match(cancelled.html, /href="https:\/\/shop\.example"[^>]*>Shop again</);
+    assert.match(cancelled.text, /Shop again: https:\/\/shop\.example$/m);
+  });
+
+  test("each toy gets a coloured tile with its first letter, and the WhatsApp link is added only when there is a number", () => {
+    const { html } = buildOrderEmail("placed", order(), ctx);
+    assert.match(html, />C<\/div>/);
+    assert.match(html, />W<\/div>/);
+    assert.match(html, /href="https:\/\/wa\.me\/923001234567"/);
+    assert.doesNotMatch(buildOrderEmail("placed", order(), { ...ctx, whatsappNumber: "" }).html, /wa\.me/);
   });
 
   test("a discount shows with its code and free delivery says Free", () => {
