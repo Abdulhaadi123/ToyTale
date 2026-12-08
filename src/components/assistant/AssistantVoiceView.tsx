@@ -15,11 +15,12 @@ import type { AssistantController } from "./useAssistantController";
 const WELCOME = "Hi, I'm Tally. Tell me who the toy is for and what you'd like to spend.";
 
 /**
- * The voice view. Tally is the whole screen: she sits in a toy room at the top with a speech balloon, and the toys she
- * found are a row of cards under her. She says her answer, then goes through the toys one by one; the row slides along
- * with her and her balloon always shows what she is saying about the toy in front. There are no chat bubbles: the
- * shopper's own words are one line under her, and the only controls are the big microphone, a way back to typing and
- * the sound button.
+ * The voice view. Tally is the whole screen on a phone and a big stage in the middle of the screen on a computer: she
+ * is the hero in a toy room at the top (about half the stage, in the middle, with her speech balloon beside her), and the
+ * toys she found are a row of 3D cards under her. She says her answer, then goes through the toys one by one; the row
+ * slides along with her and her balloon always shows what she is saying about the toy in front. There are no chat
+ * bubbles: the shopper's own words are one line under her, and the only controls are the big microphone, a way back to
+ * typing and the sound button.
  */
 export function AssistantVoiceView({
   c,
@@ -60,17 +61,16 @@ export function AssistantVoiceView({
 
   return (
     <>
-      <div className="shrink-0 p-2.5 pb-0 sm:p-3 sm:pb-0">
-        <AssistantScene
-          state={state}
-          mood={c.mood}
-          line={stop?.line ?? WELCOME}
-          lineKey={`${answer?.id ?? "welcome"}:${step}`}
-          typeLine={!instant}
-          heard={c.interim}
-          tools={<AssistantTools className="tally-scene-tools" canClear={hasChat} cartCount={cartCount} onClear={c.reset} onCart={onCart} onClose={onClose} />}
-        />
-      </div>
+      <AssistantScene
+        state={state}
+        mood={c.mood}
+        compact={hasToys || looking}
+        line={stop?.line ?? WELCOME}
+        lineKey={`${answer?.id ?? "welcome"}:${step}`}
+        typeLine={!instant}
+        heard={c.interim}
+        tools={<AssistantTools className="tally-scene-tools" canClear={hasChat} cartCount={cartCount} onClear={c.reset} onCart={onCart} onClose={onClose} />}
+      />
 
       <div className="tally-main">
         {question && (

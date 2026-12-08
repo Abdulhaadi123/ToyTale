@@ -1500,6 +1500,9 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  flex: none;
+  /* the room sits a little in from the edges of the panel (on a computer it runs edge to edge, see the voice stage below) */
+  margin: 0.625rem 0.625rem 0;
   height: 12.3rem;
   border-radius: 1.6rem;
   background:
@@ -1507,6 +1510,11 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
     radial-gradient(70% 40% at 50% 106%, rgb(255 238 196 / 0.85), transparent 72%),
     linear-gradient(180deg, #5fa6d8 0%, #8fc3e7 54%, #c9e3f3 100%);
   color: var(--color-ink);
+}
+/* the name tag and the extra toys belong to the big stage (below); on a phone they are not shown */
+.tally-scene-name,
+.tally-toy-wide {
+  display: none;
 }
 .tally-scene-avatar,
 .tally-scene-rings {
@@ -2445,4 +2453,563 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
 }
 .tally-teaser {
   animation: tally-card-in 0.6s var(--ease-spring) both;
+}
+
+/* ==================================================================================================================
+   The voice stage. On a computer (640px and wider) the voice view is not a small card in the corner: it opens as a big
+   stage in the middle of the screen with the page dimmed behind it. Tally is the hero, about half of the stage high, in
+   the middle of a sunny toy room with her speech balloon beside her (on the right while she talks, on the left while the
+   shopper does). The toys she found are a row of 3D cards under her, and the big microphone is at the bottom.
+   The panel is a size container (`tally-stage`), so the room, her size and the words all scale with the stage (cqh, cqw).
+   These rules come last on purpose: they replace the phone's room above and the old max-height tweaks for it.
+   ================================================================================================================== */
+@keyframes tally-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.2rem) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tally-hero-in {
+  from {
+    opacity: 0;
+    scale: 0.78;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+/* she hovers: up and down by a sixtieth of her height */
+@keyframes tally-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 calc(var(--ah, 20rem) * -0.018);
+  }
+}
+@keyframes tally-rays {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes tally-balloon-pop {
+  from {
+    opacity: 0;
+    scale: 0.84;
+    translate: var(--pop, -0.9rem) 0.5rem;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+@keyframes tally-live {
+  50% {
+    scale: 1.6;
+    opacity: 0.55;
+  }
+}
+
+.tally-backdrop {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  /* --- the page behind: dimmed, no blur (a blur would be redone on every frame the page moves behind it) */
+  .tally-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 89;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(85% 85% at 50% 46%, rgb(20 32 60 / 0.42), rgb(8 14 30 / 0.78));
+    transition: opacity 0.45s ease;
+  }
+  .tally-backdrop[data-open="true"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* --- the stage itself: centred, and as big as the window allows */
+  .tally-panel[data-mode="voice"] {
+    inset: 0;
+    margin: auto;
+    width: min(74rem, calc(100vw - 2rem));
+    height: min(52rem, calc(100dvh - 2rem));
+    border-radius: 2.25rem;
+    transform-origin: 50% 60%;
+    container: tally-stage / size;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.55),
+      0 2.4rem 5.5rem -1.2rem rgb(4 9 24 / 0.65);
+  }
+  .tally-panel[data-mode="voice"][data-open="true"] {
+    animation: tally-stage-in 0.75s var(--ease-spring) both;
+  }
+
+  /* --- the toy room: full width, her in the middle (about half of the stage high), the balloon in a column on each side */
+  .tally-scene {
+    --sh: clamp(13rem, min(50cqh, 36cqw), 31rem);
+    --ah: var(--sh);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--ah) * 0.76) minmax(0, 1fr);
+    align-items: start;
+    height: var(--sh);
+    margin: 0;
+    border-radius: 0 0 50% 50% / 0 0 2.4rem 2.4rem;
+    background:
+      radial-gradient(34% 74% at 50% 66%, rgb(255 248 228 / 0.95), rgb(255 246 222 / 0) 74%),
+      radial-gradient(80% 36% at 50% 112%, rgb(255 238 196 / 0.9), transparent 72%),
+      radial-gradient(60% 90% at 50% -30%, rgb(255 255 255 / 0.3), transparent 70%),
+      linear-gradient(180deg, #4f9ad4 0%, #86bfe6 52%, #c9e3f3 100%);
+    transition:
+      height 0.8s var(--ease-out-expo),
+      grid-template-columns 0.8s var(--ease-out-expo);
+  }
+  /* while toys are shown (or on their way) she steps back a little and the cards get the room */
+  .tally-scene[data-compact="true"] {
+    --sh: clamp(10.5rem, min(33cqh, 26cqw), 22rem);
+  }
+  /* slow sun rays turning behind her */
+  .tally-scene::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: 50%;
+    top: 66%;
+    width: max(150%, 70rem);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 9999px;
+    background: repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.28) 0deg 6deg, rgb(255 255 255 / 0) 6deg 18deg);
+    -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / 0.55) 42%, transparent 72%);
+    mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / 0.55) 42%, transparent 72%);
+    animation: tally-rays 90s linear infinite;
+    pointer-events: none;
+  }
+
+  /* --- her: in the middle, a little below the bottom edge, turning towards the pointer and hovering */
+  .tally-scene-avatar,
+  .tally-scene-rings {
+    left: 50%;
+    bottom: calc(var(--ah) * -0.05);
+    width: calc(var(--ah) * 0.8889);
+    translate: -50% 0;
+    transition:
+      width 0.8s var(--ease-out-expo),
+      bottom 0.8s var(--ease-out-expo),
+      transform 0.6s var(--ease-out-expo);
+  }
+  .tally-scene-avatar {
+    transform-origin: 50% 88%;
+    transform: perspective(64rem) rotateY(calc(var(--px, 0) * 9deg)) rotateX(calc(var(--py, 0) * -4deg));
+    animation: tally-hero-in 1s var(--ease-spring) 0.1s backwards;
+  }
+  .tally-scene-avatar > svg {
+    animation: tally-float 6.5s ease-in-out infinite;
+  }
+  /* her head turns a little more than her body, which is what makes the turn look round */
+  .tally-scene .tally-head {
+    rotate: calc(var(--tilt) + var(--px, 0) * 2.2deg);
+    translate: calc(var(--tx) + var(--px, 0) * 3px) calc(var(--py, 0) * 1.5px);
+  }
+  .tally-scene-rings i {
+    top: 42%;
+    width: 78%;
+    border-width: 4px;
+  }
+
+  /* --- her name, top left, and the buttons, top right */
+  .tally-scene-name {
+    position: absolute;
+    z-index: 3;
+    left: 1.25rem;
+    top: 1.1rem;
+    display: block;
+  }
+  .tally-scene-dot {
+    background: #8aab94;
+    transition: background-color 0.3s;
+  }
+  .tally-scene[data-state="listening"] .tally-scene-dot {
+    background: #e3735c;
+    animation: tally-live 1s ease-in-out infinite;
+  }
+  .tally-scene[data-state="speaking"] .tally-scene-dot {
+    background: #e3a53b;
+    animation: tally-live 0.6s ease-in-out infinite;
+  }
+  .tally-scene[data-state="thinking"] .tally-scene-dot {
+    background: #5fa6d8;
+    animation: tally-live 1.2s ease-in-out infinite;
+  }
+  .tally-scene-tools {
+    right: 1.1rem;
+    top: 1rem;
+    gap: 0.55rem;
+  }
+  .tally-scene-tools > button {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  /* --- the toys of the room: on the stage they fill both sides, and the near ones move more than the far ones when the
+     pointer moves (--px and --py, -1 to 1, are written on the room by AssistantScene; --z is how near a toy is) */
+  .tally-toy-wide {
+    display: block;
+  }
+  .tally-toy-block.tally-toy-wide {
+    display: grid;
+  }
+  .tally-scene .tally-toy {
+    --x: var(--xw) !important;
+    --y: var(--yw) !important;
+    --s: var(--sw) !important;
+    translate: calc(var(--px, 0) * var(--z, 0) * -18px) calc(var(--py, 0) * var(--z, 0) * -11px);
+    transition: translate 0.6s var(--ease-out-expo);
+  }
+
+  /* --- her speech balloon: a grid item beside her, it grows with the words and never covers her */
+  .tally-balloon {
+    --pop: -0.9rem;
+    position: relative;
+    left: auto;
+    top: auto;
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: start;
+    width: max-content;
+    min-width: 0;
+    max-width: min(calc(100% - 1.5rem), 27rem);
+    margin: calc(var(--sh) * 0.24) 0 0 0.35rem;
+    animation: tally-balloon-pop 0.55s var(--ease-spring) both;
+    transition: margin-top 0.8s var(--ease-out-expo);
+  }
+  .tally-balloon[data-who="you"] {
+    --pop: 0.9rem;
+    grid-column: 1;
+    justify-self: end;
+    margin: calc(var(--sh) * 0.24) 0.35rem 0 0;
+  }
+  .tally-balloon::before {
+    left: -0.8rem;
+    bottom: 1.3rem;
+    width: 1.2rem;
+    height: 1.3rem;
+  }
+  .tally-balloon-in {
+    min-height: 6rem;
+    max-height: calc(var(--sh) * 0.62);
+    padding: 0.9rem 1.3rem 0.95rem;
+    border-radius: 1.8rem 1.8rem 1.8rem 0.5rem;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.7) inset,
+      0 1.4rem 2rem -1.1rem rgb(17 26 48 / 0.55);
+  }
+  .tally-balloon[data-who="you"] .tally-balloon-in {
+    min-height: 5rem;
+    border-radius: 1.8rem;
+  }
+  .tally-says {
+    font-size: calc(clamp(1.2rem, 2.1cqw, 1.75rem) * var(--fit, 1));
+    line-height: 1.22;
+  }
+  .tally-balloon-in[data-long] .tally-says {
+    font-size: calc(clamp(1.05rem, 1.75cqw, 1.45rem) * var(--fit, 1));
+  }
+  .tally-heard {
+    font-size: calc(clamp(1.1rem, 1.9cqw, 1.55rem) * var(--fit, 1));
+  }
+  .tally-scene[data-compact="true"] .tally-says {
+    font-size: calc(clamp(1.1rem, 1.8cqw, 1.5rem) * var(--fit, 1));
+  }
+  .tally-scene[data-compact="true"] .tally-balloon-in[data-long] .tally-says {
+    font-size: calc(clamp(1rem, 1.5cqw, 1.28rem) * var(--fit, 1));
+  }
+
+  /* --- under the room */
+  .tally-main {
+    padding: 0.9rem clamp(1.25rem, 3.4cqw, 3rem) 0;
+  }
+  .tally-scene[data-compact="true"] + .tally-main {
+    padding-top: 0.55rem;
+  }
+  .tally-ask {
+    --ask-h: 2.2rem;
+    justify-content: center;
+  }
+  .tally-ask-q {
+    font-size: 1rem;
+  }
+  .tally-ask-tags li {
+    padding: 0.25rem 0.7rem;
+    font-size: 0.76rem;
+  }
+
+  /* what to say, when there are no toys yet: two columns, in the middle */
+  .tally-ideas {
+    display: grid;
+    align-content: safe center;
+    width: 100%;
+    max-width: 47rem;
+    margin-inline: auto;
+    padding: 0.5rem 0.1rem 0.6rem;
+  }
+  .tally-ideas-title {
+    margin-bottom: 0.7rem;
+    padding-left: 0;
+    text-align: center;
+    font-size: 0.95rem;
+  }
+  .tally-ideas ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .tally-idea {
+    padding: 0.85rem 1.1rem;
+    border-radius: 1.3rem;
+    font-size: 1.3rem;
+  }
+  .tally-idea:hover {
+    transform: translateY(-2px);
+  }
+  .tally-privacy {
+    margin: 0.9rem 0.25rem 0;
+    text-align: center;
+    font-size: 0.76rem;
+  }
+
+  .tally-pill {
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+  .tally-chips {
+    justify-content: safe center;
+  }
+
+  /* the microphone row keeps to the middle of the stage instead of reaching the edges */
+  .tally-dock {
+    padding-inline: max(1.25rem, calc((100% - 44rem) / 2));
+  }
+}
+
+/* a short window: the stage is the whole window, and the room and the words give way a little more */
+@media (min-width: 640px) and (max-height: 540px) {
+  .tally-panel[data-mode="voice"] {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+@media (min-width: 640px) and (max-height: 700px) {
+  .tally-scene {
+    --sh: clamp(11rem, min(44cqh, 34cqw), 31rem);
+  }
+  .tally-scene[data-compact="true"] {
+    --sh: clamp(9rem, min(30cqh, 24cqw), 22rem);
+  }
+  .tally-balloon-in {
+    min-height: 4.4rem;
+    padding-block: 0.6rem 0.65rem;
+  }
+  .tally-main,
+  .tally-scene[data-compact="true"] + .tally-main {
+    padding-top: 0.45rem;
+  }
+  .tally-ideas-title {
+    margin-bottom: 0.45rem;
+  }
+  .tally-ideas ul {
+    gap: 0.5rem;
+  }
+  .tally-idea {
+    padding-block: 0.55rem;
+    font-size: 1.1rem;
+  }
+  .tally-privacy {
+    margin-top: 0.55rem;
+  }
+}
+
+/* a window only a few hundred pixels high (a phone held sideways): the room is small and the microphone row slim, the
+   question that was asked and the names under the round buttons are left out (the buttons keep their names for screen
+   readers), so the toys still get a row of their own */
+@media (min-width: 640px) and (max-height: 440px) {
+  .tally-scene,
+  .tally-scene[data-compact="true"] {
+    --sh: 7.6rem;
+  }
+  .tally-scene-name {
+    display: none;
+  }
+  .tally-scene-tools {
+    top: 0.5rem;
+    right: 0.6rem;
+    gap: 0.3rem;
+  }
+  .tally-scene-tools > button {
+    width: 2rem;
+    height: 2rem;
+  }
+  /* her balloon starts under the round buttons */
+  .tally-balloon,
+  .tally-balloon[data-who="you"] {
+    margin-top: 2.8rem;
+  }
+  .tally-balloon-in {
+    min-height: 3.2rem;
+    max-height: calc(var(--sh) - 3.2rem);
+    padding-block: 0.4rem 0.45rem;
+  }
+  .tally-says,
+  .tally-scene[data-compact="true"] .tally-says {
+    font-size: calc(1.05rem * var(--fit, 1));
+  }
+  .tally-balloon-in[data-long] .tally-says,
+  .tally-scene[data-compact="true"] .tally-balloon-in[data-long] .tally-says {
+    font-size: calc(0.95rem * var(--fit, 1));
+  }
+  .tally-ask {
+    display: none;
+  }
+  .tally-main,
+  .tally-scene[data-compact="true"] + .tally-main {
+    padding-top: 0.3rem;
+  }
+  .tally-pager {
+    height: 1.7rem;
+  }
+  .tally-status {
+    height: 2.2rem;
+  }
+  .tally-dock {
+    padding-block: 0.35rem max(0.45rem, env(safe-area-inset-bottom));
+  }
+  .tally-dock-mic {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0;
+  }
+  .tally-dock-icon {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .tally-dock-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The 3D row on the stage. It has more room to the sides than a phone, so the eye sits further back. */
+@media (min-width: 640px) {
+  .tally-panel[data-mode="voice"] .tally-deck {
+    perspective: 80rem;
+  }
+}
+/* A row this wide (the stage on a computer) is not very high, so a card lies down: the picture on the left, as big as the
+   row allows, and the toy's name, rating, price and button beside it. That makes the toys much bigger than portrait cards
+   in the same row. The cards beside the front one are turned towards it, as on a phone (see .tally-slide above). */
+@container (min-width: 52rem) {
+  .tally-slide {
+    --pic: clamp(5rem, calc(100cqh - 2.5rem), 20rem);
+    --w: calc(var(--pic) + 15rem);
+  }
+  .tally-slide-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 0.6rem 1.1rem 0.6rem 0.6rem;
+    border-radius: 2rem;
+  }
+  .tally-slide-hit {
+    border-radius: 2rem;
+  }
+  .tally-slide-pic {
+    flex: none;
+    width: var(--pic);
+    border-radius: 1.5rem;
+  }
+  .tally-slide-info {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0;
+  }
+  .tally-slide-name {
+    min-height: 0;
+    font-size: 1.4rem;
+    line-height: 1.12;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .tally-slide-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.15rem 0.8rem;
+    font-size: 0.82rem;
+  }
+  .tally-slide-buy {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.8rem;
+    margin-top: 0.35rem;
+  }
+  .tally-slide-look {
+    width: auto;
+    padding: 0 0.8rem;
+    justify-content: flex-start;
+    white-space: nowrap;
+  }
+  .tally-slide-look span {
+    display: inline;
+  }
+}
+/* a row that is not so high (a laptop window): the rating and the ages go, and the writing is a little smaller, so the card
+   still fits the row; a very low row (a short window) gets smaller writing again */
+@container (min-width: 52rem) and (max-height: 15.5rem) {
+  .tally-slide-meta {
+    display: none;
+  }
+  .tally-slide-info {
+    gap: 0.4rem;
+  }
+  .tally-slide-name {
+    font-size: 1.2rem;
+  }
+  .tally-slide-buy {
+    margin-top: 0.15rem;
+  }
+  /* the picture is small here: the button on it keeps just its eye */
+  .tally-slide-look {
+    width: 1.85rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .tally-slide-look span {
+    display: none;
+  }
+}
+@container (min-width: 52rem) and (max-height: 11.5rem) {
+  .tally-slide-info {
+    gap: 0.25rem;
+  }
+  .tally-slide-name {
+    font-size: 1.05rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
 }

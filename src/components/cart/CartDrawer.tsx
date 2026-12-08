@@ -85,7 +85,7 @@ export function CartDrawer() {
       {open && (
         <motion.div
           key="drawer"
-          className="fixed inset-0 z-[80] flex items-end justify-end bg-ink-deep/60 backdrop-blur-[3px] sm:items-stretch"
+          className="fixed inset-0 z-[92] flex items-end justify-end bg-ink-deep/60 backdrop-blur-[3px] sm:items-stretch"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

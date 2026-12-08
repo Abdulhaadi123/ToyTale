@@ -11,7 +11,7 @@ The panel has two views of the same conversation. The shopper switches between t
 | | Voice view | Chat view |
 | --- | --- | --- |
 | How it opens | the panel opens in the view the shopper used last in this tab (chat the first time); the microphone in the chat view goes to voice | "Type instead" in the voice view |
-| What it looks like | Tally fills the top in a toy room with a speech balloon; the toys she found are a row of cards under her; one big microphone at the bottom | the old look: a stage that folds into a slim header, chat bubbles, the toys under each answer, a text box with a small microphone |
+| What it looks like | **On a computer a big stage in the middle of the screen** (the page dimmed behind it): Tally in the middle of a toy room, about half of the stage high, her speech balloon beside her; the toys she found are a row of big 3D cards under her; one big microphone at the bottom. On a phone the same, filling the screen | the old look: a card at the bottom right (the whole screen on a phone), a stage that folds into a slim header, chat bubbles, the toys under each answer, a text box with a small microphone |
 | Does she talk? | yes, and she goes through the toys one by one | no, she only writes |
 | Typing | one line: the shopper's words are shown under her, "Type instead" switches views | the text box |
 
@@ -19,7 +19,7 @@ Switching to voice with the microphone starts listening at once. Switching to ch
 
 ## What the shopper sees
 
-- **Launcher.** A round button with Tally's face. Once per visit, after a few seconds, she says hello (computers only). It opens a card on a computer and the whole screen on a phone.
+- **Launcher.** A round button with Tally's face. Once per visit, after a few seconds, she says hello (computers only). It opens a card at the bottom right on a computer (the chat view) and the whole screen on a phone; the voice view on a computer is the big stage described below.
 - **Tally** is an original cartoon character (a toy-pilot kid with a helmet and a headset), drawn in SVG. She is not an animal and not a copy of any existing mascot. She reacts to what is happening (`idle`, `listening`, `thinking`, `speaking`) and to how her last answer went (`happy`, `oops`, `calm`).
 - **The balloon** is the one place she talks in the voice view. It types out the line she is saying, shows "Looking for toys" while she thinks, and turns into a dashed "you" balloon with the shopper's live words while they talk. A line that is too long for a small balloon shrinks a little (down to about three quarters of its size) instead of scrolling; `useFit` in `AssistantScene.tsx` does this.
 - **The row of toys** (`AssistantDeck.tsx`) is a coverflow carousel: the toy she is talking about is in front, its neighbours peek in from the sides. It follows her. The shopper can take over at any time (drag or swipe, the arrows, the dots, a tap on a neighbour, the Left, Right, Home and End keys), which also stops her talking. The card has Look closer (opens Quick Look) and Add (works as everywhere else).
@@ -28,6 +28,16 @@ Switching to voice with the microphone starts listening at once. Switching to ch
 - Before anything has been said the voice view shows a short list of things to try and the privacy line.
 - The speaker button mutes her voice (remembered in the browser); the bin starts a new chat; the bag opens the cart.
 - A browser without voice still works: the microphone says so and the typed chat is fully usable.
+
+### The voice stage on a computer (640 px and wider)
+
+When the voice view is shown on a screen 640 px wide or more, the panel is not a card in the corner but a **stage in the middle of the screen**: up to 74rem wide and 52rem high (never bigger than the window minus 2rem), with the page behind it dimmed (`.tally-backdrop`, a plain dark gradient on purpose: a `backdrop-filter` blur would be redone on every frame the page moves behind it). The page does not scroll while the stage is open, Tab stays inside it, and Escape or the X closes it. A click on the dim does nothing, so it can never stop her in the middle of an answer. Quick Look and the cart drawer open above the stage (`z-[92]`; the stage is `z-[90]`, its backdrop 89).
+
+* **The room** (`AssistantScene.tsx`, `.tally-scene`) runs edge to edge across the top. Tally is in the middle, her height equal to the room's (about half of the stage while there are no toys, about a third once toys are shown or on their way: `data-compact`), over slowly turning sun rays, hovering a little. With a mouse she turns towards the pointer (the head more than the body), her eyes follow it, and the toys of the room move against it, the near ones more than the far ones (`--px`, `--py` written on the room; `--z` on each toy). Her balloon sits beside her in a grid column: on her right while she talks, on the left (dashed, "you") while the shopper does. Her name and the round buttons sit in the corners. Seven toys float around (five of them on a phone, in the small room along the top).
+* **The cards** lie down when the row is wide enough (`@container (min-width: 52rem)` on `.tally-deck`): the picture on the left as big as the row allows, the name, rating, price and Add beside it; the neighbours are turned towards the front card in 3D as before. In a lower row the rating goes, and in a very low one the writing gets smaller (`15.5rem` and `11.5rem` steps).
+* **Sizes** all come from the stage (`container: tally-stage / size`, `cqh` and `cqw`), so the room, her, the balloon's writing and the cards follow the window. Short windows have their own steps (700 px, 540 px: the stage fills the window, 440 px: a phone held sideways).
+* **A phone (under 640 px)** keeps the old full-screen layout, unchanged.
+* The old max-height rules for the small room (`.tally-scene` in `globals.css`, above the stage block) still exist for the phone; the stage block comes last in the file on purpose so it wins on a computer.
 
 ### The walk-through
 
@@ -89,7 +99,7 @@ The `Permissions-Policy` header in `next.config.ts` must keep `microphone=(self)
 | File | Job |
 | --- | --- |
 | `src/components/assistant/AssistantLauncher.tsx` | the round button, the once-per-visit hello, lazy-loads the panel (its own chunk); mounted in `Shell.tsx` right after `CartDock` |
-| `AssistantPanel.tsx` | the card or full screen shared by both views: slide in and out, focus handling, Escape, phone scroll lock, and the switch between the views |
+| `AssistantPanel.tsx` | the card, the full screen or the big voice stage shared by both views: slide in and out, the dimmed backdrop of the stage, focus handling, Escape, scroll lock (phone and stage), and the switch between the views |
 | `AssistantVoiceView.tsx` | the voice view: the room, the row of toys, the strip, the dock, the first-time ideas |
 | `AssistantChatView.tsx` | the chat view: stage, messages, notice, text box (and the scroll anchoring that keeps the newest answer in view) |
 | `useAssistantController.ts` | the conversation logic, one hook for both views: microphone, speech, "thinking", the walk-through, hands-free reopening, errors, stale-answer protection. `useAssistantController(talk)`: `talk` is true in the voice view; in the chat view she stays silent |
