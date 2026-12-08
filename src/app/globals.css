@@ -1743,7 +1743,8 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
   justify-content: center;
   transform-style: preserve-3d;
   transform: translate3d(calc(var(--d) * var(--w) * var(--gap, 0.62) + var(--drag, 0px)), 0, calc(var(--ae) * -4.5rem)) rotateY(calc(var(--e) * -38deg));
-  z-index: calc(10 - var(--ad));
+  /* the nearer to the front, the higher; dragging past half a card hands the top place to the next card (it rounds) */
+  z-index: calc(10 - var(--ae));
   transition:
     transform 0.65s var(--ease-out-expo),
     opacity 0.4s ease,
