@@ -59,8 +59,8 @@ written in this repository; keep it that way.
 
 ## 1. Status at a glance
 
-ToyTale is an online toy shop for Pakistan (prices in PKR; cash on delivery is the only way to pay). The website is finished and tested for everything agreed so far **except** online card/wallet payment, customer emails and the
-optional play-guide editor. Those need decisions or accounts only the owner can provide.
+ToyTale is an online toy shop for Pakistan (prices in PKR; cash on delivery is the only way to pay). The website is finished and tested for everything agreed so far **except** customer emails and the
+optional play-guide editor (online card or wallet payment is set aside: on 2026-12-08 the owner chose cash on delivery only). Those need decisions or accounts only the owner can provide.
 
 Two facts matter more than any others:
 
@@ -86,13 +86,14 @@ Two facts matter more than any others:
 | Tally, the voice toy guide (floating avatar, speak or type, toys from the real catalogue appear under her answer) | **Frontend done with a small rule-based stand-in for the AI.** The real AI is not connected (section 6.14, 15.G, `docs/TALLY.md`) | 49 unit tests (brain, walk-through, lips, voice); the panel, the lips and the production build checked in a browser with a mocked microphone and voice; a real microphone and real speech are **not** tested by the assistant |
 | Real Firebase project and keys | **Done (2026-12-07).** Spark plan, keyless access from Vercel, Cloudinary photos (section 12.2, 17) | browser run on a Preview and on production |
 | Speed and caching on Vercel production | **Done (2026-12-08).** PageSpeed home: mobile 94 on a good run (some runs show "NO_LCP" and no score, see 12.2), desktop 97 to 100; every public page is served from the edge cache after the first request; an admin save shows at once (sections 6.4, 12.2) | PageSpeed Insights on production, header and cache tests in a browser |
-| Online payment (cards, JazzCash, Easypaisa...) | **Not started. Needs the owner to choose a provider.** | n/a |
+| Admin panel kept apart from the customer account, Home tab in the header, cash on delivery as the only payment method, steadier admin sidebar | **Done in code (2026-12-08) on the branch of record (`c6d4646` and after), not on `main` yet.** Vercel built it; the Preview has not been opened (it sits behind Vercel's login), so the browser test waits for the owner's OK to merge (12.2) | 72 unit tests, a type-check compared with the old code, the Vercel build, header widths measured on production |
+| Online payment (cards, JazzCash, Easypaisa...) | **Set aside.** The owner chose cash on delivery only (2026-12-08). A gateway is a future decision (15.B). | n/a |
 | Emails to customers (order confirmation, shipped) | **Not built.** Only Firebase's own auth emails exist. | n/a |
 | Admin editor for the play guides (the `/stories` articles) | **Not built** (optional, offered, not requested) | n/a |
 | About, Story, Cast, Play Room, Picture Book words and 3D scenes | Stay in code on purpose | n/a |
 | Merging the Firebase work into `main` / going live | **Done (2026-12-07)**, fast-forward, with the owner's go-ahead once the real-project tests passed | production `/api/health`, public pages, no-login API checks |
 
-**Only the owner can unblock:** (1) choose a payment provider and open a merchant account, (2) fill the shop (section 15.A3: real email, WhatsApp,
+**Only the owner can unblock:** (1) say whether the assistant may merge the 2026-12-08 work into `main` (and later, if you ever want online payment, choose a provider), (2) fill the shop (section 15.A3: real email, WhatsApp,
 opening hours, review the policies, photos), (3) try customer sign-up, the verification and reset emails, and Tally's microphone,
 (4) say when to merge anything further into `main`.
 
@@ -133,7 +134,7 @@ opening hours, review the policies, photos), (3) try customer sign-up, the verif
 | --- | --- | --- | --- |
 | `main` | `7f4304b` (2026-12-08, the Tally 3D cards). It was `34669ae` right after the go-live on 2026-12-07, `5eae415` "Fix accessibility issues found by an automated audit" until then, and the Tally commits went in at `97a7bf8` | **Vercel's production branch** (the live shop). Since 2026-12-07 it holds the whole Firebase work: it was fast-forwarded to the branch of record after the real-project tests passed, with the owner's go-ahead. | Push or merge only when the owner says so in plain words. |
 | `claude/brave-goldberg-l1smio` | `16905c8` "Move the product catalogue and store settings to Firestore" | An earlier working branch. **Stale.** It stops at the catalogue move. | Leave untouched. |
-| `claude/firebase-backend-179645964320645` | `7f4304b` when the 3D cards went live (the same commit as `main`; commits after it are handoff notes only), and `34669ae` at the go-live | **The branch of record.** All work is done and tested here first (Vercel builds it as a Preview), then fast-forwarded into `main` when the owner agrees. | All work and pushes go here. |
+| `claude/firebase-backend-179645964320645` | `c6d4646` and the notes after it (2026-12-08: admin panel apart from the customer account, Home tab, cash on delivery only, admin sidebar). **Ahead of `main`, not merged.** It was `7f4304b` when the 3D cards went live (the same commit as `main`), and `34669ae` at the go-live | **The branch of record.** All work is done and tested here first (Vercel builds it as a Preview), then fast-forwarded into `main` when the owner agrees. | All work and pushes go here. |
 
 Find the exact current tips with `git ls-remote --heads origin`. The table above and the history below were written first on 2026-12-06 and brought up to date on 2026-12-07.
 
@@ -192,6 +193,8 @@ The harness of a Claude Code session may still print "commit and push" reminders
 | `0eae92e` | 12-08 | Speed: no 3D on a software WebGL driver, and the home 3D starts after the page has loaded | `src/lib/webgl-renderer.ts`, `useWebGL.ts`, `HomeHero.tsx`, a unit test. PageSpeed mobile on the home page went from 60 to 94 (section 12.2). |
 | `f4f8349`, `7f4304b` | 12-08 | Tally voice view: the toy cards are a 3D carousel (the owner asked for the cards under Tally to look 3D). **Both are on `main`** (fast-forward to `7f4304b`, with the owner's OK for this one merge) | `src/app/globals.css` (`.tally-deck`, `.tally-slide*`, `tally-card-sway`, `tally-slide-in`), `src/components/assistant/AssistantDeck.tsx` (mouse lean `--tx/--ty`, drag roll `--dn`, `--gap`). Looked at on production with the same CSS injected (desktop card, phone-width frame, mid-drag states); the real build was **not** opened on the Preview (it is behind Vercel's login and the test browser is not signed in to Vercel), so the first look at the real code was on production after the merge. **Checked on production (12-08, `main` = `7f4304b`)** with a real mouse and a stand-in microphone (the browser's speech recognition was replaced by a small script, so no real voice was used): hovering the front card sets `data-tilt` and `--tx/--ty`, the card gets a `matrix3d` tilt and its picture sits 22 px in front of it; a real swipe moved to the next toy and removed the temporary `--drag` and `--dn`; a new answer dealt the new cards in; no console messages (watched from after the page had loaded); the stylesheet is the same size as before (about 30 KB sent, 181 KB unpacked). **Not checked:** PageSpeed after this change (it is CSS inside a panel that opens on demand, so no change is expected), `prefers-reduced-motion` on the real build (read from the code only: no sway, no lean), a real phone, and Tally with a real microphone. |
 | `6a5c522` | 12-08 | Shop: give the server placeholder the live toolbar's height | `ShopFallback.tsx`: the product grid no longer jumps 44 px when the live list replaces the placeholder (shop, category and collection pages). |
+| `c6d4646` | 12-08 | Admin sees only the admin panel, Home tab, cash on delivery only, steadier admin sidebar. **On the branch only, not on `main`.** | An admin who logs in goes to `/admin`, `/account` sends an admin to `/admin`, and for an admin the header account icon and the menu link say "Admin panel" (`AuthForms.tsx`, `AccountShell.tsx`, `SiteHeader.tsx`, `MenuOverlay.tsx`). **Home** is the first header tab (`nav.ts`, `SiteHeader.tsx`). **Bank transfer is gone everywhere:** the types, `placeOrderSchema` (`z.literal("cod")`), settings (a saved `bank` is dropped on load and disappears on the next save), the FAQ and policy wording, checkout, cart, product page, trust bar, footer, order pages, admin order detail and overview, the demo seed and the browser key (`toytale-orders-v2`); `bank-wording.test.mjs` became `cod-only.test.mjs`. **Admin sidebar:** a fixed panel, only the menu list scrolls, "Log out" is pinned at the bottom (the old sidebar needed 870 px in an 832 px window), and the global grain overlay is hidden inside the admin (`AdminShell.tsx`, `globals.css`). |
+| (next) | 12-08 | Header: the inline tabs only from 1280 px wide; notes | `SiteHeader.tsx` (`xl:flex`, it was `lg:flex`). With Home added the tabs need about 1190 px of header; at 1024 px they overflowed by 72 px (and on the old header "Shop all", "Play room" and "Our story" already wrapped onto two lines between 1024 and about 1170 px). Below 1280 px the Menu button carries them, as on a phone. This file. |
 
 ### 3.5 Git procedure on this project
 
@@ -298,7 +301,7 @@ useAccount(), service layer, liveApi ----fetch--> src/app/api/**/route.ts       
 * `src/lib/services/index.ts` is the **service layer**. Every write the storefront makes (place order, cancel, review, newsletter, track...) goes through it. Demo: acts on Zustand stores with simulated delays. Live: `fetch` to `/api/...`. Its header comment still says "frontend demo implementation": the live bodies were added later, same signatures.
 * `src/lib/admin/liveApi.ts` is the admin screens' API client; `src/components/admin/live/*` are the live-mode admin screens (`LiveXxx`), `src/components/admin/AdminXxx.tsx` choose between demo and live.
 * `WishlistSync` merges a visitor's browser wishlist into their account on login and keeps it in `users/{uid}.wishlist`. `DemoDataBootstrap` seeds demo orders and customers in demo mode only.
-* Persisted browser keys (demo mode and some live conveniences): `toytale-account-v1`, `toytale-admin-v1`, `toytale-cart-v3`, `toytale-orders-v1`, `toytale-wishlist-v1`, `toytale-compare-v1`, `toytale-recent-v1`, `toytale-newsletter-v1`.
+* Persisted browser keys (demo mode and some live conveniences): `toytale-account-v1`, `toytale-admin-v1`, `toytale-cart-v3`, `toytale-orders-v2` (v2 since 2026-12-08, so an old demo order with a bank method cannot linger in a browser), `toytale-wishlist-v1`, `toytale-compare-v1`, `toytale-recent-v1`, `toytale-newsletter-v1`.
 
 ### 6.3 Server building blocks (`src/server`)
 
@@ -630,6 +633,7 @@ Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh
 | **Demo-mode flows** | `flow1/2/3.cjs`, `feel.cjs`, `storymode.cjs`, `drag.cjs` | `scripts/browser/run/demo-regression.sh` (production build without Firebase, about 10 min) | purchase flow, demo admin, search/filters/compare/quick look, motion, story mode, drag-to-cart |
 | Old audit helpers | `crawl.cjs`, `audit.cjs`, `clipaudit.cjs`, `cls.cjs` | by hand | routes, overlaps, clipped text, layout shift |
 | **Tally** (Node runner, no browser, no network) | `scripts/assistant/{brain,tour,lips,voice}.test.mjs` (+ a small loader that resolves the `@/` imports) | `npm run test:assistant` | **49 tests**: the brain (age, budget, toy type, "cheaper", "show more", filler words, unknown words, the session is never changed in place), the walk-through, the lip timeline, the voice (lips follow word marks, late "finished" reports, pacing) |
+| **Unit tests of plain logic** (Node's built-in runner, no network, no emulators) | `scripts/backend/unit/*.test.mjs` (`absolute-url`, `cloudinary`, `cod-only`, `config`, `contact-details`, `federation`, `webgl-renderer`, `wishlist-merge`; they use the same `@/` loader as Tally) | `npm run test:unit` | **72 tests**, including `cod-only.test.mjs`: one payment method, the payment statuses, settings drop a legacy `bank`, no wording (live or demo) mentions a bank transfer, the FAQ "How can I pay?", the seed orders are all cash on delivery |
 
 `rules.test.mjs` checks that the deny-all rules really refuse direct reads and writes to Firestore and Storage (a stranger and a signed-in customer alike), and that a photo can be viewed only through its own link. `orders.test.mjs` includes concurrency (the last unit cannot be bought twice), price-changed 409, idempotent retries, stock restore, coupon limits, and the order webhook (it listens on `:3398`).
 
@@ -641,6 +645,12 @@ Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh
 * **Demo regression:** passed on a production build with no Firebase variables.
 * **Repo copies of the browser scripts** were smoke-run on 2026-12-06 from `scripts/browser/` against a dev server: `fb-ui-search` 11/11, `fb-ui-collections` 9/9, `fb-ui-auth` 21/21, no console errors.
 * **Typecheck and lint** (2026-12-06, just before the handoff commit): `tsc --noEmit -p .` and `eslint src scripts` both finished with exit code 0 and no messages.
+* **Admin panel by role, Home tab, cash on delivery only, admin sidebar (2026-12-08; commit `c6d4646` and after, on the branch of record, not on `main`).**
+  * `npm run test:unit`: **72/72**. A TypeScript compiler (tsc 7.0.2) was found in the assistant's sandbox (section 13); the errors of the old commit and of the working tree were compared by kind (without React or Next types the list is noisy): **no new** error of the kinds that matter (TS2367, TS2322, TS2353, TS2339).
+  * **Vercel built the commit** (status `success`), which is the first real compile of the React parts. The Preview was **not opened**: it needs a Vercel login that the test browser does not have.
+  * **Sidebar:** measured in the owner's 1600 x 832 window, the old one needed 870 px of height, so "Log out" was cut off. The scroll "jerk" was **not reproduced** (a replica ran at a steady 60 fps with the old sticky sidebar and with the grain), so the fixed panel and the hidden grain are a likely cure, not a proven one: watch the real admin after the merge.
+  * **Header width,** measured on production by narrowing the header and adding a Home tab by script: the tabs fit from about 1240 px; at 1024 px they overflowed by 72 px, so they now start at `xl` (1280 px).
+  * **Not tested yet (needs a deployed build the test browser can open):** the admin login redirect, the header admin icon, `/account` for an admin, a guest cash-on-delivery checkout and the order pages, the admin order page and Overview, Settings without the bank card, the FAQ and policies, the Home tab itself, the sidebar on the real admin pages, console errors. Customer sign-up still needs the owner.
 
 * **Added later, not yet run (no emulators in that session):** `scripts/backend/tests/import-scope.test.mjs` (2 tests for the clean-start import).
 * **Tally (2026-12-07):** `npm run test:assistant` 49/49. The panel, the lips and the production build were looked at in headless Chrome with a **mocked** microphone and voice (the same on the Vercel Preview and on production: the mouth shapes change while she speaks, the microphone is allowed by `Permissions-Policy`). **Not run by the assistant:** the real microphone and real speech (the owner was asked to test on Chrome/Edge), the browser suites with the launcher in place.
@@ -694,6 +704,8 @@ The assistant's container is ephemeral and restarts: emulators and dev servers d
 * **Rate limits are real on the real database and shared by every deployment** (the Preview and production use the same Firestore): orders 25/hour per IP (rejected attempts count), cancel 20/h, reviews 8/h, contact 8/h, newsletter 10/h, track 15 per 10 min, coupon 40 per 10 min, login 20 per 10 min, register 8/h, forgot-password 6/h, search log 60 per 10 min. A `429` carries `Retry-After`. The window starts at the first attempt (`rateLimits` documents hold `resetAt`).
 * **Org policy**: the Google Cloud organization forbids service-account keys, hence the keyless setup (section 10, `docs/FIREBASE_SETUP.md` Part E). If a new Vercel project or team is created, the workload identity pool needs new subjects (`owner:<team>:project:<project>:environment:production|preview`).
 * **Test data in the real database.** Six cancelled test orders (TT-100241 to TT-100246, names "ZZ Buyer", "Admin Tester", "ZZ Prod Test") were left because deleting data needs the owner's approval; delete them in the Firebase console (Firestore, `orders`) and delete the `counters/orders` document so the first real order is TT-100241 again. The product code counter is `counters/sku` (it ran up to 1201 during a product test; harmless).
+* **A TypeScript compiler exists in the assistant's sandbox** (found 2026-12-08): `/home/claude/.npm-global/bin/tsc`, version 7.0.2. There is still no `node_modules` and no network, so React, Next and zod have no types and a full `tsc` run is noisy. What works: check out the old commit in a `git worktree`, run `tsc --noEmit` there and in the working tree, and compare the error lists **ignoring line numbers**; new TS2367, TS2322, TS2353 or TS2339 errors are real. Unit tests: `npm run test:unit` (the same loader as `test:assistant`).
+* **Measuring a layout without resizing the owner's window:** a fixed header can be narrowed from the page (`header.style.right = (documentWidth - W + 10) + "px"`) while the media queries stay at the real width; that is how the header was measured at 1024 to 1280 px.
 
 ---
 
@@ -721,6 +733,7 @@ The assistant's container is ephemeral and restarts: emulators and dev servers d
 | new | Owner's content work: real contact email and WhatsApp, policy review, real photos for the 88 toys that only have drawings | Pending: owner (15.A3) |
 | new | Merge into `main` and production go-live | Done 2026-12-07 |
 | new | Speed: PageSpeed, cache test, 3D off on software WebGL, shop placeholder shift | Done 2026-12-08 (12.2, 6.4) |
+| new | Admin panel apart from the customer account; Home tab; cash on delivery only; admin sidebar | Code done 2026-12-08 on the branch (12.2); waiting for the owner's OK to merge, then a browser test on production |
 
 ---
 
@@ -752,7 +765,7 @@ optionally set `ORDER_WEBHOOK_URL`; mark the Cloudinary and WIF variables as "Se
 
 ### B. Online payment (blocked on the owner's choice)
 
-Today: cash on delivery only; no gateway is pretended. The owner has **not** said which provider. Names that appear in vendor guides for Pakistan (not verified by us, and these are vendor blogs): Safepay, PayFast, JazzCash, Easypaisa. Sources read: `https://www.payoneer.com/resources/business/guide-to-payment-gateways-in-pakistan/` and `https://www.xstak.com/blog/payment-gateways-in-pakistan`. Check the provider's own current documentation before building.
+Today: cash on delivery only; no gateway is pretended. On 2026-12-08 the owner said to keep cash on delivery only, so treat this section as a future option, not a to-do. The owner has **not** said which provider. Names that appear in vendor guides for Pakistan (not verified by us, and these are vendor blogs): Safepay, PayFast, JazzCash, Easypaisa. Sources read: `https://www.payoneer.com/resources/business/guide-to-payment-gateways-in-pakistan/` and `https://www.xstak.com/blog/payment-gateways-in-pakistan`. Check the provider's own current documentation before building.
 
 What the owner must do: choose a provider, open a **merchant account**, get **sandbox keys first**, and put keys into Vercel (never chat).
 
@@ -821,6 +834,9 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 | Rich text is a tiny safe subset, never HTML | Owner-edited text cannot inject scripts | `src/lib/richtext.ts` |
 | Search tracking stores only committed, non-personal terms | Useful for the owner, no privacy cost | `server/searches.ts` |
 | Cash on delivery is the only payment method | The owner asked for it (2026-12-08); nothing pretends to take money, and there is no bank account to keep right | `PAYMENT_METHODS`, `placeOrderSchema` |
+| An admin sees only the admin panel; the customer account is for customers | The owner asked for two separate panels by role: an admin who logs in lands on `/admin`, `/account` sends an admin there, and the header icon and menu say "Admin panel" | `AuthForms.tsx`, `AccountShell.tsx`, `SiteHeader.tsx`, `MenuOverlay.tsx` |
+| The admin sidebar is a fixed panel and only its menu list scrolls | The old sticky sidebar was taller than a laptop window, hid "Log out" and may have jittered on scroll | `AdminShell.tsx`, `globals.css` |
+| The header's inline tabs start at 1280 px | With Home they need about 1190 px; below that they overflowed or wrapped, so the Menu button carries them | `SiteHeader.tsx` |
 | Starter data imported on demand, never automatically | The owner decides when; re-import never undoes their edits | `server/seed.ts` |
 | Import has a "clean start" choice (`toys: "story"`): only the six story toys | A real shop does not want 91 made-up toys; the six story toys must exist because the Characters, Play Room and Picture Book pages are built around them. The code fallback that shows all 97 toys before any import stays (a backend test relies on it) | `server/seed.ts`, `ImportCard.tsx`, `import-scope.test.mjs` |
 | Photos optional | Needs the paid Firebase plan; 9 photographed toys already ship in `/public/images` | `FIREBASE_STORAGE_BUCKET` |
@@ -851,6 +867,9 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 5. **Customer emails:** do you want order confirmation emails? If yes, which email service?
 6. **Play guides editor:** do you want the `/stories` articles editable from the admin, or leave them in code?
 7. **Policies:** shipping, returns, privacy and terms are written from your settings but are sample texts; someone responsible must review them before real orders. Tick "policies reviewed" in Settings afterwards.
+8. **Test orders:** six cancelled test orders (TT-100241 to TT-100246) are still in the real database. May the assistant delete them and the order counter, so the first real order is TT-100241? (Deleting needs the owner's yes.)
+9. **Courier name and tracking number:** do you want a field for them on the admin order page, so the customer's tracking page can show them?
+10. **Merge:** the 2026-12-08 work (admin panel apart, Home tab, cash on delivery only, sidebar) is on the branch of record only. May it go into `main`, so it can be tested on production?
 
 ---
 
@@ -860,6 +879,8 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 * The first live order is **TT-100241**, not TT-1. (If test orders were placed and the counter was not reset, it is higher; the counter is `counters/orders`.)
 * Every toy says **"No reviews yet"** and no star number shows until a real review is approved: the live shop starts without made-up ratings.
 * **Only cash on delivery** is offered at checkout, and the checkout shows it as a fixed card, not a choice: that is intended (the owner asked for it on 2026-12-08), and the policy pages mention no bank transfer.
+* **An admin who opens `/account` lands on `/admin`**, and the header icon says "Admin panel": that is intended (two panels by role). Customers see the account as before.
+* **Below 1280 px the header shows no inline tabs** (Home, Categories, Shop all...); they are in the Menu button, as on a phone. That is intended (section 17).
 * **The contact email is missing** from the footer and policies until the owner saves a real one; they point to the contact form instead.
 * Right after a deployment the pages answer with `x-vercel-cache: PRERENDER` (the build-time copy); they refresh from the database after 5 minutes or on the next admin save.
 * A **429** on orders or login is the rate limiter (section 13), not an outage; it carries `Retry-After`.

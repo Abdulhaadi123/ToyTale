@@ -115,7 +115,9 @@ export function SiteHeader() {
           <Wordmark className="hidden min-[380px]:inline" />
         </TLink>
 
-        <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 lg:flex">
+        {/* The tabs need about 1190px of header (measured with Home added). Below xl the
+            menu button carries them, as it does on a phone, instead of wrapping labels. */}
+        <nav aria-label="Main" className="hidden min-w-0 items-center gap-0.5 xl:flex">
           <TLink
             href="/"
             aria-current={pathname === "/" ? "page" : undefined}
