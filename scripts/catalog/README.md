@@ -1,40 +1,50 @@
-# Best-seller products with pictures
+# The real catalogue (108 toys from the owner's sheet)
 
-`best-sellers.json` is a list of 30 real toys that other Pakistani toy shops stock widely, each with a picture already
-uploaded to this shop's Cloudinary account (`toytale/products/<slug>`) and the exact body the admin's "add a product"
-route takes (`payload`). `notes` says where each toy and picture came from. `import-in-admin.js` adds them to the shop.
+`best-sellers.json` lists 108 real toys, each with a picture already uploaded to this shop's Cloudinary account
+(`toytale/products/<slug>`) and the exact body the admin's "add a product" route takes (`payload`). `notes` says where each toy and
+picture came from. `/public/catalog/real-catalog.json` is the same list (without the sources) plus which toys go in each of the 7
+collections, the home page's featured and hero toys, and the ids of the starter toys to remove. `import-in-admin.js` does the work.
 
 ## Where this came from
 
-The owner's research sheet has three tabs: **Websites** (about 67 shops with traffic estimates), **Products** (49,660 listings
-with price, stock and a link to the product page on the other shop) and **Price comparison** (1,032 toys matched across shops).
-It has **no sales numbers and no pictures**. So "best seller" here is a proxy: the same product is listed by the most shops
-(only 83 toys are stocked by three or more). The 30 are the best of those that fit ToyTale (educational, baby, building,
-art, puzzles, board games) and that have a clean product photo.
+The owner's research sheet has three tabs: **Websites** (about 67 shops with traffic estimates), **Products** (49,660 listings with
+price, stock and a link to the product page on the other shop) and **Price comparison** (1,032 toys matched across shops). It has
+**no sales numbers and no pictures**. So "best seller" is a proxy: the same product is listed by the most shops. The 108 are the
+best of those that sit in 14 allowed shops' catalogues and have a clean product photo (pictures with another shop's banner or
+watermark were left out). The names are the sheet's; the **price is the lower median of the shops' in-stock prices**, rounded to Rs 10.
 
-The pictures were taken from the product pages linked in the sheet (the main photo, one per toy). **They belong to those
-shops or brands.** `notes.source_page` and `notes.source_image` say where each came from, so any of them can be replaced by the
-shop's own or the supplier's photo (Admin > Products > Edit > picture) or removed. Pictures with another shop's banner or
-watermark were left out.
+The pictures are the main photo from each product page linked in the sheet. **They belong to those shops or brands.**
+`notes.source_page` and `notes.source_image` say where each came from, so any of them can be replaced by the shop's own or the
+supplier's photo (Admin > Products > Edit > picture) or removed.
 
-## What is a placeholder (the owner must fill in)
+## What is a placeholder (the owner must check)
 
-* **Price**: the median of the shops' prices, rounded to Rs 10. Not a recommendation.
-* **Stock 0 and hidden**: nothing is for sale until the owner sets stock and publishes.
-* **Age range**: the age printed on the box photo where visible, otherwise a default for the category. Check it.
-* **Material, description, "what is in the box"**: "To be confirmed" and a plain sentence. No facts were invented.
-* **Brand**: all use the new generic brand `other` ("Other brands"); the real maker is in the product name.
-* No "Best seller" badge is set: the shop has sold none of these yet.
+* **Stock**: the script sets 10 for every toy (`STOCK` at the top). **Change it to the real stock before real orders.**
+* **Price**: market price from the sheet, not a recommendation.
+* **Age range**: an age printed on the shop's page where there was one (the top age is then a default), otherwise a default for the category.
+* **Material, description, "what is in the box"**: "See the pack for details", a plain sentence and nothing. No facts were invented.
+* **Brand**: all use the generic brand `other` ("Other brands"); the real maker is in the name.
+* The top 12 by shops stocking them carry the "Best seller" badge, because the owner asked for the best sellers; the shop itself has sold none yet.
 
-## How to add them to the shop
+## What the script does (in the admin, one paste)
 
-1. The live site must have the commit that adds the `other` brand (`src/data/catalog/taxonomy.ts`), otherwise the shop refuses the brand.
+1. Adds the 108 toys (published, stock 10). Existing toys are skipped.
+2. Fills the 7 collections with them, and sets the home page's 3 hero toys and 6 featured toys.
+3. Deletes the 91 made-up starter toys. **The 6 ToyTale story toys stay**: the shop locks them because the Characters, Play Room and
+   Picture Book pages are built on them (they are still made-up toys with the ToyTale brand).
+4. Switches off the categories that have no toy left in them.
+
+Steps 2 to 4 only run when step 1 had no failures, and the script can be run again safely.
+
+## How to run it
+
+1. The live site must have this commit (the `other` brand and `/catalog/real-catalog.json`): merge the branch, or use its Vercel Preview.
 2. Log in to the admin, open `/admin/products`, press F12 (Console), paste `import-in-admin.js`, press Enter.
-3. Run it again any time: toys that already exist are skipped. Set `PUBLISH = true` at the top to show them in the shop at once.
+3. To go back: Admin > Products > **Import the starter toys** brings the made-up toys back (it never undoes edits).
 
 ## How it was checked
 
-All 30 bodies pass the shop's real product schema (`productInputSchema`, including the picture-address rule and a negative
-control that rejects a wrong brand, a non-Cloudinary picture and an unknown category). All 30 Cloudinary addresses answer as
-images. The paste script was run against a fake admin API twice: 30 added, then 30 skipped. **Nothing was written to the real
-database** (that needs the owner's admin login).
+All 108 bodies pass the shop's real product schema (`productInputSchema`, including the picture-address rule; a negative control
+rejects a wrong brand, a non-Cloudinary picture and an unknown category). All Cloudinary addresses answer as images. The script was
+run twice against a fake admin API: 108 added, 7 collections, hero and featured set, 91 deleted, 6 story toys kept, empty categories
+hidden, and the second run changed nothing. **Nothing was written to the real database** (that needs the owner's admin login).
