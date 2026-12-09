@@ -3,8 +3,6 @@
 import { useSyncExternalStore } from "react";
 import { isSoftwareRenderer } from "@/lib/webgl-renderer";
 
-let cached: boolean | null = null;
-
 /** A driver that draws on the processor (SwiftShader, llvmpipe, Microsoft's Basic Render Driver) makes the 3D scenes stall the whole page: the flat pictures are better there. */
 function drawsOnProcessor(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
   try {
@@ -25,26 +23,61 @@ function constrained(): boolean {
   return false;
 }
 
-function detect(): boolean {
-  if (cached !== null) return cached;
-  if (constrained()) return (cached = false);
+type Verdict = "yes" | "no" | "later";
+let cached: boolean | null = null;
+let retries = 0;
+const listeners = new Set<() => void>();
+
+/**
+ * "no" for reasons that will not change (a slow connection, a small device, a processor-drawn renderer), "later" when the
+ * browser simply refused a graphics context this time (too many contexts open in other tabs, a busy graphics chip): that
+ * is worth asking again a moment later instead of showing the flat tiles until the next hard refresh.
+ */
+function probe(): Verdict {
+  if (constrained()) return "no";
   try {
     const canvas = document.createElement("canvas");
     const gl =
       (canvas.getContext("webgl2") as WebGL2RenderingContext | null) ??
       (canvas.getContext("webgl") as WebGLRenderingContext | null);
-    cached = !!gl && !drawsOnProcessor(gl);
+    if (!gl) return "later";
+    const software = drawsOnProcessor(gl);
     // free the throw-away context straight away (browsers cap live contexts)
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return software ? "no" : "yes";
   } catch {
-    cached = false;
+    return "later";
   }
+}
+
+function detect(): boolean {
+  if (cached !== null) return cached;
+  const verdict = probe();
+  cached = verdict === "yes";
+  if (verdict === "later") scheduleRetry();
   return cached;
 }
 
-const noop = () => () => {};
+function scheduleRetry() {
+  if (retries >= 3) return;
+  const wait = [1500, 4000, 9000][retries++];
+  window.setTimeout(() => {
+    const verdict = probe();
+    if (verdict === "yes") {
+      cached = true;
+      listeners.forEach((l) => l());
+    } else if (verdict === "later") scheduleRetry();
+  }, wait);
+}
 
-/** Whether the 3D scenes should run: the browser can create a WebGL context on a real graphics chip and the device/connection can afford it. False on the server. */
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  return () => {
+    listeners.delete(onChange);
+  };
+}
+
+/** Whether the 3D scenes should run: the browser can create a WebGL context on a real graphics chip and the device/connection can afford it. False on the server. A context the browser refused once is asked for again a few times. */
 export function useWebGLSupport(): boolean {
-  return useSyncExternalStore(noop, detect, () => false);
+  return useSyncExternalStore(subscribe, detect, () => false);
 }

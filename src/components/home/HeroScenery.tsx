@@ -6,8 +6,9 @@ const TILE_COLORS = ["bg-clay text-bone", "bg-mustard text-ink", "bg-sage text-b
 /** The same word, as flat paper tiles — used when WebGL isn't available. */
 export function TileFallback() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-      <div className="flex flex-wrap items-center justify-center gap-2 px-6 sm:gap-3">
+    // on wide screens the words of the shop are on the left, so the tiles keep to the right-hand half (like the 3D blocks)
+    <div className="absolute inset-0 flex items-center justify-center split:left-[46%]" aria-hidden="true">
+      <div className="flex max-w-[34rem] flex-wrap items-center justify-center gap-2 px-6 sm:gap-3 split:max-w-[30rem]">
         {"ToyTale".split("").map((ch, i) => (
           <span
             key={i}

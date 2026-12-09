@@ -918,6 +918,8 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 
 ## 19. Things that look like bugs but are not
 
+(2026-12-09) **"The ToyTale tiles sit on top of the headline until I hard-refresh."** Those flat tiles are `TileFallback` (the no-3D version of the hero), not the 3D blocks. It showed when the browser refused a WebGL context once (too many contexts in other tabs, a busy graphics chip): `useWebGLSupport()` cached "no" for the whole page visit, and `Boundary3D` kept the fallback after any scene error; only a hard refresh made a new try. Fixed: a refused context is now asked for again (after 1.5, 4 and 9 s, `src/hooks/useWebGL.ts`), `Boundary3D` retries a failed scene twice, and on wide screens the fallback tiles stay in the right-hand half instead of lying over the copy. Reasoned from the screenshot (a single flat row of 7 tiles in the middle); the glitch itself could not be reproduced, so ask the owner whether it still happens. A slow connection, a phone with 2 cores or fewer, data saver and processor-drawn renderers still get the flat tiles on purpose.
+
 (2026-12-09) The custom cursor bead (`src/components/shell/Cursor.tsx`, `.cursor-bead` in `globals.css`) now follows the mouse in 0.09 s and uses an ink fill with a white edge instead of `mix-blend-mode: difference`. The owner found the old 0.38 s trail slow; the blend mode also made the browser re-blend the page on every move. Not measured with a profiler, only reasoned and type-safe; ask the owner how it feels.
 
 
