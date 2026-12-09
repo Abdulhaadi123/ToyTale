@@ -62,27 +62,6 @@ export function playWoodTapSound(enabled: boolean): void {
   tone(ctx, { freq: 340, endFreq: 150, type: "triangle", decay: 0.09, gain: 0.14 });
 }
 
-/** Hollow wooden knock with adjustable pitch (letter blocks). */
-export function playKnock(enabled: boolean, pitch = 1): void {
-  if (!enabled) return;
-  const ctx = getCtx();
-  if (!ctx) return;
-  tone(ctx, {
-    freq: 260 * pitch,
-    endFreq: 120 * pitch,
-    type: "triangle",
-    decay: 0.14,
-    gain: 0.18,
-  });
-  tone(ctx, {
-    freq: 640 * pitch,
-    endFreq: 300 * pitch,
-    type: "sine",
-    decay: 0.06,
-    gain: 0.06,
-  });
-}
-
 /** Three-note "into the box" arpeggio. */
 export function playToyBoxDropSound(enabled: boolean): void {
   if (!enabled) return;
