@@ -30,8 +30,9 @@ export function Cursor() {
     const html = document.documentElement;
     html.classList.add("has-cursor");
     gsap.set(root, { xPercent: -50, yPercent: -50, x: -200, y: -200 });
-    const qx = gsap.quickTo(root, "x", { duration: 0.38, ease: "power3" });
-    const qy = gsap.quickTo(root, "y", { duration: 0.38, ease: "power3" });
+    // a short follow (0.09 s): the native arrow is hidden over links, so a long trail feels like a laggy mouse
+    const qx = gsap.quickTo(root, "x", { duration: 0.09, ease: "power2.out" });
+    const qy = gsap.quickTo(root, "y", { duration: 0.09, ease: "power2.out" });
 
     let shown = false;
     const setState = (state: string, text = "") => {

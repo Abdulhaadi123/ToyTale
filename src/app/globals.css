@@ -609,22 +609,24 @@ html[data-intro="play"] [data-hero]:not([data-go]) .rise {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #fff;
-  mix-blend-mode: difference;
-  transition: width 0.4s var(--ease-out-expo), height 0.4s var(--ease-out-expo),
-    background-color 0.25s, transform 0.2s var(--ease-spring), opacity 0.2s;
+  /* ink with a white edge shows on light and dark pages alike; no mix-blend-mode, which made the browser
+     re-blend the whole page under the bead on every mouse move */
+  background: var(--color-ink);
+  box-shadow: 0 0 0 2px #fff;
+  transition: width 0.2s var(--ease-out-expo), height 0.2s var(--ease-out-expo),
+    background-color 0.15s, transform 0.12s var(--ease-spring), opacity 0.12s;
 }
 .cursor-bead[data-state="link"] {
   width: 44px;
   height: 44px;
   background: transparent;
-  box-shadow: inset 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-ink);
 }
 .cursor-bead[data-state="label"] {
   width: 92px;
   height: 92px;
   background: var(--color-clay);
-  mix-blend-mode: normal;
+  box-shadow: none;
 }
 .cursor-bead[data-state="hidden"] {
   width: 0;

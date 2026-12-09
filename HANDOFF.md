@@ -916,6 +916,9 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 
 ## 19. Things that look like bugs but are not
 
+(2026-12-09) The custom cursor bead (`src/components/shell/Cursor.tsx`, `.cursor-bead` in `globals.css`) now follows the mouse in 0.09 s and uses an ink fill with a white edge instead of `mix-blend-mode: difference`. The owner found the old 0.38 s trail slow; the blend mode also made the browser re-blend the page on every move. Not measured with a profiler, only reasoned and type-safe; ask the owner how it feels.
+
+
 * **Policy pages show a "sample policy" notice** until "policiesReviewed" is ticked in Settings.
 * The first live order is **TT-100241**, not TT-1. (If test orders were placed and the counter was not reset, it is higher; the counter is `counters/orders`. Right now seven cancelled test orders exist, TT-100241 to TT-100247, so the first real order would be **TT-100248** until the owner agrees to clear them: section 18 item 8.)
 * Every toy says **"No reviews yet"** and no star number shows until a real review is approved: the live shop starts without made-up ratings.
