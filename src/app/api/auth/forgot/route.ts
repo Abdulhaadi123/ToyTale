@@ -1,5 +1,6 @@
 import { IdentityError, sendPasswordResetEmail } from "@/server/firebase/identity";
 import { handle, ok, readBody } from "@/server/http";
+import { sendAuthEmail } from "@/server/mail";
 import { enforceLimit } from "@/server/rate-limit";
 import { forgotSchema } from "@/lib/account/schemas";
 
@@ -7,6 +8,8 @@ import { forgotSchema } from "@/lib/account/schemas";
 export const POST = handle(async (req) => {
   await enforceLimit(req, "forgot", 6, 3600, "Too many reset requests. Please try again in a while.");
   const { email } = await readBody(req, forgotSchema);
+  // our own email through Resend when it is set up; otherwise (or if that fails) Firebase's plain one
+  if (await sendAuthEmail("reset", email)) return ok({ ok: true });
   try {
     await sendPasswordResetEmail(email);
   } catch (e) {

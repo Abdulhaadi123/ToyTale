@@ -2,6 +2,7 @@ import { subscribe } from "@/server/community";
 import { adminAuth } from "@/server/firebase/admin";
 import { sendVerificationEmail, signInWithPassword } from "@/server/firebase/identity";
 import { ApiError, handle, ok, readBody } from "@/server/http";
+import { sendAuthEmail } from "@/server/mail";
 import { enforceLimit } from "@/server/rate-limit";
 import { mintSession, roleFor, setSessionCookies } from "@/server/session";
 import { createUserDoc, toProfile } from "@/server/users";
@@ -30,7 +31,8 @@ export const POST = handle(async (req) => {
   if (input.newsletter) await subscribe(input.email, "account");
   const signedIn = await signInWithPassword(input.email, input.password);
   try {
-    await sendVerificationEmail(signedIn.idToken);
+    // our own email through Resend when it is set up; otherwise (or if that fails) Firebase's plain one
+    if (!(await sendAuthEmail("verify", input.email, input.name))) await sendVerificationEmail(signedIn.idToken);
   } catch (e) {
     // the account is made and works; the person can ask for another link later
     console.error("[auth] could not send the verification email:", e);

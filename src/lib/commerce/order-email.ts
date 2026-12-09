@@ -37,23 +37,23 @@ export interface BuiltEmail {
 }
 
 /* The shop's own colours (see globals.css), so the email looks like the shop. */
-const INK = "#1b2742";
-const SOFT = "#46536f";
-const PAPER = "#f6eddb";
+export const INK = "#1b2742";
+export const SOFT = "#46536f";
+export const PAPER = "#f6eddb";
 const PAPER_DEEP = "#ebdfc4";
-const BONE = "#fbf7ee";
-const CLAY = "#bc5039";
-const CLAY_DEEP = "#98382a";
-const MUSTARD = "#e3a53b";
-const SAGE = "#8aab94";
+export const BONE = "#fbf7ee";
+export const CLAY = "#bc5039";
+export const CLAY_DEEP = "#98382a";
+export const MUSTARD = "#e3a53b";
+export const SAGE = "#8aab94";
 const SAGE_DEEP = "#3f6b57";
 const SKY = "#a9cade";
-const SKY_DEEP = "#5a8cb3";
+export const SKY_DEEP = "#5a8cb3";
 const BEECH = "#d8a96d";
 const DASH = "#d9ccaa";
 
-const SERIF = "Georgia,'Times New Roman',serif";
-const SANS = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+export const SERIF = "Georgia,'Times New Roman',serif";
+export const SANS = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 export const escapeHtml = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
