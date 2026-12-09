@@ -126,12 +126,12 @@ export function HomeHero({ copy }: { copy: HeroContent }) {
         <div className="relative min-h-0 flex-1 split:absolute split:inset-0">
           {webgl ? (
             armed && (
-              <Boundary3D fallback={<TileFallback />}>
+              <Boundary3D fallback={<TileFallback right />}>
                 <HeroScene active={inView} play={introDone} progress={progress} eventSource={sectionRef} host={sectionRef} layout={split ? "split" : "stack"} instant={reduce} />
               </Boundary3D>
             )
           ) : (
-            <TileFallback />
+            <TileFallback right />
           )}
         </div>
 

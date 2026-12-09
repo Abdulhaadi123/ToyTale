@@ -1,14 +1,19 @@
+"use client";
+
 /* Shared pieces of the storybook hero: the same paper-cut sky, clouds and letter tiles, with no GSAP in them,
    so the shop's home page can wear the hero without downloading the story's animation library. */
+
+import { forceWebGL, useFlatReason } from "@/hooks/useWebGL";
 
 const TILE_COLORS = ["bg-clay text-bone", "bg-mustard text-ink", "bg-sage text-bone", "bg-sky-deep text-bone", "bg-blush text-ink", "bg-clay text-bone", "bg-mustard text-ink"];
 
 /** The same word, as flat paper tiles — used when WebGL isn't available. */
-export function TileFallback() {
+export function TileFallback({ right = false }: { right?: boolean }) {
+  const reason = useFlatReason();
   return (
-    // on wide screens the words of the shop are on the left, so the tiles keep to the right-hand half (like the 3D blocks)
-    <div className="absolute inset-0 flex items-center justify-center split:left-[46%]" aria-hidden="true">
-      <div className="flex max-w-[34rem] flex-wrap items-center justify-center gap-2 px-6 sm:gap-3 split:max-w-[30rem]">
+    // `right`: the words of the shop are on the left on wide screens, so the tiles keep to the right-hand half (like the 3D blocks)
+    <div className={`absolute inset-0 flex flex-col items-center justify-center ${right ? "split:left-[46%]" : ""}`}>
+      <div aria-hidden="true" className={`flex flex-wrap items-center justify-center gap-2 px-6 sm:gap-3 ${right ? "max-w-[34rem] split:max-w-[30rem]" : ""}`}>
         {"ToyTale".split("").map((ch, i) => (
           <span
             key={i}
@@ -19,6 +24,12 @@ export function TileFallback() {
           </span>
         ))}
       </div>
+      {/* the page chose flat pictures for this device; the visitor can still ask for the 3D one */}
+      {(reason === "constrained" || reason === "software") && (
+        <button type="button" onClick={forceWebGL} className="pointer-events-auto relative z-20 mt-5 rounded-full bg-bone/80 px-4 py-2 font-display text-sm font-bold text-ink underline-offset-4 shadow-paper hover:underline">
+          Try the 3D version
+        </button>
+      )}
     </div>
   );
 }

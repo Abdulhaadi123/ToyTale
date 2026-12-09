@@ -175,7 +175,7 @@ export function HeroChapter() {
         {/* ---------- 3D: the letter blocks ---------- */}
         <div className="relative min-h-0 flex-1 split:absolute split:inset-0">
           {webgl ? (
-            <Boundary3D fallback={<TileFallback />}>
+            <Boundary3D fallback={<TileFallback right />}>
               <HeroScene
                 active={inView}
                 play={introDone}
@@ -187,7 +187,7 @@ export function HeroChapter() {
               />
             </Boundary3D>
           ) : (
-            <TileFallback />
+            <TileFallback right />
           )}
         </div>
 
