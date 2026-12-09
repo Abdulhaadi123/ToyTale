@@ -141,12 +141,7 @@ export function CartDrawer() {
                     <ChestIcon open className="h-20 w-[5.5rem]" />
                   </div>
                   <h3 className="display-md mt-6">Your cart is empty.</h3>
-                  <p className="mt-3 max-w-[18rem] leading-relaxed text-ink-soft">Drag a toy onto the chest, or press the plus button on any product. Or start with one of these favourites.</p>
-                  <ul className="mt-8 w-full space-y-3 text-left">
-                    {suggestions.map((p) => (
-                      <SuggestionRow key={p.id} product={p} onNavigate={close} />
-                    ))}
-                  </ul>
+                  <p className="mt-3 max-w-[18rem] leading-relaxed text-ink-soft">Drag a toy onto the chest, or press the plus button on any product.</p>
                   <TLink href="/shop" onClick={close} className="mt-8 rounded-full bg-ink px-7 py-3.5 font-display font-bold text-bone transition-transform hover:scale-105">
                     Shop all toys
                   </TLink>
