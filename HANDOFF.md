@@ -832,6 +832,23 @@ Read 6.14 first. In short: write a `Brain` and export it as `assistantBrain` in 
 
 If the owner also wants Tally to remember people, keep chat history, or use a database or file storage for it, that is a new design (privacy, consent, retention, admin screen); do not start it unasked.
 
+### H. Real best-seller products with pictures (prepared 2026-12-09, **not yet imported**)
+
+The owner shared a Google Sheet and asked for the best sellers, with the pictures "from the sheet", to replace the static pictures. What the sheet really is: a **competitor price-research workbook** with three tabs, **Websites** (about 67 shops, traffic estimates), **Products** (49,660 listings: shop, category, name, brand, price, was-price, stock, link to the product page on that shop) and **Price comparison** (1,032 toys matched across shops, with "link keys" that are row numbers in the Products tab). It has **no sales numbers and no pictures**; the only way to a picture is the product-page link. The tab is public to anyone with the link (`.../gviz/tq?tqx=out:csv&gid=<gid>` works without a login; tab gids: Websites 1615872888, Products 777001, Price comparison 909640933).
+
+What was done:
+* **Ranking (a proxy, said so to the owner):** a toy is a "best seller" when the same product is listed by the most shops (only 83 toys are stocked by 3 or more). Picked 30 that fit ToyTale and have a clean product photo (pictures with another shop's banner or watermark were skipped).
+* **Pictures:** the main photo from each product page was downloaded, resized to at most 1600 px (JPEG), and uploaded to the shop's Cloudinary with a fixed name, `toytale/products/<slug>` (signed upload; re-running overwrites instead of duplicating). All 30 addresses answer as images.
+* **New brand `other` ("Other brands")** in `src/data/catalog/taxonomy.ts`, because the product form only accepts the ten made-up brands and real makers (Winfun, Mattel, VTech...) must not be labelled as ToyTale's own. The About page's "brands" count leaves it out. **The live site needs this commit before the import works.**
+* **`scripts/catalog/`:** `best-sellers.json` (30 products: the exact `POST /api/admin/products` body plus notes with the shop, page and picture each came from), `import-in-admin.js` (paste it in the browser console on `/admin/products` while logged in as admin; adds them as hidden drafts with stock 0, skips ones that exist), `README.md`.
+* **Checks:** all 30 bodies pass the real `productInputSchema` (and a negative control rejects a wrong brand, a non-Cloudinary picture and an unknown category); the paste script was run twice against a fake admin API (30 added, then 30 skipped). **Nothing was written to the real database**: the assistant has no admin login, and the Firestore login of the live site works only from Vercel.
+
+What is **placeholder** and must be set by the owner: price (median of the shops' prices), stock (0) and published (false), age range (printed on the box photo or a category default), material ("To be confirmed"), description (one plain sentence), no "Best seller" badge.
+
+Open points for the owner: (1) the pictures belong to other shops or brands; they should have permission or replace them with their own or the supplier's photos (`notes.source_page` and `source_image` say where each came from); (2) the 97 starter toys are **sample** toys with made-up names and brands, so the sheet's pictures cannot honestly go on them: either hide them once the real toys are published or keep both; (3) which of the 30 to sell, at what price and stock.
+
+Things learned: the assistant's cloud container only reaches hosts on its environment's allowed list. A new environment named "ToyTale" was created for this session (allowed: `docs.google.com`, `api.cloudinary.com`, `res.cloudinary.com`, the 14 shop sites the 30 pages are on, `cdn.shopify.com`). Pictures are linked as `http://`, but only HTTPS goes through the proxy, so rewrite them to `https://`. The Cloudinary API secret was shared in a chat and a screenshot: the owner should create a new one in Cloudinary and update Vercel (`CLOUDINARY_API_SECRET`) when this is done.
+
 ### F. Ideas not yet requested (do not build unasked)
 
 Courier integration and tracking numbers; invoices or packing slips; a returns and refund workflow beyond "cancel before packed"; admin roles and an audit log; product CSV import; order export; per-city delivery fees; customer-facing back-in-stock alerts; CAPTCHA on the public forms; Firebase App Check; paging or a search index when the catalogue grows past a few hundred toys.

@@ -1,0 +1,1490 @@
+[
+ {
+  "payload": {
+   "name": "WinFun Jungle Learning Board",
+   "slug": "winfun-jungle-learning-board",
+   "tag": "Educational toy",
+   "brand": "other",
+   "cats": [
+    "educational-toys",
+    "baby-toddler"
+   ],
+   "age": [
+    1.5,
+    4
+   ],
+   "price": 4650,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "WinFun Jungle Learning Board. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813608/toytale/products/winfun-jungle-learning-board.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 1,
+   "stores_listing_it": 5,
+   "market_price_range_rs": [
+    2950,
+    4650
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://www.theentertainer.pk/products/winfun-jungle-learning-board-d106591",
+   "source_shop": "The Entertainer",
+   "source_image": "https://www.theentertainer.pk/cdn/shop/products/d106591_winfun_-_jungle_learning_board_0f2ef162-df09-45cf-a7ee-e56b5661c954.jpg?v=1756726365",
+   "cloudinary_public_id": "toytale/products/winfun-jungle-learning-board",
+   "bytes": 127795,
+   "size": "1000x873"
+  }
+ },
+ {
+  "payload": {
+   "name": "Winfun Animal Pals Soft Blocks",
+   "slug": "winfun-animal-pals-soft-blocks",
+   "tag": "Building toy",
+   "brand": "other",
+   "cats": [
+    "building-blocks",
+    "baby-toddler"
+   ],
+   "age": [
+    3,
+    8
+   ],
+   "price": 3350,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Winfun Animal Pals Soft Blocks. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813608/toytale/products/winfun-animal-pals-soft-blocks.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 3,
+   "stores_listing_it": 4,
+   "market_price_range_rs": [
+    2150,
+    3750
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://bachaaparty.com/products/wf-soft-pals-blocks-0178-01",
+   "source_shop": "Bachaa Party",
+   "source_image": "https://bachaaparty.com/cdn/shop/files/DSC_2287_d6a12cc9-9175-4f48-bdaf-5be7a340b552.jpg?v=1792062006",
+   "cloudinary_public_id": "toytale/products/winfun-animal-pals-soft-blocks",
+   "bytes": 154575,
+   "size": "1500x1500"
+  }
+ },
+ {
+  "payload": {
+   "name": "Winfun Easy Grasp Rattle Ball",
+   "slug": "winfun-easy-grasp-rattle-ball",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler",
+    "sensory-toys"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 1000,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Winfun Easy Grasp Rattle Ball. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813609/toytale/products/winfun-easy-grasp-rattle-ball.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 4,
+   "stores_listing_it": 4,
+   "market_price_range_rs": [
+    890,
+    995
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://bachaaparty.com/products/wf-easy-grasp-rattle-ball-0779-01-0",
+   "source_shop": "Bachaa Party",
+   "source_image": "https://bachaaparty.com/cdn/shop/files/DSC_2498_54f504cb-61f9-4530-b55d-090ebad29a2a.jpg?v=1792128158",
+   "cloudinary_public_id": "toytale/products/winfun-easy-grasp-rattle-ball",
+   "bytes": 110150,
+   "size": "1500x1500"
+  }
+ },
+ {
+  "payload": {
+   "name": "UNO Spin Card Game",
+   "slug": "uno-spin-card-game",
+   "tag": "Board game toy",
+   "brand": "other",
+   "cats": [
+    "board-games"
+   ],
+   "age": [
+    6,
+    14
+   ],
+   "price": 2420,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "UNO Spin Card Game. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813609/toytale/products/uno-spin-card-game.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 5,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    2250,
+    2625
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://www.educationaltoys.pk/product/uno-spin-card-game/",
+   "source_shop": "educationaltoys.pk",
+   "source_image": "https://www.educationaltoys.pk/wp-content/uploads/2024/11/1000214534.jpg",
+   "cloudinary_public_id": "toytale/products/uno-spin-card-game",
+   "bytes": 208104,
+   "size": "800x800"
+  }
+ },
+ {
+  "payload": {
+   "name": "Winfun Groovy Baby Bongo",
+   "slug": "winfun-groovy-baby-bongo",
+   "tag": "Musical toy",
+   "brand": "other",
+   "cats": [
+    "musical-toys",
+    "baby-toddler"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 4850,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Winfun Groovy Baby Bongo. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813610/toytale/products/winfun-groovy-baby-bongo.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 6,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    4795,
+    6250
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://khanaan.pk/products/winfun-groovy-baby-bongo",
+   "source_shop": "Khanaan",
+   "source_image": "https://khanaan.pk/cdn/shop/products/81vPdR9k7CL._AC_SL1500_1200x738.jpg?v=1593757062",
+   "cloudinary_public_id": "toytale/products/winfun-groovy-baby-bongo",
+   "bytes": 141021,
+   "size": "1200x738"
+  }
+ },
+ {
+  "payload": {
+   "name": "Winfun Shake N Dance Pals - Crab",
+   "slug": "winfun-shake-n-dance-pals-crab",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler",
+    "sensory-toys"
+   ],
+   "age": [
+    0.25,
+    2
+   ],
+   "price": 4470,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Winfun Shake N Dance Pals - Crab. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813610/toytale/products/winfun-shake-n-dance-pals-crab.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 8,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    2646,
+    4995
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://www.theentertainer.pk/products/winfun-shake-n-dance-pals-crab-d110574",
+   "source_shop": "The Entertainer",
+   "source_image": "https://www.theentertainer.pk/cdn/shop/files/D110574WinfunShakeNDancePals-Crab4.jpg?v=1758892564",
+   "cloudinary_public_id": "toytale/products/winfun-shake-n-dance-pals-crab",
+   "bytes": 78245,
+   "size": "720x720"
+  }
+ },
+ {
+  "payload": {
+   "name": "Winfun Write 'N Draw Learning Board",
+   "slug": "winfun-write-n-draw-learning-board",
+   "tag": "Educational toy",
+   "brand": "other",
+   "cats": [
+    "educational-toys",
+    "creative-art-toys"
+   ],
+   "age": [
+    3,
+    7
+   ],
+   "price": 8520,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Winfun Write 'N Draw Learning Board. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813611/toytale/products/winfun-write-n-draw-learning-board.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 11,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    5500,
+    9750
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://rajasahibkids.com/products/0-51-225801",
+   "source_shop": "Raja Sahib Kids",
+   "source_image": "https://rajasahibkids.com/cdn/shop/products/0-51-225801_1200x1200.jpg?v=1675096876",
+   "cloudinary_public_id": "toytale/products/winfun-write-n-draw-learning-board",
+   "bytes": 125678,
+   "size": "750x1124"
+  }
+ },
+ {
+  "payload": {
+   "name": "37 Keys Electronic Keyboard",
+   "slug": "37-keys-electronic-keyboard",
+   "tag": "Musical toy",
+   "brand": "other",
+   "cats": [
+    "musical-toys"
+   ],
+   "age": [
+    3,
+    8
+   ],
+   "price": 2740,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "37 Keys Electronic Keyboard. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813611/toytale/products/37-keys-electronic-keyboard.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 13,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    2195,
+    2790
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://toygenix.com.pk/products/electronic-musical-keyboard-for-kids-37-keys",
+   "source_shop": "Toygenix",
+   "source_image": "https://toygenix.com.pk/cdn/shop/files/26006-2024-06-27T194144.450.jpg?v=1756209950",
+   "cloudinary_public_id": "toytale/products/37-keys-electronic-keyboard",
+   "bytes": 48009,
+   "size": "800x800"
+  }
+ },
+ {
+  "payload": {
+   "name": "Projector Painting",
+   "slug": "projector-painting",
+   "tag": "Creative & art toy",
+   "brand": "other",
+   "cats": [
+    "creative-art-toys"
+   ],
+   "age": [
+    3,
+    10
+   ],
+   "price": 3450,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Projector Painting. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813612/toytale/products/projector-painting.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 14,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    2700,
+    3950
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://bachaaparty.com/products/painting-projector-play-set-for-kids",
+   "source_shop": "Bachaa Party",
+   "source_image": "https://bachaaparty.com/cdn/shop/files/DSC_4165_9ea9d4bb-0945-4b14-ad2b-5a19df5e390c.jpg?v=1794990303",
+   "cloudinary_public_id": "toytale/products/projector-painting",
+   "bytes": 103602,
+   "size": "1500x1500"
+  }
+ },
+ {
+  "payload": {
+   "name": "Winfun Spin & Pull Snail",
+   "slug": "winfun-spin-and-pull-snail",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler",
+    "preschool-toys"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 4990,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Winfun Spin & Pull Snail. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813613/toytale/products/winfun-spin-and-pull-snail.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 15,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    4266,
+    6950
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://rajasahibkids.com/products/winfun-spin-pull-snail-0-05-0674",
+   "source_shop": "Raja Sahib Kids",
+   "source_image": "https://rajasahibkids.com/cdn/shop/products/0-05-0674_1200x1200.jpg?v=1706533354",
+   "cloudinary_public_id": "toytale/products/winfun-spin-and-pull-snail",
+   "bytes": 70931,
+   "size": "1200x1200"
+  }
+ },
+ {
+  "payload": {
+   "name": "Winfun Time For Fun Learning Clock",
+   "slug": "winfun-time-for-fun-learning-clock",
+   "tag": "Educational toy",
+   "brand": "other",
+   "cats": [
+    "educational-toys",
+    "baby-toddler"
+   ],
+   "age": [
+    3,
+    7
+   ],
+   "price": 4950,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Winfun Time For Fun Learning Clock. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813613/toytale/products/winfun-time-for-fun-learning-clock.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 16,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    2850,
+    4950
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://www.theentertainer.pk/products/winfun-time-for-fun-learning-clock-d106520",
+   "source_shop": "The Entertainer",
+   "source_image": "https://www.theentertainer.pk/cdn/shop/products/d106520_winfun_-_time_for_fun_learning_clock_e2b5c8ec-0dd1-4089-826f-2c839093822e.jpg?v=1756726336",
+   "cloudinary_public_id": "toytale/products/winfun-time-for-fun-learning-clock",
+   "bytes": 109334,
+   "size": "800x800"
+  }
+ },
+ {
+  "payload": {
+   "name": "WinFun Baby's Learning Pad",
+   "slug": "winfun-babys-learning-pad",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler",
+    "educational-toys"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 3500,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "WinFun Baby's Learning Pad. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813614/toytale/products/winfun-babys-learning-pad.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 17,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    2200,
+    3500
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://www.theentertainer.pk/products/winfun-baby-s-learning-pad-d106526",
+   "source_shop": "The Entertainer",
+   "source_image": "https://www.theentertainer.pk/cdn/shop/products/d106526_winfun_-_baby_s_learning_pad_ee07b5b9-468b-42c2-b73f-0ab501beb2fc.jpg?v=1756726362",
+   "cloudinary_public_id": "toytale/products/winfun-babys-learning-pad",
+   "bytes": 116299,
+   "size": "822x860"
+  }
+ },
+ {
+  "payload": {
+   "name": "120 Pcs Wooden Colorful Domino Blocks",
+   "slug": "120-pcs-wooden-colorful-domino-blocks",
+   "tag": "Wooden toy",
+   "brand": "other",
+   "cats": [
+    "wooden-toys",
+    "building-blocks"
+   ],
+   "age": [
+    3,
+    8
+   ],
+   "price": 1300,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "120 Pcs Wooden Colorful Domino Blocks. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813614/toytale/products/120-pcs-wooden-colorful-domino-blocks.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 18,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    999,
+    1295
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://www.educationaltoys.pk/product/colorful-wooden-domino-blocks-set-120-pcs/",
+   "source_shop": "educationaltoys.pk",
+   "source_image": "https://www.educationaltoys.pk/wp-content/uploads/2024/10/wooden-dominos-120-pieces.jpeg",
+   "cloudinary_public_id": "toytale/products/120-pcs-wooden-colorful-domino-blocks",
+   "bytes": 90427,
+   "size": "720x710"
+  }
+ },
+ {
+  "payload": {
+   "name": "Winfun Wobble Cake Stacker",
+   "slug": "winfun-wobble-cake-stacker",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 1450,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Winfun Wobble Cake Stacker. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813615/toytale/products/winfun-wobble-cake-stacker.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 19,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    1290,
+    1990
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://rajasahibkids.com/products/0-09-0774",
+   "source_shop": "Raja Sahib Kids",
+   "source_image": "https://rajasahibkids.com/cdn/shop/products/0-09-0774_1200x1200.jpg?v=1675096322",
+   "cloudinary_public_id": "toytale/products/winfun-wobble-cake-stacker",
+   "bytes": 45081,
+   "size": "750x1124"
+  }
+ },
+ {
+  "payload": {
+   "name": "Happy Ball Pit Baby Activity Gym",
+   "slug": "happy-ball-pit-baby-activity-gym",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 6290,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Happy Ball Pit Baby Activity Gym. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813615/toytale/products/happy-ball-pit-baby-activity-gym.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 20,
+   "stores_listing_it": 3,
+   "market_price_range_rs": [
+    5399,
+    6950
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://toygenix.com.pk/products/baby-ball-pit-activity-gym",
+   "source_shop": "Toygenix",
+   "source_image": "https://toygenix.com.pk/cdn/shop/files/Untitleddesign_20_e054e07b-6cbf-4cd5-8cbf-bd13e040a1cb.jpg?v=1756202375",
+   "cloudinary_public_id": "toytale/products/happy-ball-pit-baby-activity-gym",
+   "bytes": 73605,
+   "size": "800x800"
+  }
+ },
+ {
+  "payload": {
+   "name": "Play-Doh Shape And Learn Numbers And Counting",
+   "slug": "play-doh-shape-and-learn-numbers-and-counting",
+   "tag": "Creative & art toy",
+   "brand": "other",
+   "cats": [
+    "creative-art-toys",
+    "educational-toys"
+   ],
+   "age": [
+    3,
+    10
+   ],
+   "price": 2430,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Play-Doh Shape And Learn Numbers And Counting. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813616/toytale/products/play-doh-shape-and-learn-numbers-and-counting.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 22,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    1595,
+    3270
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://bachaaparty.com/products/play-doh-number-counting-b3406-e-c-a",
+   "source_shop": "Bachaa Party",
+   "source_image": "https://bachaaparty.com/cdn/shop/files/DSC_2077_614d94bc-6278-4165-a72f-3d16689766ad.jpg?v=1791978044",
+   "cloudinary_public_id": "toytale/products/play-doh-shape-and-learn-numbers-and-counting",
+   "bytes": 100290,
+   "size": "1500x1500"
+  }
+ },
+ {
+  "payload": {
+   "name": "Soft Squeezy Builder Blocks Set",
+   "slug": "soft-squeezy-builder-blocks-set",
+   "tag": "Building toy",
+   "brand": "other",
+   "cats": [
+    "building-blocks",
+    "baby-toddler"
+   ],
+   "age": [
+    3,
+    8
+   ],
+   "price": 5220,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Soft Squeezy Builder Blocks Set. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813616/toytale/products/soft-squeezy-builder-blocks-set.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 23,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    4495,
+    5950
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://bachaaparty.com/products/wf-soft-squeezy-builder-blocks-250205-0",
+   "source_shop": "Bachaa Party",
+   "source_image": "https://bachaaparty.com/cdn/shop/files/DSC_2552_dcb749da-eac6-467f-9cb3-780eb64915a4.jpg?v=1792065174",
+   "cloudinary_public_id": "toytale/products/soft-squeezy-builder-blocks-set",
+   "bytes": 77487,
+   "size": "1500x1500"
+  }
+ },
+ {
+  "payload": {
+   "name": "VTech Peek & Play Baby Book",
+   "slug": "vtech-peek-and-play-baby-book",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler",
+    "educational-toys"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 6590,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "VTech Peek & Play Baby Book. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813617/toytale/products/vtech-peek-and-play-baby-book.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 25,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    1040,
+    7850
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://bachaaparty.com/products/vtech-peek-play-baby-book-80-189300-0",
+   "source_shop": "Bachaa Party",
+   "source_image": "https://bachaaparty.com/cdn/shop/files/DSC_2372_321e726d-285d-4164-b9e0-b27e7caeef34.jpg?v=1792064399",
+   "cloudinary_public_id": "toytale/products/vtech-peek-and-play-baby-book",
+   "bytes": 222396,
+   "size": "1500x1500"
+  }
+ },
+ {
+  "payload": {
+   "name": "Tinnies Play Gym T702 E-C",
+   "slug": "tinnies-play-gym-t702-e-c",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 8100,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Tinnies Play Gym T702 E-C. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813617/toytale/products/tinnies-play-gym-t702-e-c.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 26,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    7904,
+    8299
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://zubaidas.com/products/tinnies-baby-play-gym-t702",
+   "source_shop": "Zubaidas",
+   "source_image": "https://zubaidas.com/cdn/shop/files/BS-0127338_1.jpg?v=1746738557",
+   "cloudinary_public_id": "toytale/products/tinnies-play-gym-t702-e-c",
+   "bytes": 158528,
+   "size": "1244x1600"
+  }
+ },
+ {
+  "payload": {
+   "name": "Tinnies Play Gym T703 E-C",
+   "slug": "tinnies-play-gym-t703-e-c",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 8100,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Tinnies Play Gym T703 E-C. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813618/toytale/products/tinnies-play-gym-t703-e-c.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 27,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    7904,
+    8299
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://zubaidas.com/products/tinnies-baby-play-gym-t703",
+   "source_shop": "Zubaidas",
+   "source_image": "https://zubaidas.com/cdn/shop/files/BS-0127339_2.jpg?v=1746738556",
+   "cloudinary_public_id": "toytale/products/tinnies-play-gym-t703-e-c",
+   "bytes": 180308,
+   "size": "1244x1600"
+  }
+ },
+ {
+  "payload": {
+   "name": "Art Painting Projector Drawing Board Table",
+   "slug": "art-painting-projector-drawing-board-table",
+   "tag": "Creative & art toy",
+   "brand": "other",
+   "cats": [
+    "creative-art-toys"
+   ],
+   "age": [
+    3,
+    10
+   ],
+   "price": 2980,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Art Painting Projector Drawing Board Table. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813619/toytale/products/art-painting-projector-drawing-board-table.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 28,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    2475,
+    3480
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://bachaaparty.com/products/b-o-learning-table-22088-35c",
+   "source_shop": "Bachaa Party",
+   "source_image": "https://bachaaparty.com/cdn/shop/files/DSC_0005_dd04e646-0b0f-4173-b68b-be214facad5e.jpg?v=1791540854",
+   "cloudinary_public_id": "toytale/products/art-painting-projector-drawing-board-table",
+   "bytes": 79193,
+   "size": "1500x1500"
+  }
+ },
+ {
+  "payload": {
+   "name": "3D Pen Filament Pack Of 10 Assorted Colors",
+   "slug": "3d-pen-filament-pack-of-10-assorted-colors",
+   "tag": "Creative & art toy",
+   "brand": "other",
+   "cats": [
+    "creative-art-toys"
+   ],
+   "age": [
+    3,
+    10
+   ],
+   "price": 1070,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "3D Pen Filament Pack Of 10 Assorted Colors. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813619/toytale/products/3d-pen-filament-pack-of-10-assorted-colors.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 29,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    1049,
+    1099
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://bachaaparty.com/products/3d-drawing-pen-filament-10pcs-multi-for-kids",
+   "source_shop": "Bachaa Party",
+   "source_image": "https://bachaaparty.com/cdn/shop/files/DSC_0818_b3cc99b8-e3e0-445b-8181-e04d9eab3abf.jpg?v=1794391783",
+   "cloudinary_public_id": "toytale/products/3d-pen-filament-pack-of-10-assorted-colors",
+   "bytes": 198505,
+   "size": "1500x1500"
+  }
+ },
+ {
+  "payload": {
+   "name": "Wind-Up Countdown Puzzle Challenge – Fast-Paced Timed Strategy Board Game",
+   "slug": "wind-up-countdown-puzzle-challenge-fast-paced-timed-strategy-board-gam",
+   "tag": "Puzzle toy",
+   "brand": "other",
+   "cats": [
+    "puzzle-games"
+   ],
+   "age": [
+    6,
+    12
+   ],
+   "price": 1750,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Wind-Up Countdown Puzzle Challenge – Fast-Paced Timed Strategy Board Game. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813620/toytale/products/wind-up-countdown-puzzle-challenge-fast-paced-timed-strategy-board-gam.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 30,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    1599,
+    1899
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://toygenix.com.pk/products/wind-up-countdown-puzzle-challenge-fast-paced-timed-strategy-board-game",
+   "source_shop": "Toygenix",
+   "source_image": "https://toygenix.com.pk/cdn/shop/files/toygenix_-_2025-04-24T191017.910.jpg?v=1756220677",
+   "cloudinary_public_id": "toytale/products/wind-up-countdown-puzzle-challenge-fast-paced-timed-strategy-board-gam",
+   "bytes": 60532,
+   "size": "800x800"
+  }
+ },
+ {
+  "payload": {
+   "name": "Hot Wheels - Steam Balance Shift",
+   "slug": "hot-wheels-steam-balance-shift",
+   "tag": "STEM toy",
+   "brand": "other",
+   "cats": [
+    "stem-toys"
+   ],
+   "age": [
+    6,
+    12
+   ],
+   "price": 16620,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Hot Wheels - Steam Balance Shift. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813620/toytale/products/hot-wheels-steam-balance-shift.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 32,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    15745,
+    17500
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://www.toyzone.pk/products/hot-wheels-steam-balance-shift-playset",
+   "source_shop": "Toyzone",
+   "source_image": "https://cdn.shopify.com/s/files/1/0272/0409/1949/products/f2oswi5i80orqntuzc6w_fe19e51c-eef2-43ce-81c9-26c4eb67e90f.jpg?v=1751368688",
+   "cloudinary_public_id": "toytale/products/hot-wheels-steam-balance-shift",
+   "bytes": 129341,
+   "size": "900x900"
+  }
+ },
+ {
+  "payload": {
+   "name": "Home Pasta Maker",
+   "slug": "home-pasta-maker",
+   "tag": "Pretend play toy",
+   "brand": "other",
+   "cats": [
+    "pretend-play"
+   ],
+   "age": [
+    3,
+    8
+   ],
+   "price": 11320,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Home Pasta Maker. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813621/toytale/products/home-pasta-maker.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 33,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    9990,
+    12645
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://rajasahibkids.com/products/0-09-6350",
+   "source_shop": "Raja Sahib Kids",
+   "source_image": "https://rajasahibkids.com/cdn/shop/products/0-09-6350_3f923659-190b-4861-a007-8826b28f3ddf_1200x1200.jpg?v=1675251488",
+   "cloudinary_public_id": "toytale/products/home-pasta-maker",
+   "bytes": 97137,
+   "size": "750x1124"
+  }
+ },
+ {
+  "payload": {
+   "name": "Baby Stacking Toys with Light and Sound",
+   "slug": "baby-stacking-toys-with-light-and-sound",
+   "tag": "Baby & toddler toy",
+   "brand": "other",
+   "cats": [
+    "baby-toddler",
+    "building-blocks"
+   ],
+   "age": [
+    0.5,
+    3
+   ],
+   "price": 4560,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Baby Stacking Toys with Light and Sound. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813621/toytale/products/baby-stacking-toys-with-light-and-sound.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 35,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    3450,
+    5660
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://rajasahibkids.com/products/baby-stacking-toys-with-light-and-sound-0-05-rj6806a",
+   "source_shop": "Raja Sahib Kids",
+   "source_image": "https://rajasahibkids.com/cdn/shop/files/0-05-RJ6806A_1200x1200.webp?v=1732538769",
+   "cloudinary_public_id": "toytale/products/baby-stacking-toys-with-light-and-sound",
+   "bytes": 98123,
+   "size": "1200x1200"
+  }
+ },
+ {
+  "payload": {
+   "name": "PlayGo Letter Dough Kit",
+   "slug": "playgo-letter-dough-kit",
+   "tag": "Creative & art toy",
+   "brand": "other",
+   "cats": [
+    "creative-art-toys",
+    "educational-toys"
+   ],
+   "age": [
+    3,
+    10
+   ],
+   "price": 4170,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "PlayGo Letter Dough Kit. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813622/toytale/products/playgo-letter-dough-kit.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 36,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    3090,
+    5255
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://rajasahibkids.com/products/playgo-letter-dough-kit-0-20-8414",
+   "source_shop": "Raja Sahib Kids",
+   "source_image": "https://rajasahibkids.com/cdn/shop/products/0-20-8414_8eef2f88-665f-4139-9e5d-0b6da624a15f_1200x1200.gif?v=1679654522",
+   "cloudinary_public_id": "toytale/products/playgo-letter-dough-kit",
+   "bytes": 219561,
+   "size": "1200x1200"
+  }
+ },
+ {
+  "payload": {
+   "name": "Fruit Clip Bead Calculation Toy",
+   "slug": "fruit-clip-bead-calculation-toy",
+   "tag": "Educational toy",
+   "brand": "other",
+   "cats": [
+    "educational-toys",
+    "montessori-toys"
+   ],
+   "age": [
+    3,
+    7
+   ],
+   "price": 2500,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Fruit Clip Bead Calculation Toy. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813622/toytale/products/fruit-clip-bead-calculation-toy.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 37,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    1995,
+    2995
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://schoolmall.pk/products/fruit-clip-bead-calculation-toy",
+   "source_shop": "Schoolmall",
+   "source_image": "https://schoolmall.pk/cdn/shop/files/schoolmall.pkFCBCT.jpg?v=1790764218&width=1200",
+   "cloudinary_public_id": "toytale/products/fruit-clip-bead-calculation-toy",
+   "bytes": 124155,
+   "size": "800x800"
+  }
+ },
+ {
+  "payload": {
+   "name": "Wooden Acrylic Rainbow Blocks",
+   "slug": "wooden-acrylic-rainbow-blocks",
+   "tag": "Wooden toy",
+   "brand": "other",
+   "cats": [
+    "wooden-toys",
+    "building-blocks"
+   ],
+   "age": [
+    3,
+    8
+   ],
+   "price": 7690,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Wooden Acrylic Rainbow Blocks. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813623/toytale/products/wooden-acrylic-rainbow-blocks.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 38,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    7199,
+    8185
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://schoolmall.pk/products/wooden-acrylic-rainbow-blocks",
+   "source_shop": "Schoolmall",
+   "source_image": "https://schoolmall.pk/cdn/shop/files/1-2_6773b0c2-08ce-4058-8fc2-2d2d34924f6e.jpg?v=1723247511&width=1200",
+   "cloudinary_public_id": "toytale/products/wooden-acrylic-rainbow-blocks",
+   "bytes": 59165,
+   "size": "800x800"
+  }
+ },
+ {
+  "payload": {
+   "name": "Wooden Emoji Tic Tac Toe Tache Board Game",
+   "slug": "wooden-emoji-tic-tac-toe-tache-board-game",
+   "tag": "Wooden toy",
+   "brand": "other",
+   "cats": [
+    "wooden-toys",
+    "board-games"
+   ],
+   "age": [
+    3,
+    8
+   ],
+   "price": 2930,
+   "stock": 0,
+   "skills": [],
+   "purposes": [],
+   "desc": "Wooden Emoji Tic Tac Toe Tache Board Game. Product details are being added; ask us for the age range, size and what is in the box.",
+   "box": [],
+   "mat": "To be confirmed",
+   "photo": {
+    "src": "https://res.cloudinary.com/vwlgjuku/image/upload/v1796813623/toytale/products/wooden-emoji-tic-tac-toe-tache-board-game.jpg",
+    "focus": {
+     "x": 50,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   "trending": false,
+   "bestseller": false,
+   "published": false
+  },
+  "notes": {
+   "sheet_rank": 39,
+   "stores_listing_it": 2,
+   "market_price_range_rs": [
+    1999,
+    3860
+   ],
+   "price_basis": "median of the listed prices (in-stock ones when there are any), rounded to Rs 10; the owner must set the real price",
+   "age_basis": "category default or the age printed on the box photo; to confirm",
+   "source_page": "https://schoolmall.pk/products/wooden-emoji-tic-tac-toe-tache-board-game",
+   "source_shop": "Schoolmall",
+   "source_image": "https://schoolmall.pk/cdn/shop/files/Wooden-Emoji-Tic-Tac-Toe-SM-1.jpg?v=1724150912&width=1200",
+   "cloudinary_public_id": "toytale/products/wooden-emoji-tic-tac-toe-tache-board-game",
+   "bytes": 61852,
+   "size": "800x800"
+  }
+ }
+]

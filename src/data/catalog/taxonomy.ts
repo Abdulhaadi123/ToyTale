@@ -74,6 +74,8 @@ export const BRANDS = [
   { id: "sunny-day", name: "Sunny Day", note: "Outdoor and sports play." },
   { id: "velocity", name: "Velocity RC", note: "Remote control cars, boats and drones." },
   { id: "storyland", name: "Storyland", note: "Dolls, figures and pretend play." },
+  /** Toys by makers that have no brand of their own here. The real maker is part of the product name. */
+  { id: "other", name: "Other brands", note: "Toys from other makers." },
 ] as const;
 export type BrandId = (typeof BRANDS)[number]["id"];
 

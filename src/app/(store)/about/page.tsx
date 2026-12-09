@@ -129,7 +129,7 @@ export default async function AboutPage() {
     { n: catalog.products.length, label: "toys on the shelf" },
     { n: catalog.categories.length, label: "categories" },
     { n: AGE_BANDS.length, label: "age stages, 0 to 14+" },
-    { n: BRANDS.length, label: "brands" },
+    { n: BRANDS.filter((b) => b.id !== "other").length, label: "brands" },
   ];
   const jsonLd = {
     "@context": "https://schema.org",
