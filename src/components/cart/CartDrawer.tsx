@@ -76,7 +76,8 @@ export function CartDrawer() {
   const suggestions = useMemo(() => {
     const inCart = new Set(lines.map((l) => l.product.id));
     return sortProducts(catalog, "popular")
-      .filter((p) => !inCart.has(p.id) && p.stock > 0)
+      // the six made-up ToyTale story toys are kept for the story pages; they are not offered as ideas here
+      .filter((p) => !inCart.has(p.id) && p.stock > 0 && !p.hasStory)
       .slice(0, lines.length ? 2 : 3);
   }, [lines, catalog]);
 

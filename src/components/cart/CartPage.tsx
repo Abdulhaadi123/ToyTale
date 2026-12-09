@@ -18,7 +18,7 @@ import { CartLineRow, CouponForm, FreeShippingBar, TotalsList } from "./CartPart
 
 function EmptyCart() {
   const catalog = useCatalog();
-  const picks = useMemo(() => catalog.products.filter((p) => p.isBestseller && p.stock > 0).slice(0, 4), [catalog]);
+  const picks = useMemo(() => catalog.products.filter((p) => p.isBestseller && p.stock > 0 && !p.hasStory).slice(0, 4), [catalog]);
   return (
     <div>
       <EmptyState
