@@ -832,7 +832,7 @@ Read 6.14 first. In short: write a `Brain` and export it as `assistantBrain` in 
 
 If the owner also wants Tally to remember people, keep chat history, or use a database or file storage for it, that is a new design (privacy, consent, retention, admin screen); do not start it unasked.
 
-### H. The real catalogue from the owner's sheet (prepared 2026-12-09, **not yet imported**)
+### H. The real catalogue from the owner's sheet (merged into `main` and imported on 2026-12-09)
 
 The owner shared a Google Sheet and asked first for the best sellers with the pictures "from the sheet", then to replace **all the dummy content** (names, prices, pictures) with it so the shop feels real. What the sheet really is: a **competitor price-research workbook** with three tabs, **Websites** (about 67 shops, traffic estimates), **Products** (49,660 listings: shop, category, name, brand, price, was-price, stock, link to the product page on that shop) and **Price comparison** (1,032 toys matched across shops, with "link keys" that are row numbers in the Products tab). It has **no sales numbers and no pictures**; the only way to a picture is the product-page link. The tab is public to anyone with the link (`.../gviz/tq?tqx=out:csv&gid=<gid>` works without a login; gids: Websites 1615872888, Products 777001, Price comparison 909640933).
 
@@ -846,6 +846,8 @@ What was done:
 * **Checks:** all 108 bodies pass the real `productInputSchema` (and a negative control rejects a wrong brand, a non-Cloudinary picture and an unknown category); the script was run twice against a fake admin API (everything done, then nothing changed). `tsc` passes and the 97 unit tests pass. **Nothing was written to the real database**: the assistant has no admin login, and the Firestore login of the live site works only from Vercel.
 
 What is **placeholder**: stock; age range (an age printed on the shop's page, otherwise a category default); material ("See the pack for details") and a one-sentence description; the top 12 carry the "Best seller" badge because the owner asked for the best sellers (the shop has sold none).
+
+**Result on production (read-only check on 2026-12-09, after the owner ran the script in the admin console):** `/api/health` ok; `/api/catalog` returns 114 products, all with a Cloudinary photo and none drawn (the 108 real toys plus the 6 locked story toys); brands are `other` and `toytale` only; no zero prices; home, shop, collections, a category, a product page and the sitemap answer 200 with no placeholder text. The script printed: 108 added, 7 collections, hero and featured set, 91 made-up toys deleted, no category left empty (the story toys keep them populated). Stock is still the placeholder 10 for every new toy.
 
 Open points for the owner: (1) **the pictures belong to other shops or brands**; they should have permission or replace them with their own or the supplier's photos (`notes.source_page` and `source_image` say where each came from); (2) the 6 story toys remain (made-up, ToyTale brand): removing them needs a code change to the Characters, Play Room and Picture Book pages; (3) real stock and prices; (4) real orders will be taken at these prices: check them first.
 
