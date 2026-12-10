@@ -53,9 +53,9 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
       </section>
       <section className="border-t border-ink/10 bg-bone py-14">
         <div className="page-container flex flex-wrap items-center justify-between gap-6">
-          <p className="lead-sm max-w-[44ch] text-ink-soft">Want to see how these toys fit into the story?</p>
-          <TLink href="/story" className="inline-flex h-12 items-center rounded-full bg-ink px-7 font-display font-bold text-bone transition-transform hover:scale-105">
-            Read the ToyTale story
+          <p className="lead-sm max-w-[44ch] text-ink-soft">Want to know how we choose our toys?</p>
+          <TLink href="/about" className="inline-flex h-12 items-center rounded-full bg-ink px-7 font-display font-bold text-bone transition-transform hover:scale-105">
+            About ToyTale
           </TLink>
         </div>
       </section>

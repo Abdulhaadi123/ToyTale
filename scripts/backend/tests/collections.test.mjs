@@ -16,7 +16,7 @@ const gifts = (overrides = {}) => ({
   art: "giftbox",
   pal: "berry",
   tint: "#f1d6e1",
-  productIds: ["rainbow-stacker", "cloud-rattle-set", "sensory-cube"],
+  productIds: ["soft-stack-rings", "cloud-rattle-set", "wooden-shape-sorter"],
   ...overrides,
 });
 
@@ -82,7 +82,7 @@ describe("adding a collection", () => {
     const bad = await admin.post("/api/admin/collections", gifts({ name: "x", blurb: "", art: "nope", pal: "rainbow", tint: "pink", productIds: [] }));
     assert.equal(bad.status, 422);
     for (const key of ["name", "blurb", "art", "pal", "tint", "productIds"]) assert.ok(bad.json.error.fields[key], `${key} has a message`);
-    assert.equal((await admin.post("/api/admin/collections", gifts({ name: "Twice", productIds: ["rainbow-stacker", "rainbow-stacker"] }))).status, 422);
+    assert.equal((await admin.post("/api/admin/collections", gifts({ name: "Twice", productIds: ["soft-stack-rings", "soft-stack-rings"] }))).status, 422);
     assert.equal((await admin.post("/api/admin/collections", gifts({ name: "Many", productIds: Array.from({ length: 41 }, (_, i) => `p${i}`) }))).status, 422);
   });
 
@@ -94,7 +94,7 @@ describe("adding a collection", () => {
 
 describe("changing a collection", () => {
   test("the owner picks different toys and a new name; the page follows; a toy that is not on sale is skipped", async () => {
-    const saved = await admin.put("/api/admin/collections/eid-gift-guide", { name: "Eid Gifts, Chosen", productIds: ["sensory-cube", "rainbow-stacker", "a-toy-that-was-deleted"] });
+    const saved = await admin.put("/api/admin/collections/eid-gift-guide", { name: "Eid Gifts, Chosen", productIds: ["wooden-shape-sorter", "soft-stack-rings", "a-toy-that-was-deleted"] });
     assert.equal(saved.status, 200, saved.text);
     const html = await page("/collections/eid-gift-guide");
     assert.match(html, /Eid Gifts, Chosen/);
@@ -132,7 +132,7 @@ describe("the order, and switching off", () => {
   });
 
   test("a toy's own page links to the first collection it is in, following that order", async () => {
-    const slug = (await guest().get("/api/catalog")).json.products.find((p) => p.id === "rainbow-stacker").slug;
+    const slug = (await guest().get("/api/catalog")).json.products.find((p) => p.id === "soft-stack-rings").slug;
     const html = await page(`/product/${slug}`);
     assert.match(html, /href="\/collections\/eid-gift-guide"[^>]*>Eid Gifts, Chosen</);
   });

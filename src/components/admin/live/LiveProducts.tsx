@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { Eye, EyeOff, Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useCatalog } from "@/components/backend/CatalogProvider";
 import { docToSummary, type ProductDoc } from "@/data/catalog/doc";
 import { toyById } from "@/data/toys";
@@ -183,7 +183,7 @@ function Body({ products, imported, q, setQ, cat, setCat, status, setStatus, pag
               <tbody>
                 {rows.map((p) => {
                   const summary = docToSummary(p);
-                  const locked = !!toyById(p.id);
+                  const madeUp = !!toyById(p.id);
                   const stock = p.stock ?? 0;
                   return (
                     <tr key={p.id} className={rowCls}>
@@ -201,8 +201,8 @@ function Body({ products, imported, q, setQ, cat, setCat, status, setStatus, pag
                       <td className={td}><Pill tone={stock <= 0 ? "bad" : stock <= LOW_STOCK ? "warn" : "good"}>{stock <= 0 ? "Sold out" : `${stock} in stock`}</Pill></td>
                       <td className={td}>
                         <div className="flex flex-wrap gap-1.5">
-                          <Pill tone={p.published ? "good" : "neutral"}>{p.published ? "Visible" : "Hidden"}</Pill>
-                          {locked && <Pill tone="info"><Lock className="mr-1 h-3 w-3" /> Story toy</Pill>}
+                          <Pill tone={p.published && !madeUp ? "good" : "neutral"}>{madeUp ? "Not in the shop" : p.published ? "Visible" : "Hidden"}</Pill>
+                          {madeUp && <Pill tone="info">Made-up sample, safe to delete</Pill>}
                         </div>
                       </td>
                       <td className={`${td} text-right`}>
@@ -210,18 +210,18 @@ function Body({ products, imported, q, setQ, cat, setCat, status, setStatus, pag
                           <SmallButton onClick={() => onEdit(p)} aria-label={`Edit ${p.name}`}><Pencil className="h-4 w-4" /> Edit</SmallButton>
                           <SmallButton
                             onClick={() => onToggle(p)}
-                            disabled={busy === p.id || (locked && p.published)}
+                            disabled={busy === p.id}
                             aria-label={p.published ? `Hide ${p.name} from the shop` : `Show ${p.name} in the shop`}
-                            title={locked && p.published ? "This toy is part of the ToyTale story pages, so it can't be hidden" : p.published ? "Hide from shop" : "Show in shop"}
+                            title={p.published ? "Hide from shop" : "Show in shop"}
                           >
                             {p.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                           </SmallButton>
                           <SmallButton
                             tone="danger"
                             onClick={() => onDelete(p)}
-                            disabled={busy === p.id || locked}
+                            disabled={busy === p.id}
                             aria-label={`Delete ${p.name}`}
-                            title={locked ? "This toy is part of the ToyTale story pages, so it can't be deleted" : "Delete"}
+                            title="Delete"
                           >
                             <Trash2 className="h-4 w-4" />
                           </SmallButton>

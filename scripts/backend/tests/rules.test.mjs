@@ -53,7 +53,7 @@ after(async () => {
 });
 
 describe("the database cannot be read or changed directly", () => {
-  const paths = () => ["products/rainbow-stacker", "settings/store", "coupons/WELCOME10", `orders/${orderId}`, `users/${customerUid}`, "counters/orders"];
+  const paths = () => ["products/soft-stack-rings", "settings/store", "coupons/WELCOME10", `orders/${orderId}`, `users/${customerUid}`, "counters/orders"];
 
   test("a stranger is refused everywhere", async () => {
     for (const path of paths()) {
@@ -74,19 +74,19 @@ describe("the database cannot be read or changed directly", () => {
   test("nobody can write, update or delete from outside the server", async () => {
     const fake = { fields: { name: { stringValue: "hacked" }, price: { integerValue: "1" }, role: { stringValue: "admin" } } };
     for (const token of [undefined, customerToken]) {
-      assert.equal((await call("PATCH", "products/rainbow-stacker?updateMask.fieldPaths=price", token, fake)).status, 403, "change a price");
+      assert.equal((await call("PATCH", "products/soft-stack-rings?updateMask.fieldPaths=price", token, fake)).status, 403, "change a price");
       assert.equal((await call("PATCH", `users/${customerUid}`, token, fake)).status, 403, "change own profile");
       assert.equal((await call("PATCH", `orders/${orderId}?updateMask.fieldPaths=status`, token, { fields: { status: { stringValue: "delivered" } } })).status, 403, "change an order");
       assert.equal((await call("PATCH", "coupons/FREEFOREVER", token, fake)).status, 403, "invent a coupon");
       assert.equal((await call("PATCH", "settings/store?updateMask.fieldPaths=email", token, { fields: { email: { stringValue: "evil@example.com" } } })).status, 403, "change the shop's email");
-      assert.equal((await call("DELETE", "products/rainbow-stacker", token)).status, 403, "delete a product");
+      assert.equal((await call("DELETE", "products/soft-stack-rings", token)).status, 403, "delete a product");
       assert.equal((await call("DELETE", `orders/${orderId}`, token)).status, 403, "delete an order");
     }
   });
 
   test("and nothing changed", async () => {
     const products = (await new Browser().get("/api/catalog")).json.products;
-    const rainbow = products.find((p) => p.id === "rainbow-stacker");
+    const rainbow = products.find((p) => p.id === "soft-stack-rings");
     assert.notEqual(rainbow.price, 1);
     const order = (await admin.get(`/api/admin/orders/${orderId}`)).json.order;
     assert.equal(order.status, "pending");

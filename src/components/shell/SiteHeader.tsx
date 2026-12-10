@@ -21,8 +21,7 @@ import { TLink } from "./Transition";
 const NAV = [
   { href: "/collections", label: "Collections" },
   { href: "/shop?sale=1", label: "Offers" },
-  { href: "/world", label: "Play room" },
-  { href: "/story", label: "Our story" },
+  { href: "/about", label: "About us" },
 ] as const;
 
 function IconLink({ href, label, count, children, className }: { href: string; label: string; count?: number; children: React.ReactNode; className?: string }) {

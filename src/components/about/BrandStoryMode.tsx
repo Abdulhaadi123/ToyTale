@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { STORY_FRAMES } from "@/data/about";
 import { useCatalog } from "@/components/backend/CatalogProvider";
 import { cn } from "@/lib/cn";
+import { sortProducts } from "@/lib/commerce/filters";
 import { trapFocus } from "@/lib/focus";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 import { useReducedMotion } from "@/hooks/useMediaQuery";
@@ -25,6 +26,8 @@ const TOTAL = STORY_FRAMES.length;
  */
 export function BrandStoryMode({ onClose, startAt = 0 }: { onClose: () => void; startAt?: number }) {
   const catalog = useCatalog();
+  // the row of pictures on the first and last frames: the shop's three best-loved toys that are in stock
+  const pictureToys = useMemo(() => sortProducts(catalog.products, "popular").filter((p) => p.stock > 0).slice(0, 3), [catalog]);
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(Math.min(Math.max(startAt, 0), TOTAL - 1));
   const [holdPaused, setHoldPaused] = useState(false);
@@ -197,14 +200,11 @@ export function BrandStoryMode({ onClose, startAt = 0 }: { onClose: () => void; 
         <div key={f.id} className={cn("fade-up pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center", ink)} style={{ padding: "max(4.6rem, 13cqh) 8cqw max(6.6rem, 18cqh)" }}>
           {f.photos && (
             <ul className="mb-[4.5cqh] grid w-[76cqw] grid-cols-3 gap-[3cqw]" aria-hidden="true">
-              {f.photos.map((id) => {
-                const p = catalog.byId[id];
-                return p ? (
-                  <li key={id}>
-                    <ProductMedia product={p} sizes="140px" eager className="rounded-[4.5cqw]" shapeScale={0.92} />
-                  </li>
-                ) : null;
-              })}
+              {pictureToys.map((p) => (
+                <li key={p.id}>
+                  <ProductMedia product={p} sizes="140px" eager className="rounded-[4.5cqw]" shapeScale={0.92} />
+                </li>
+              ))}
             </ul>
           )}
           {f.art && (

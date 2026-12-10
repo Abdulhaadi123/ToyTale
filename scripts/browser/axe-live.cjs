@@ -34,12 +34,12 @@ const verify = async (email) => {
   // a customer with an order, a review waiting, a message and a newsletter sign-up, so every admin screen has something to show
   await call("customer", "POST", "/api/auth/register", { ...CUSTOMER, newsletter: true });
   const placed = await call("customer", "POST", "/api/orders", {
-    lines: [{ productId: "cloud-rattle-set", quantity: 2 }, { productId: "rainbow-stacker", quantity: 1 }], delivery: "standard", paymentMethod: "cod",
+    lines: [{ productId: "cloud-rattle-set", quantity: 2 }, { productId: "wooden-shape-sorter", quantity: 1 }], delivery: "standard", paymentMethod: "cod",
     customer: { name: CUSTOMER.name, email: CUSTOMER.email, phone: CUSTOMER.phone },
     shipping: { fullName: CUSTOMER.name, phone: CUSTOMER.phone, line1: "House 5, Street 2, Model Town", city: "Lahore", province: "Punjab" }, billingSameAsShipping: true, couponCode: "WELCOME10",
   });
   const order = placed.json.order;
-  await call("customer", "POST", "/api/reviews", { productId: "rainbow-stacker", rating: 5, name: "Axe Parent", title: "Lovely", body: "A lovely rainbow that stacks well and looks beautiful on the shelf." });
+  await call("customer", "POST", "/api/reviews", { productId: "wooden-shape-sorter", rating: 5, name: "Axe Parent", title: "Lovely", body: "A lovely rainbow that stacks well and looks beautiful on the shelf." });
   await call("admin", "POST", "/api/admin/coupons", { code: "AXE5", label: "5% off everything", type: "percent", value: 5, minSubtotal: 0, active: true });
   await fetch(BASE + "/api/contact", { method: "POST", headers: hdr, body: JSON.stringify({ name: "Axe Visitor", email: "visitor@example.com", topic: "Gift ideas", message: "Which toy suits a four year old who loves building?" }) });
   for (const [q, n] of [["puzzle", 4], ["stacking toys", 2], ["zzzxqkv", 1]]) await fetch(BASE + "/api/search/log", { method: "POST", headers: { ...hdr, "x-forwarded-for": "198.51.100.56" }, body: JSON.stringify({ q, results: q === "zzzxqkv" ? 0 : n }) });
@@ -124,7 +124,7 @@ const verify = async (email) => {
 
   // ---- a visitor
   const vctx = await newCtx(); const v = await vctx.newPage();
-  for (const r of ["/product/pastel-horizon-rainbow-arch", "/product/soft-stack-rings-tower", "/track-order", "/contact", "/shipping", "/returns", "/privacy", "/terms", "/faq", "/category/stem-toys", "/collections", "/collections/the-builders", "/search?q=puzzle", `/order-confirmation?order=${order.id}`]) {
+  for (const r of ["/product/wooden-shape-sorter-cube", "/product/soft-stack-rings-tower", "/track-order", "/contact", "/shipping", "/returns", "/privacy", "/terms", "/faq", "/category/stem-toys", "/collections", "/collections/the-builders", "/search?q=puzzle", `/order-confirmation?order=${order.id}`]) {
     await v.goto(BASE + r, { waitUntil: "load" });
     await v.waitForSelector("main", { timeout: 30000 });
     await scan(v, r);

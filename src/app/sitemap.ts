@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { getCatalog } from "@/server/catalog";
 import { isBackendConfigured } from "@/server/firebase/config";
 import { getSettings } from "@/server/settings";
-import { STORIES } from "@/data/stories";
 import { getSiteUrl } from "@/lib/site";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -32,12 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry("/collections", "weekly", 0.7),
     ...PRODUCTS.map((p) => entry(`/product/${p.slug}`, "weekly", 0.7)),
     entry("/about", "monthly", 0.6),
-    entry("/story", "monthly", 0.6),
-    entry("/characters", "monthly", 0.4),
-    entry("/world", "monthly", 0.4),
-    entry("/gallery", "monthly", 0.4),
-    entry("/stories", "monthly", 0.4),
-    ...STORIES.map((s) => entry(`/stories/${s.slug}`, "monthly", 0.4)),
     entry("/faq", "monthly", 0.5),
     entry("/contact", "monthly", 0.5),
     entry("/shipping", "monthly", 0.4),

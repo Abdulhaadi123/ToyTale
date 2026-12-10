@@ -3,7 +3,7 @@ const { chromium } = require("./playwright.cjs");
 const path = require("path");
 (async () => {
   const BASE = process.env.BASE || "http://localhost:3100";
-  const routes = (process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "/,/shop,/category/wooden-toys,/product/pastel-horizon-rainbow-arch,/collections,/cart,/checkout,/about,/world,/faq,/login").split(",");
+  const routes = (process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "/,/shop,/category/wooden-toys,/product/wooden-shape-sorter-cube,/collections,/cart,/checkout,/about,/faq,/login").split(",");
   const mobile = process.argv.includes("--mobile");
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   for (const r of routes) {

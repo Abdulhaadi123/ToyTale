@@ -12,7 +12,6 @@ export const ABOUT_CHAPTERS = [
   "The floor",
   "Together",
   "What a toy makes room for",
-  "Three chapters of childhood",
   "How we choose",
   "A promise",
 ] as const;
@@ -29,8 +28,8 @@ export interface StoryFrame {
   /** a list instead of a paragraph */
   lines?: string[];
   art?: { kind: ArtKind; palette: Palette };
-  /** product ids shown as a row of pictures (the cover and the last frame) */
-  photos?: string[];
+  /** show a row of pictures of the shop's best-loved toys (the cover and the last frame) */
+  photos?: boolean;
   cta?: { label: string; href: string };
 }
 
@@ -42,7 +41,7 @@ export const STORY_FRAMES: StoryFrame[] = [
     kicker: "ToyTale · Our story",
     title: "Every toy starts a story.",
     text: "Tap to turn the page. Hold to pause.",
-    photos: ["rainbow-stacker", "sensory-cube", "wooden-rocket"],
+    photos: true,
   },
   {
     id: "idea",
@@ -119,7 +118,7 @@ export const STORY_FRAMES: StoryFrame[] = [
     kicker: "A promise about promises",
     title: "No badge we can't back up.",
     text: HONESTY_NOTE,
-    photos: ["rainbow-stacker", "sensory-cube", "wooden-rocket"],
+    photos: true,
     cta: { label: "Shop the toys", href: "/shop" },
   },
 ];

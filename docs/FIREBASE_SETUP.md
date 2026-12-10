@@ -27,7 +27,7 @@ You do **not** need to write any code. It takes about 30 minutes, and every step
 Everything a shop owner changes day to day is in the admin. These parts are still written in the code, because they are
 design and storytelling rather than shop content, and changing them needs a developer:
 
-* The **About**, **Our story**, **The Cast**, **The Play Room** and **Picture Book** pages (their words, drawings and 3D scenes).
+* The **About** page (its words, drawings and story mode).
 * The **play guides** under Stories (the articles).
 * The layout, animations and 3D scenes of every page, and the drawn pictures used for categories and collections
   (you choose from the pictures that exist; new pictures need a developer).

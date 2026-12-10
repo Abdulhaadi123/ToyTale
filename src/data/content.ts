@@ -121,7 +121,7 @@ export function contentTokens(s: StoreSettings, live: boolean): Record<string, s
     storeName: s.name,
     email,
     contactWays: email ? `[${email}](mailto:${email}) or through the [contact page](/contact)` : "us through the [contact page](/contact)",
-    hours: s.hours,
+    hours: "",
     whatsapp: s.whatsappNumber ? `+${s.whatsappNumber}` : "",
     returnDays: String(s.returnWindowDays),
     freeOver,

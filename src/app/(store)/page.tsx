@@ -6,9 +6,7 @@ import { getSettings } from "@/server/settings";
 import { BRAND } from "@/data/brand";
 import { getSiteUrl } from "@/lib/site";
 import { sortProducts } from "@/lib/commerce/filters";
-import { CharactersChapter } from "@/components/home/CharactersChapter";
 import { FinaleChapter } from "@/components/home/FinaleChapter";
-import { PlayStationsChapter } from "@/components/home/PlayStationsChapter";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 import { AgeTiles } from "@/components/storefront/AgeTiles";
 import { CategoryGrid } from "@/components/storefront/CategoryGrid";
@@ -82,9 +80,7 @@ export default async function HomePage() {
           <HomeProductTabs tabs={tabs} />
         </div>
       </section>
-      <CharactersChapter eyebrow="Meet the toys in 3D" label="Meet the toys in 3D" pace={64} />
       <AgeTiles />
-      <PlayStationsChapter eyebrow="The play room" label="The play room" />
       <LearnBlock />
       <OffersBlock />
       <CollectionsBlock />

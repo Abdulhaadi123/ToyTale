@@ -4,6 +4,7 @@ import { couponBadge, couponDetail } from "@/data/coupons";
 import { getCatalog } from "@/server/catalog";
 import { advertisedCoupons } from "@/server/coupons";
 import { formatPKR } from "@/lib/format";
+import { sortProducts } from "@/lib/commerce/filters";
 import { cn } from "@/lib/cn";
 import { ProductMedia } from "@/components/product/ProductMedia";
 import { SectionEdge } from "@/components/ui/SectionEdge";
@@ -37,7 +38,11 @@ export async function HomeBento() {
   const [catalog, offers] = await Promise.all([getCatalog(), advertisedCoupons()]);
   const welcome = offers.WELCOME10;
   const badge = welcome ? couponBadge(welcome) : null;
-  const featured = catalog.byId["rainbow-stacker"];
+  // the featured tile and the little pictures come from the real shelf: the best-loved toys that are in stock
+  const popular = sortProducts(catalog.products, "popular").filter((p) => p.stock > 0);
+  const featured = popular.find((p) => p.isBestseller) ?? popular[0];
+  const [stickerA, stickerB, stickerC] = popular.filter((p) => p.id !== featured?.id).slice(0, 3);
+  if (!featured) return null;
   const price = featured.salePrice ?? featured.price;
   return (
     <section aria-labelledby="start-title" className="relative section-y-sm">
@@ -75,7 +80,7 @@ export async function HomeBento() {
               <span className="display-sm mt-1.5" style={{ ["--fs" as string]: "clamp(1.2rem, 1.7vw, 1.55rem)" }}>New arrivals</span>
             </span>
             <span aria-hidden="true" className="absolute bottom-4 left-4 z-10 grid h-9 w-9 place-items-center rounded-full bg-ink text-bone transition-transform duration-300 group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" /></span>
-            <Sticker product={catalog.byId["wooden-rocket"]} sizes="(min-width: 1024px) 9rem, 40vw" className="-bottom-6 -right-6 w-[66%] rotate-6 lg:w-[78%]" />
+            <Sticker product={stickerA} sizes="(min-width: 1024px) 9rem, 40vw" className="-bottom-6 -right-6 w-[66%] rotate-6 lg:w-[78%]" />
           </Tile>
 
           {/* the offer */}
@@ -104,14 +109,14 @@ export async function HomeBento() {
               <span className="display-sm leading-tight" style={{ ["--fs" as string]: "clamp(1rem, 1.35vw, 1.2rem)" }}>Educational toys</span>
               <span className="mt-1.5 inline-flex items-center gap-1 text-[0.82rem] font-bold">Shop <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
             </span>
-            <Sticker product={catalog.byId["sensory-cube"]} sizes="6rem" className="-right-3 top-1/2 w-[34%] -translate-y-1/2 -rotate-6" />
+            <Sticker product={stickerB} sizes="6rem" className="-right-3 top-1/2 w-[34%] -translate-y-1/2 -rotate-6" />
           </Tile>
           <Tile href="/category/stem-toys" label={catalog.categoryById("stem-toys")?.name ?? "STEM toys"} className="min-h-[7.2rem] bg-blush lg:col-span-2 lg:min-h-0">
             <span className="relative z-10 flex flex-col justify-center p-4 pr-[34%] sm:p-5 sm:pr-[34%]">
               <span className="display-sm leading-tight" style={{ ["--fs" as string]: "clamp(1rem, 1.35vw, 1.2rem)" }}>STEM &amp; science</span>
               <span className="mt-1.5 inline-flex items-center gap-1 text-[0.82rem] font-bold">Shop <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
             </span>
-            <Sticker product={catalog.byId["circuit-lab"]} sizes="6rem" className="-right-3 top-1/2 w-[34%] -translate-y-1/2 rotate-6" />
+            <Sticker product={stickerC} sizes="6rem" className="-right-3 top-1/2 w-[34%] -translate-y-1/2 rotate-6" />
           </Tile>
         </div>
       </div>

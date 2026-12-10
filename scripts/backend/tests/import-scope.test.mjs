@@ -30,7 +30,7 @@ describe("a clean start: only the six story toys", () => {
     assert.equal(stored.imported, true);
     assert.equal(stored.products.length, 6);
     assert.ok(stored.products.every((p) => p.rating === 0 && p.reviews === 0), "no made-up star ratings");
-    assert.equal((await publicProducts()).length, 6, "the shop shows just those six");
+    assert.equal((await publicProducts()).length, 0, "the six made-up story toys are stored but never shown");
   });
 
   test("the rest of the starter toys can still be added later, and edits are kept", async () => {
@@ -39,6 +39,6 @@ describe("a clean start: only the six story toys", () => {
     assert.equal(all.status, 200, all.text);
     assert.deepEqual(all.json.result.products, { created: 91, skipped: 6, replaced: 0 });
     assert.equal((await readDoc("products/sensory-cube")).stock, 3, "an edit made before is not undone");
-    assert.equal((await publicProducts()).length, 97);
+    assert.equal((await publicProducts()).length, 91, "the shop shows the 91 sample toys, never the six made-up ones");
   });
 });

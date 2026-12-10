@@ -1,8 +1,8 @@
 import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { makeCatalog, type Catalog } from "@/data/catalog/catalog";
-import { PRODUCTS, PRODUCT_BY_ID, PRODUCT_BY_SLUG, getProductDetail } from "@/data/catalog/build";
-import { TOY_CATALOG } from "@/data/toys";
+import { PRODUCTS, PRODUCT_BY_SLUG, getProductDetail } from "@/data/catalog/build";
+import { toyById } from "@/data/toys";
 import { docToDetail, docToSummary, type ProductDoc } from "@/data/catalog/doc";
 import type { ProductDetail, ProductSummary } from "@/data/catalog/types";
 import { CACHE_SECONDS } from "./cache";
@@ -12,6 +12,12 @@ import { db } from "./firebase/admin";
 import { isBackendConfigured } from "./firebase/config";
 
 export const CATALOG_TAG = "catalog";
+
+/**
+ * The six made-up "story toys" (rocket, circuit console, orbit board, coder, cube, rainbow) of the original storybook
+ * were never real products. The shop no longer shows, finds or sells them, whatever is stored in the database.
+ */
+const isMadeUp = (id: string): boolean => !!toyById(id);
 
 export { CACHE_SECONDS } from "./cache";
 
@@ -41,14 +47,9 @@ export async function getCatalog(): Promise<Catalog> {
   const [docs, categories, collections] = await Promise.all([storedProducts(), getCategories(), getCollections()]);
   // which collections a toy is in follows the owner's collections, not the ones written in code
   const inSets = (list: ProductSummary[]) => list.map((p) => ({ ...p, collections: collections.filter((c) => c.productIds.includes(p.id)).map((c) => c.id) }));
-  if (!docs) return makeCatalog(inSets([...PRODUCTS]), categories, collections);
+  if (!docs) return makeCatalog(inSets(PRODUCTS.filter((p) => !isMadeUp(p.id))), categories, collections);
   const now = Date.now();
-  const shown = docs.filter((d) => d.published).map((d) => docToSummary(d, now));
-  // The six story toys power the Characters, Play Room and Picture Book pages, so they are always present even if
-  // their documents were removed by hand in the Firebase console.
-  for (const toy of TOY_CATALOG) {
-    if (!shown.some((p) => p.id === toy.id) && PRODUCT_BY_ID[toy.id]) shown.push(PRODUCT_BY_ID[toy.id]);
-  }
+  const shown = docs.filter((d) => d.published && !isMadeUp(d.id)).map((d) => docToSummary(d, now));
   return makeCatalog(inSets(shown), categories, collections);
 }
 
@@ -63,9 +64,9 @@ export async function getProductPage(slug: string): Promise<ProductPage | null> 
   if (!docs) {
     const summary = PRODUCT_BY_SLUG[slug];
     const detail = getProductDetail(slug);
-    return summary && detail ? { summary, detail } : null;
+    return summary && detail && !isMadeUp(summary.id) ? { summary, detail } : null;
   }
-  const doc = docs.find((d) => d.slug === slug && d.published);
+  const doc = docs.find((d) => d.slug === slug && d.published && !isMadeUp(d.id));
   if (!doc) return null;
   const now = Date.now();
   return { summary: docToSummary(doc, now), detail: docToDetail(doc, now) };

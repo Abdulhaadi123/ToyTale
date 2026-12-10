@@ -18,8 +18,8 @@ const SP = __dirname;
     return await page.evaluate(() => localStorage.getItem("toytale-cart-v3")?.slice(0, 120));
   });
   await step("add second product (bigger)", async () => {
-    await page.goto(BASE + "/product/pastel-horizon-rainbow-arch", { waitUntil: "load" });
-    await page.getByRole("button", { name: /^Add Horizon Beechwood Rainbow to your cart/ }).first().click();
+    await page.goto(BASE + "/product/wooden-shape-sorter-cube", { waitUntil: "load" });
+    await page.getByRole("button", { name: /^Add Wooden Shape Sorter Cube to your cart/ }).first().click();
     await page.waitForTimeout(1500);
   });
   await step("cart page", async () => {

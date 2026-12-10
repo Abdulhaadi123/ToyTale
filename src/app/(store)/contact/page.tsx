@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clock, Mail, MessageCircle, PackageSearch, RotateCcw, Truck } from "lucide-react";
+import { Mail, MessageCircle, PackageSearch, RotateCcw, Truck } from "lucide-react";
 import { publicEmail, whatsappLinkFor } from "@/data/settings";
 import { isBackendConfigured } from "@/server/firebase/config";
 import { getSettings } from "@/server/settings";
@@ -45,10 +45,6 @@ export default async function ContactPage() {
                   </span>
                 </li>
               )}
-              <li className="flex items-start gap-3.5">
-                <Clock className="mt-0.5 h-5 w-5 shrink-0 text-clay" />
-                <span>{settings.hours}</span>
-              </li>
               {wa && (
                 <li className="flex items-start gap-3.5">
                   <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-clay" />

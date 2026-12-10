@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { ArrowRight, Brush, GraduationCap, Play, Sparkles, Sprout } from "lucide-react";
-import { AGE_CHAPTERS, TOY_CATALOG } from "@/data/toys";
 import { ABOUT_CHAPTERS } from "@/data/about";
 import { HONESTY_NOTE, PRINCIPLES } from "@/data/brand";
 import { AGE_BANDS, BRANDS, PAL, type ProductSummary } from "@/data/catalog";
@@ -9,7 +7,6 @@ import { getCatalog } from "@/server/catalog";
 import { BRAND } from "@/data/brand";
 import { sortProducts } from "@/lib/commerce/filters";
 import { getSiteUrl } from "@/lib/site";
-import { SHAPE_CLASS } from "@/lib/shapes";
 import { cn } from "@/lib/cn";
 import type { ArtKind, Palette } from "@/components/product/art/kinds";
 import { ProductArt } from "@/components/product/art";
@@ -29,7 +26,6 @@ export const metadata: Metadata = {
 };
 
 const N = ABOUT_CHAPTERS.length;
-const COLLECTION_FOR: Record<string, string> = { "0-3": "the-littles", "3-8": "the-builders", "8+": "the-inventors" };
 
 const PILLARS = [
   {
@@ -245,71 +241,11 @@ export default async function AboutPage() {
         </div>
       </AboutChapter>
 
-      {/* ============================================================ 05 · three chapters of childhood */}
-      <AboutChapter n={5} total={N} label={ABOUT_CHAPTERS[4]} color="#fbf7ee" className="section-y">
-        <div className="page-container">
-          <Tag n={5}>Three chapters of childhood</Tag>
-          <h2 className="display-xl mt-6 max-w-[13ch]" data-reveal="lines">
-            The shelf grows up with them.
-          </h2>
-          <p className="body-lg mt-6 max-w-[56ch] text-ink/75" data-reveal>
-            Our collections follow a child from first grasp to first circuit. Each one has a few characters who live in the toys, and a storybook where you can meet them.
-          </p>
-          <div className="mt-14 space-y-6 lg:space-y-8">
-            {AGE_CHAPTERS.map((c) => {
-              const members = TOY_CATALOG.filter((t) => t.ageGroup === c.id);
-              return (
-                <div key={c.id} className="grid gap-10 rounded-[3rem] p-8 shadow-lift sm:p-12 lg:grid-cols-[1.2fr_1fr] lg:gap-14" style={{ backgroundColor: c.tintHex }} data-reveal>
-                  <div className="flex flex-col justify-between gap-8">
-                    <div>
-                      <p className="eyebrow text-ink/85">
-                        Chapter {c.number} · {c.kicker}
-                      </p>
-                      <h3 className="display-xl mt-3" style={{ fontSize: "clamp(2.6rem, 6vw, 5.4rem)" }}>
-                        {c.collection}
-                      </h3>
-                      <p className="story-voice mt-3 text-[1.8rem] leading-tight">{c.title}</p>
-                    </div>
-                    <div>
-                      <p className="max-w-lg text-[1.1rem] leading-relaxed text-ink/80">{c.description}</p>
-                      <TLink href={`/collections/${COLLECTION_FOR[c.id]}`} className="group mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 font-display font-bold text-bone transition-transform hover:scale-105">
-                        Shop {c.collection} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </TLink>
-                    </div>
-                  </div>
-                  <ul className="flex flex-wrap content-center items-center justify-start gap-5 lg:justify-end">
-                    {members.map((t) => (
-                      <li key={t.id}>
-                        <TLink href={`/product/${t.slug}`} className="group block w-40 text-center">
-                          <span className={`relative mx-auto block aspect-square w-36 overflow-hidden border-[5px] border-bone shadow-lift transition-transform duration-500 ease-spring group-hover:-translate-y-1 group-hover:rotate-2 ${SHAPE_CLASS[t.shape]}`} style={{ backgroundColor: t.tintHex }}>
-                            <Image src={t.image} alt="" fill sizes="150px" className="object-cover mix-blend-multiply" />
-                          </span>
-                          <span className="mt-3 block font-display text-xl font-extrabold">{t.character.name}</span>
-                          <span className="story-voice block text-lg leading-tight text-ink/85">{t.character.role}</span>
-                        </TLink>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-10 flex flex-wrap gap-3.5" data-reveal>
-            <TLink href="/characters" className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 font-display font-bold text-bone transition-transform hover:scale-105">
-              Meet the whole cast
-            </TLink>
-            <TLink href="/story" className="inline-flex h-12 items-center gap-2 rounded-full px-6 font-display font-bold ring-2 ring-ink/25 transition-colors hover:bg-ink hover:text-bone hover:ring-ink">
-              Open the storybook
-            </TLink>
-          </div>
-        </div>
-      </AboutChapter>
-
-      {/* ============================================================ 06 · how we choose */}
-      <AboutChapter n={6} total={N} label={ABOUT_CHAPTERS[5]} color="#1b2742" className="section-y text-bone">
+      {/* ============================================================ 05 · how we choose */}
+      <AboutChapter n={5} total={N} label={ABOUT_CHAPTERS[4]} color="#1b2742" className="section-y text-bone">
         <div className="page-container grid gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-24">
           <div className="lg:sticky lg:top-[calc(var(--chrome-offset)+1rem)] lg:self-start">
-            <Tag n={6} light>
+            <Tag n={5} light>
               How we choose
             </Tag>
             <h2 className="display-xl mt-6 max-w-[14ch]" data-reveal="lines">
@@ -333,10 +269,10 @@ export default async function AboutPage() {
         </div>
       </AboutChapter>
 
-      {/* ============================================================ 07 · a promise */}
-      <AboutChapter n={7} total={N} label={ABOUT_CHAPTERS[6]} color="#f1c1b0" className="section-y">
+      {/* ============================================================ 06 · a promise */}
+      <AboutChapter n={6} total={N} label={ABOUT_CHAPTERS[5]} color="#f1c1b0" className="section-y">
         <div className="page-container">
-          <Tag n={7}>A promise about promises</Tag>
+          <Tag n={6}>A promise about promises</Tag>
           <h2 className="display-xl mt-6 max-w-[12ch]" data-reveal="lines">
             No badge we can&rsquo;t back up.
           </h2>

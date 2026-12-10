@@ -6,9 +6,9 @@ let admin;
 const guest = () => new Browser();
 const catalog = async () => (await guest().get("/api/catalog")).json.products;
 const product = async (id) => (await catalog()).find((p) => p.id === id);
-const PAGE = "/product/pastel-horizon-rainbow-arch"; // the Horizon Beechwood Rainbow (id: rainbow-stacker)
+const PAGE = "/product/soft-stack-rings-tower"; // the Soft Stack Rings Tower (id: soft-stack-rings)
 
-const review = (overrides = {}) => ({ productId: "rainbow-stacker", rating: 5, name: "Amna Tariq", city: "Lahore", title: "A lovely rainbow", body: "My daughter stacks it every single morning and it has survived two toddlers.", ...overrides });
+const review = (overrides = {}) => ({ productId: "soft-stack-rings", rating: 5, name: "Amna Tariq", city: "Lahore", title: "A lovely rainbow", body: "My daughter stacks it every single morning and it has survived two toddlers.", ...overrides });
 
 before(async () => {
   await clearAuth();
@@ -36,7 +36,7 @@ describe("product reviews", () => {
     const approved = await admin.patch(`/api/admin/reviews/${list[0].id}`, { status: "approved" });
     assert.equal(approved.status, 200, approved.text);
     assert.match((await guest().get(PAGE)).text, /A lovely rainbow/);
-    const p = await product("rainbow-stacker");
+    const p = await product("soft-stack-rings");
     assert.equal(p.rating, 5);
     assert.equal(p.reviewCount, 1, "the starter sample numbers are replaced by the real ones");
   });
@@ -45,12 +45,12 @@ describe("product reviews", () => {
     await guest().post("/api/reviews", review({ rating: 3, title: "Fine but pricey", body: "Nice finish. A little expensive for what it is, though the quality shows." }));
     const pending = (await admin.get("/api/admin/reviews")).json.reviews.find((r) => r.title === "Fine but pricey");
     await admin.patch(`/api/admin/reviews/${pending.id}`, { status: "approved" });
-    let p = await product("rainbow-stacker");
+    let p = await product("soft-stack-rings");
     assert.equal(p.rating, 4);
     assert.equal(p.reviewCount, 2);
 
     await admin.patch(`/api/admin/reviews/${pending.id}`, { status: "hidden" });
-    p = await product("rainbow-stacker");
+    p = await product("soft-stack-rings");
     assert.equal(p.rating, 5);
     assert.equal(p.reviewCount, 1);
     assert.doesNotMatch((await guest().get(PAGE)).text, /Fine but pricey/);
@@ -103,7 +103,7 @@ describe("product reviews", () => {
 describe("sample content", () => {
   test("can be removed in one go, and real ratings stay", async () => {
     assert.equal((await admin.get("/api/admin/settings")).json.settings.sampleContent, true);
-    const cube = await product("sensory-cube");
+    const cube = await product("wooden-shape-sorter");
     assert.ok(cube.rating > 0 && cube.reviewCount > 0, "the starter toys carry sample ratings");
     assert.match((await guest().get("/")).text, /Played with, and loved/);
 
@@ -113,10 +113,10 @@ describe("sample content", () => {
     assert.ok(res.json.removed.products > 50);
 
     assert.equal((await admin.get("/api/admin/settings")).json.settings.sampleContent, false);
-    const after = await product("sensory-cube");
+    const after = await product("wooden-shape-sorter");
     assert.equal(after.rating, 0);
     assert.equal(after.reviewCount, 0);
-    const real = await product("rainbow-stacker");
+    const real = await product("soft-stack-rings");
     assert.equal(real.rating, 5, "a toy with a real review keeps its real rating");
     assert.equal(real.reviewCount, 1);
     assert.doesNotMatch((await guest().get("/")).text, /Played with, and loved/, "the made-up testimonials are gone from the home page");
@@ -203,10 +203,10 @@ describe("wishlist and customers", () => {
     const { browser, customer } = await signedUpBrowser();
     assert.equal((await guest().get("/api/account/wishlist")).status, 401);
     assert.deepEqual((await browser.get("/api/account/wishlist")).json.ids, []);
-    const put = await browser.put("/api/account/wishlist", { ids: ["rainbow-stacker", "sensory-cube", "rainbow-stacker"] });
+    const put = await browser.put("/api/account/wishlist", { ids: ["soft-stack-rings", "wooden-shape-sorter", "soft-stack-rings"] });
     assert.equal(put.status, 200, put.text);
-    assert.deepEqual(put.json.ids, ["rainbow-stacker", "sensory-cube"], "duplicates are dropped and the order is kept");
-    assert.deepEqual((await browser.get("/api/account/wishlist")).json.ids, ["rainbow-stacker", "sensory-cube"]);
+    assert.deepEqual(put.json.ids, ["soft-stack-rings", "wooden-shape-sorter"], "duplicates are dropped and the order is kept");
+    assert.deepEqual((await browser.get("/api/account/wishlist")).json.ids, ["soft-stack-rings", "wooden-shape-sorter"]);
     assert.equal((await browser.put("/api/account/wishlist", { ids: "nope" })).status, 422);
     assert.equal((await browser.put("/api/account/wishlist", { ids: Array.from({ length: 300 }, (_, i) => `p${i}`) })).status, 422);
     // another account has its own list

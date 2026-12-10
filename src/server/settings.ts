@@ -36,7 +36,7 @@ export const settingsSchema = z.object({
   name: text(60).min(2),
   email: z.string().trim().toLowerCase().max(160).pipe(z.email("Enter a valid email address.")),
   whatsappNumber: z.string().trim().regex(/^\d{10,15}$/, "Digits only, with the country code (for example 923001234567).").or(z.literal("")),
-  hours: text(80).min(2),
+  hours: text(80).optional(),
   freeShippingThreshold: money,
   returnWindowDays: z.number().int().min(0).max(90),
   delivery: z

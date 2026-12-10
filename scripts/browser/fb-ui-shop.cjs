@@ -38,7 +38,7 @@ const stockOf = async (id) => (await call("GET", "/api/admin/products")).json.pr
 (async () => {
   await setupShop();
   const ringsBefore = await stockOf("soft-stack-rings");
-  const rainbowBefore = await stockOf("rainbow-stacker");
+  const rainbowBefore = await stockOf("wooden-shape-sorter");
 
   const browser = await chromium.launch();
   const newCtx = async () => {
@@ -65,8 +65,8 @@ const stockOf = async (id) => (await call("GET", "/api/admin/products")).json.pr
     await page.waitForSelector("h1");
     await page.getByRole("button", { name: /^Add Soft Stack Rings Tower to your cart/ }).first().click();
     await page.waitForTimeout(1500);
-    await page.goto(BASE + "/product/pastel-horizon-rainbow-arch", { waitUntil: "load" });
-    await page.getByRole("button", { name: /^Add Horizon Beechwood Rainbow to your cart/ }).first().click();
+    await page.goto(BASE + "/product/wooden-shape-sorter-cube", { waitUntil: "load" });
+    await page.getByRole("button", { name: /^Add Wooden Shape Sorter Cube to your cart/ }).first().click();
     await page.waitForTimeout(1500);
   });
   await step(page, "cart: a wrong code is refused, a real one takes money off", async () => {
@@ -108,7 +108,7 @@ const stockOf = async (id) => (await call("GET", "/api/admin/products")).json.pr
     return "survives a reload";
   });
   await step(page, "stock came off the shelf on the server", async () => {
-    const rings = await stockOf("soft-stack-rings"), rainbow = await stockOf("rainbow-stacker");
+    const rings = await stockOf("soft-stack-rings"), rainbow = await stockOf("wooden-shape-sorter");
     if (rings !== ringsBefore - 1 || rainbow !== rainbowBefore - 1) throw new Error(`rings ${ringsBefore}->${rings}, rainbow ${rainbowBefore}->${rainbow}`);
     return `rings ${ringsBefore}->${rings}, rainbow ${rainbowBefore}->${rainbow}`;
   });
@@ -131,7 +131,7 @@ const stockOf = async (id) => (await call("GET", "/api/admin/products")).json.pr
     await page.waitForSelector("text=This order was cancelled", { timeout: 15000 });
   });
   await step(page, "the stock is back after cancelling", async () => {
-    const rings = await stockOf("soft-stack-rings"), rainbow = await stockOf("rainbow-stacker");
+    const rings = await stockOf("soft-stack-rings"), rainbow = await stockOf("wooden-shape-sorter");
     if (rings !== ringsBefore || rainbow !== rainbowBefore) throw new Error(`rings ${rings}, rainbow ${rainbow}`);
   });
 

@@ -53,20 +53,20 @@ const SP = __dirname;
   });
   await step("edit built-in price", async () => {
     await page.goto(BASE + "/admin/products", { waitUntil: "load" });
-    await page.getByPlaceholder("Search products").fill("Horizon");
-    await page.getByRole("button", { name: "Edit Horizon Beechwood Rainbow" }).click();
+    await page.getByPlaceholder("Search products").fill("Shape Sorter");
+    await page.getByRole("button", { name: "Edit Wooden Shape Sorter Cube" }).click();
     const d = page.getByRole("dialog");
     await d.getByLabel("Price (PKR)", { exact: true }).fill("10000");
     await d.getByRole("button", { name: "Save changes" }).click();
-    await page.goto(BASE + "/product/pastel-horizon-rainbow-arch", { waitUntil: "load" });
+    await page.goto(BASE + "/product/wooden-shape-sorter-cube", { waitUntil: "load" });
     await page.waitForSelector("text=Rs 10,000");
   });
   await step("inventory sold out", async () => {
     await page.goto(BASE + "/admin/inventory", { waitUntil: "load" });
-    await page.getByPlaceholder("Search products").fill("Horizon");
-    const input = page.getByLabel("Units of Horizon Beechwood Rainbow in stock");
+    await page.getByPlaceholder("Search products").fill("Shape Sorter");
+    const input = page.getByLabel("Units of Wooden Shape Sorter Cube in stock");
     await input.fill("0"); await input.press("Enter");
-    await page.goto(BASE + "/product/pastel-horizon-rainbow-arch", { waitUntil: "load" });
+    await page.goto(BASE + "/product/wooden-shape-sorter-cube", { waitUntil: "load" });
     await page.waitForSelector("text=Sold out");
   });
   await step("coupon create + use", async () => {
@@ -108,8 +108,8 @@ const SP = __dirname;
     await page.getByRole("button", { name: /Reset demo data/ }).first().click();
     await page.getByRole("button", { name: "Yes, reset everything" }).click();
     await page.waitForTimeout(500);
-    await page.goto(BASE + "/product/pastel-horizon-rainbow-arch", { waitUntil: "load" });
-    await page.waitForSelector("text=Rs 9,500");
+    await page.goto(BASE + "/product/wooden-shape-sorter-cube", { waitUntil: "load" });
+    await page.waitForSelector("text=Rs 3,200");
   });
   console.log(errs.length ? "CONSOLE ERRORS:\n" + errs.join("\n") : "no console errors");
   await browser.close();

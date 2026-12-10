@@ -57,7 +57,7 @@ async function setupShop() {
   const page = await visitor.newPage();
   watch(page);
   await step(page, "a product page with sample content labels its reviews as samples", async () => {
-    await page.goto(BASE + "/product/pastel-horizon-rainbow-arch", { waitUntil: "load" });
+    await page.goto(BASE + "/product/wooden-shape-sorter-cube", { waitUntil: "load" });
     await page.waitForSelector("#reviews");
     if ((await page.getByText("Sample review").count()) === 0) throw new Error("no sample label");
   });
@@ -103,7 +103,7 @@ async function setupShop() {
     await wpage.locator("main").getByLabel("Password", { exact: true }).fill("a long safe password 7");
     await wpage.getByRole("button", { name: "Create account" }).click();
     await wpage.waitForURL("**/account", { timeout: 25000 });
-    await wpage.goto(BASE + "/product/pastel-horizon-rainbow-arch", { waitUntil: "load" });
+    await wpage.goto(BASE + "/product/wooden-shape-sorter-cube", { waitUntil: "load" });
     await wpage.waitForTimeout(1500);
     await wpage.getByRole("button", { name: /Save .* to your wishlist|Add .* to wishlist|wishlist/i }).first().click();
     await wpage.waitForTimeout(2500);
@@ -117,7 +117,7 @@ async function setupShop() {
     let stored = false;
     while (Date.now() < deadline && !stored) {
       const doc = await fetch(`http://${FS}/v1/projects/${PROJECT}/databases/(default)/documents/users/${mine.id}`, { headers: { authorization: "Bearer owner" } });
-      stored = doc.ok && /rainbow-stacker/.test(await doc.text());
+      stored = doc.ok && /wooden-shape-sorter/.test(await doc.text());
       if (!stored) await new Promise((r) => setTimeout(r, 400));
     }
     if (!stored) throw new Error("the wishlist never reached the account");
@@ -128,7 +128,7 @@ async function setupShop() {
   await step(opage, "the wishlist is there when logging in on another device", async () => {
     await login(opage, cEmail, "a long safe password 7", "/account");
     await opage.goto(BASE + "/wishlist", { waitUntil: "load" });
-    await opage.waitForSelector("text=Horizon Beechwood Rainbow", { timeout: 20000 });
+    await opage.waitForSelector("text=Wooden Shape Sorter Cube", { timeout: 20000 });
   });
 
   // ============================ the owner
@@ -146,7 +146,7 @@ async function setupShop() {
     if (state !== "approved") throw new Error("the review is " + state);
   });
   await step(page, "the approved review shows on the product page with the new rating", async () => {
-    await page.goto(BASE + "/product/pastel-horizon-rainbow-arch", { waitUntil: "load" });
+    await page.goto(BASE + "/product/wooden-shape-sorter-cube", { waitUntil: "load" });
     await page.waitForSelector("text=Stacks beautifully", { timeout: 20000 });
     const text = await page.locator("#reviews").innerText();
     if (!/5\.0/.test(text) || !/1 review\b/.test(text)) throw new Error("rating not updated: " + text.slice(0, 160).replace(/\n/g, " | "));
@@ -175,7 +175,7 @@ async function setupShop() {
     const cat = await (await fetch(BASE + "/api/catalog")).json();
     const cube = cat.products.find((p) => p.id === "sensory-cube");
     if (cube.rating !== 0 || cube.reviewCount !== 0) throw new Error("ratings remain: " + cube.rating);
-    const rainbow = cat.products.find((p) => p.id === "rainbow-stacker");
+    const rainbow = cat.products.find((p) => p.id === "wooden-shape-sorter");
     if (rainbow.rating !== 5 || rainbow.reviewCount !== 1) throw new Error("real rating lost");
   });
 

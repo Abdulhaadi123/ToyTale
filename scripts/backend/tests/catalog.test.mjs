@@ -32,13 +32,13 @@ describe("who may use the admin routes", () => {
 });
 
 describe("before the starter products are imported", () => {
-  test("a live shop shows only what is in its database (the six story toys), never the sample catalogue", async () => {
+  test("a live shop shows only what is in its database, never the sample catalogue, and never the six made-up story toys", async () => {
     const list = await admin.get("/api/admin/products");
     assert.equal(list.status, 200);
     assert.equal(list.json.imported, false);
     assert.deepEqual(list.json.products, []);
     const shop = await publicProducts();
-    assert.equal(shop.length, 6, "only the six toys the story pages are built around, until the shop imports its own");
+    assert.equal(shop.length, 0, "nothing is shown until the shop has toys of its own");
   });
 });
 
@@ -68,7 +68,8 @@ describe("importing the starter data", () => {
     const list = await admin.get("/api/admin/products");
     assert.equal(list.json.imported, true);
     assert.equal(list.json.products.length, 97);
-    assert.equal((await publicProducts()).length, 97);
+    assert.equal((await publicProducts()).length, 91, "the shop shows the 91 sample toys; the six made-up story toys are stored but never shown");
+    assert.equal((await publicProducts()).some((p) => p.hasStory), false);
   });
 
   test("an import never overwrites later edits unless asked to", async () => {
@@ -171,14 +172,15 @@ describe("adding, editing and removing products", () => {
     assert.equal((await admin.patch("/api/admin/products/does-not-exist", { stock: 1 })).status, 404);
   });
 
-  test("the story toys can be edited but never hidden or deleted", async () => {
-    assert.equal((await admin.patch("/api/admin/products/rainbow-stacker", { published: false })).status, 409);
-    assert.equal((await admin.del("/api/admin/products/rainbow-stacker")).status, 409);
-    const price = await admin.patch("/api/admin/products/rainbow-stacker", { price: 9900 });
-    assert.equal(price.status, 200);
-    assert.equal((await publicProducts()).find((p) => p.id === "rainbow-stacker").price, 9900);
-    const full = await admin.put("/api/admin/products/rainbow-stacker", productForm({ published: false }));
-    assert.equal(full.status, 409);
+  test("the six made-up story toys are never shown, and the owner can hide or delete them", async () => {
+    for (const id of ["rainbow-stacker", "sensory-cube", "wooden-rocket", "solar-puzzle", "circuit-lab", "coding-bot"]) {
+      assert.equal((await publicProducts()).some((p) => p.id === id), false, `${id} is not in the shop`);
+    }
+    const stored = (await readDoc("products/rainbow-stacker"));
+    assert.equal((await new Browser().get(`/product/${stored.slug}`)).status, 404, "its page is gone");
+    assert.equal((await admin.patch("/api/admin/products/rainbow-stacker", { published: false })).status, 200);
+    assert.equal((await admin.del("/api/admin/products/rainbow-stacker")).status, 200);
+    assert.equal(await readDoc("products/rainbow-stacker"), null);
   });
 
   test("deleting removes the product", async () => {
@@ -229,14 +231,13 @@ describe("what the settings change across the shop", () => {
   test("contact details, delivery prices and the return window show up on the pages", async () => {
     await admin.put("/api/admin/settings", {
       email: "orders@toytale.pk",
-      hours: "Every day, 9am – 9pm",
       returnWindowDays: 14,
       freeShippingThreshold: 7500,
       hiddenCategories: [],
     });
     const contact = await page("/contact");
     assert.match(contact.text, /orders@toytale\.pk/);
-    assert.match(contact.text, /Every day, 9am/);
+    assert.doesNotMatch(contact.text, /Mon – Sat|10am/, "no opening hours are shown");
     const returns = await page("/returns");
     assert.match(returns.text, /14-day returns/);
     const shipping = await page("/shipping");

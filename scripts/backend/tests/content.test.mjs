@@ -174,6 +174,8 @@ describe("the FAQ", () => {
 
 describe("the policy pages", () => {
   test("rewritten sections show with formatting, safe links and placeholders; nothing from the text can inject markup", async () => {
+    // a live shop hides the starter placeholder address, so the shop first gets a real one
+    assert.equal((await admin.put("/api/admin/settings", { email: "orders@toytale.pk" })).status, 200);
     const saved = await put("policy-returns", {
       intro: "Our promise to {{storeName}} customers.",
       sections: [
@@ -187,7 +189,7 @@ describe("the policy pages", () => {
     assert.match(html, /Our promise to ToyTale customers\./);
     assert.match(html, /Within 7 days/);
     assert.match(html, /<strong>unused<\/strong>/);
-    assert.match(html, /<a href="mailto:hello@toytale\.example">hello@toytale\.example<\/a>/);
+    assert.match(html, /<a href="mailto:orders@toytale\.pk">orders@toytale\.pk<\/a>/);
     assert.match(html, /<li>Keep the box<\/li>/);
     assert.doesNotMatch(html, /<script>alert\(1\)/);
     assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/, "a pasted tag is shown as text");
@@ -196,6 +198,21 @@ describe("the policy pages", () => {
     assert.match(html, /<a href="https:\/\/example\.org\/x"[^>]*rel="noopener noreferrer"/);
     assert.match(html, /id="be-careful"/);
     assert.match(html, /id="be-careful-2"/, "two sections with the same title still get different anchors");
+    assert.equal((await admin.put("/api/admin/settings", { email: "hello@toytale.example" })).status, 200);
+  });
+
+  test("the shipped privacy policy and terms are complete, and no opening hours are shown anywhere", async () => {
+    const privacy = visible(await page("/privacy"));
+    for (const heading of ["Who we are", "What we collect", "Our voice assistant, Tally", "Who we share it with", "Where your information is kept", "How long we keep it", "Your choices"]) {
+      assert.match(privacy, new RegExp(heading), `privacy: ${heading}`);
+    }
+    const terms = visible(await page("/terms"));
+    for (const heading of ["About these terms", "Orders", "Prices and payment", "Discount codes and offers", "Liability", "Governing law"]) {
+      assert.match(terms, new RegExp(heading), `terms: ${heading}`);
+    }
+    for (const path of ["/", "/contact", "/shipping", "/privacy", "/terms"]) {
+      assert.doesNotMatch(visible(await page(path)), /Mon – Sat|10am – 6pm/, `${path} shows no opening hours`);
+    }
   });
 
   test("the numbers in the text follow the settings", async () => {

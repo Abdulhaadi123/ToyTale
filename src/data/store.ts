@@ -14,7 +14,8 @@ export const DEFAULT_STORE = {
   email: "hello@toytale.example",
   /** digits only with country code, e.g. 923001234567. Leave empty to hide WhatsApp buttons. */
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
-  hours: "Mon – Sat, 10am – 6pm PKT",
+  /** no opening hours are shown on the site; kept empty so older saved settings still load */
+  hours: "",
 } as const;
 
 export type DeliveryId = "standard" | "express";

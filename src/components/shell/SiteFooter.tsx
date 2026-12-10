@@ -143,7 +143,6 @@ export function SiteFooter() {
                   </a>
                 </li>
               )}
-              <li>{settings.hours}</li>
               {wa && (
                 <li>
                   <a href={wa} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-mustard hover:underline">

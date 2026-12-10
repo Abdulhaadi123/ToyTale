@@ -57,6 +57,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/our-story", destination: "/about", permanent: true },
+      // the storybook pages were removed; their old addresses go to the home page and About page
+      { source: "/story", destination: "/about", permanent: true },
+      { source: "/characters", destination: "/", permanent: true },
+      { source: "/world", destination: "/", permanent: true },
+      { source: "/gallery", destination: "/", permanent: true },
+      { source: "/stories", destination: "/", permanent: true },
+      { source: "/stories/:slug", destination: "/", permanent: true },
       { source: "/toys", destination: "/shop", permanent: true },
       { source: "/toys/:slug", destination: "/product/:slug", permanent: true },
     ];

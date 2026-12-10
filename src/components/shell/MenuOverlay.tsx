@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Volume2, VolumeX } from "lucide-react";
 import { gsap } from "@/lib/gsap";
@@ -10,6 +10,7 @@ import { MENU_LINKS, QUICK_LINKS } from "@/data/nav";
 import { whatsappLinkFor } from "@/data/settings";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 import { trapFocus } from "@/lib/focus";
+import { sortProducts } from "@/lib/commerce/filters";
 import { cn } from "@/lib/cn";
 import { useUIStore } from "@/store/useUIStore";
 import { useCartStore } from "@/store/useCartStore";
@@ -32,6 +33,8 @@ const FRAME_SHAPES = [
 /** Full-screen paper-layer menu: big links with a product preview that follows your hover. */
 export function MenuOverlay() {
   const catalog = useCatalog();
+  // the pictures that float beside the menu are the shop's best-loved toys that are in stock
+  const previews = useMemo(() => sortProducts(catalog.products, "popular").filter((p) => p.stock > 0).slice(0, 6), [catalog]);
   const settings = useSettings();
   const categories = useVisibleCategories();
   const open = useUIStore((s) => s.menuOpen);
@@ -133,7 +136,7 @@ export function MenuOverlay() {
         <aside className="flex flex-col gap-6 lg:min-h-0 lg:justify-between">
           <div data-extra className="relative mx-auto hidden aspect-[4/5] h-[min(36svh,22rem)] max-w-full lg:block" aria-hidden="true">
             {MENU_LINKS.map((item, i) => {
-              const p = catalog.byId[item.previewId];
+              const p = previews[i % Math.max(previews.length, 1)];
               if (!p) return null;
               return (
                 <div

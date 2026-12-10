@@ -124,7 +124,7 @@ const POLICY_DEFAULTS = (live: boolean): Record<PolicyId, PolicyContent> => ({
       {
         id: "times",
         title: "Processing and delivery times",
-        body: "We confirm and pack orders during working days ({{hours}}). Delivery times start once your order is packed. Remote areas can take a little longer, and public holidays and weather can delay couriers. You can follow your parcel on the [track order page](/track-order).",
+        body: "We confirm and pack orders on working days. Delivery times start once your order is packed. Remote areas can take a little longer, and public holidays and weather can delay couriers. You can follow your parcel on the [track order page](/track-order).",
       },
       { id: "payment", title: "Paying for your order", body: "{{paymentList}}" },
       {
@@ -165,87 +165,173 @@ const POLICY_DEFAULTS = (live: boolean): Record<PolicyId, PolicyContent> => ({
     ],
   },
   privacy: {
-    intro: "What we collect, why we collect it and what you can do about it.",
+    intro: "What we collect, why we collect it, who sees it and the choices you have. Last updated 10 December 2026.",
     sections: [
+      {
+        id: "who",
+        title: "Who we are",
+        body: "{{storeName}} is an online toy shop that delivers across Pakistan. This policy explains what personal information we handle when you visit this website, create an account or place an order. By using the site or placing an order you agree to it. If you do not agree, please do not use the site.",
+      },
       {
         id: "collect",
         title: "What we collect",
         body: [
-          "- **Order details:** your name, email, mobile number, delivery and billing addresses and what you ordered, so we can deliver and support your order.",
-          "- **Account details:** your name, email, phone and saved addresses, if you create an account.",
-          "- **Messages:** what you write in the contact form.",
+          "- **Order details:** your name, email, mobile number, delivery address, city, any note you add, and what you ordered. We need these to confirm, pack and deliver your order and to reach you about it.",
+          "- **Account details:** your name, email, phone number and saved addresses, if you create an account. Your password is handled by our sign-in service and is stored in a protected form. We cannot read it.",
+          "- **Messages:** the name, email and message you send us through the contact form or by email.",
           "- **Newsletter:** your email address, if you sign up.",
-          ...(live ? ["- **Searches:** the words typed into the search box, counted together with everyone else’s so we can see which toys people look for. Nothing about who searched is kept."] : []),
+          "- **Reviews:** the rating, text and name you choose to show, if you write a review.",
+          ...(live ? ["- **Searches:** the words typed into the search box, counted together with everyone else’s so we can see which toys people look for. We do not keep who searched."] : []),
+          "- **Technical data:** like most websites, our hosting provider records basic technical information, such as your IP address, browser type and the pages requested. We use it to keep the site secure and working, not to build a profile of you.",
+          "We do not ask for, and never store, a card number or bank account details. We take cash on delivery only.",
         ].join("\n"),
       },
       {
         id: "browser",
         title: "What is kept in your browser",
         body: live
-          ? "This site remembers your cart, wishlist, comparison list and recently viewed toys in your browser’s local storage, so they are still there when you come back. If you are signed in, your wishlist is also saved with your account. We use one login cookie to keep you signed in, and no other cookies. You can clear your browser data at any time from your browser settings. We do not run advertising or analytics trackers at the moment."
-          : "This site remembers your cart, wishlist, comparison list, recently viewed toys and, in the demo, your account and orders, using your browser’s local storage. It never leaves your device unless a connected service is added later. You can clear it at any time from your browser settings. We do not run advertising or analytics trackers at the moment.",
+          ? "This site remembers your cart, wishlist, comparison list and recently viewed toys in your browser’s local storage, so they are still there when you come back. If you are signed in, your wishlist is also saved with your account. We use one login cookie to keep you signed in and no other cookies. We do not run advertising or analytics trackers. You can clear your browser data at any time from your browser settings; your cart and lists will then be empty."
+          : "This site remembers your cart, wishlist, comparison list, recently viewed toys and, in the demo, your account and orders, using your browser’s local storage. It never leaves your device unless a connected service is added later. You can clear it at any time from your browser settings. We do not run advertising or analytics trackers.",
+      },
+      {
+        id: "tally",
+        title: "Our voice assistant, Tally",
+        body: "Tally runs in your browser and helps you find toys. What you type or say to Tally is not sent to our servers and we do not store it. If you speak to Tally, your browser’s own speech service turns your voice into text. Depending on your browser (for example Chrome), your device may send the audio to that browser’s provider to do this. We do not receive or record your voice. You can type to Tally instead, or turn the microphone off in your browser at any time.",
       },
       {
         id: "use",
         title: "How we use it",
-        body: "- To process, deliver and support orders.\n- To answer your messages.\n- To send newsletters, only if you asked for them. You can unsubscribe at any time.",
+        body: [
+          "- To confirm, pack, deliver and support your orders, including calling or messaging you if the address or phone number needs checking.",
+          "- To send order confirmations and updates by email.",
+          "- To keep your account and sign you in.",
+          "- To answer your messages and requests.",
+          "- To send newsletters, only if you asked for them. Every newsletter has a way to unsubscribe.",
+          "- To keep the site secure, prevent fake orders and misuse, and meet our legal duties.",
+          "- To improve the shop, using combined figures such as which searches and toys are popular.",
+        ].join("\n"),
       },
       {
         id: "sharing",
         title: "Who we share it with",
         body: live
-          ? "We keep account and order information in a database run by Google (Firebase), which stores it on our behalf. We share only what is needed with the courier delivering your order and, if payment services are connected later, with those providers. We do not sell your information."
-          : "We share only what is needed with the courier delivering your order and, once payment services are connected, with those providers. We do not sell your information.",
+          ? "We do not sell your information. We share only what is needed with companies that help us run the shop:\n\n- **Couriers:** your name, phone number and delivery address, so they can deliver your parcel.\n- **Google (Firebase):** keeps our database and sign-in for accounts and orders. Our data is stored on Google’s servers in Mumbai, India.\n- **Vercel:** hosts the website.\n- **Resend:** sends our emails, such as order confirmations. It receives your name, email address and the order summary.\n- **Cloudinary:** stores our product pictures. No customer information is sent to it.\n\nWe may also share information if the law requires it, or to protect our rights, our customers or the site against fraud or abuse."
+          : "We do not sell your information. We share only what is needed with the courier delivering your order and, once other services are connected, with the companies that provide them. We may also share information if the law requires it.",
+      },
+      {
+        id: "transfers",
+        title: "Where your information is kept",
+        body: "Some of the companies above run their servers outside Pakistan, for example in India and other countries. When your information is handled there it is protected by their security measures and their agreements with us. By using the site you accept this.",
+      },
+      {
+        id: "keep",
+        title: "How long we keep it",
+        body: "We keep order records for as long as we need them to deliver, handle returns and complaints, and meet accounting and legal requirements. We keep your account until you delete it. We keep newsletter emails until you unsubscribe, and messages for as long as it takes to answer them and a reasonable time afterwards.",
+      },
+      {
+        id: "security",
+        title: "How we protect it",
+        body: "The site uses an encrypted (HTTPS) connection. Only the people who run the shop can open the admin area, and access to the database is limited. No website can promise perfect security, so please choose a strong password and do not share it. If you think your account has been misused, [contact us](/contact) straight away.",
       },
       {
         id: "choices",
         title: "Your choices",
-        body: "You can ask to see, correct or delete your information, or leave the newsletter, by writing to {{contactWays}}. Logged-in customers can edit or delete their account in settings.",
+        body: "You can ask to see, correct or delete the information we hold about you, or leave the newsletter, by writing to {{contactWays}}. If you have an account, you can edit or delete it in your account settings. We may need to keep some order records after you delete your account, because the law or our accounts require it.",
       },
       {
         id: "children",
         title: "Children",
-        body: "{{storeName}} is for parents and carers. We do not knowingly collect information from children.",
+        body: "{{storeName}} is for parents and carers. We do not knowingly collect information from children. If you think a child has given us information, please [contact us](/contact) and we will delete it.",
+      },
+      {
+        id: "links",
+        title: "Other websites",
+        body: "Our pages may link to other websites, such as our social media pages. We are not responsible for their privacy practices, so please read their policies.",
+      },
+      {
+        id: "changes",
+        title: "Changes to this policy",
+        body: "We may update this policy from time to time. The latest version is always on this page, with the date at the top. If we make an important change, we will say so on the site.",
+      },
+      {
+        id: "contact",
+        title: "Contact",
+        body: "Questions about your information? Write to {{contactWays}}.",
       },
     ],
   },
   terms: {
-    intro: "The rules for using the site and buying from us, in plain words.",
+    intro: "The rules for using the site and buying from us, in plain words. Last updated 10 December 2026.",
     sections: [
+      {
+        id: "about",
+        title: "About these terms",
+        body: "These terms apply when you visit {{storeName}}, create an account or place an order. By using the site or ordering, you agree to them, together with our [privacy policy](/privacy), [shipping & delivery](/shipping) and [returns](/returns) pages. If you do not agree, please do not use the site. You must be at least 18 years old, or use the site with a parent or carer, to place an order.",
+      },
+      {
+        id: "using",
+        title: "Using the site",
+        body: "Please use the site only for lawful purposes. You agree not to:\n\n- give false details, or use someone else’s name or phone number to place an order;\n- try to break, overload or get into parts of the site that are not meant for you;\n- copy product information or pictures in bulk, or use automated tools to collect them;\n- post anything abusive, misleading or unlawful.\n\nIf you have an account, keep your password private. You are responsible for what happens under your account. We may suspend or close an account, or refuse an order, if these rules are broken.",
+      },
       {
         id: "orders",
         title: "Orders",
-        body: "When you place an order we send you an order number. An order is accepted once we confirm it. We may decline or cancel an order, for example if an item is out of stock or the details look wrong, and we will tell you if we do.",
+        body: "When you place an order we send you an order number. That is not yet acceptance. An order is accepted when we confirm it, which may include a call or message to check your address and phone number, so please give accurate details and answer when we contact you. We may decline or cancel an order, for example if an item is out of stock, a price or description is wrong, the details look incorrect, or we cannot reach you. If we do, we will tell you.",
       },
       {
         id: "prices",
         title: "Prices and payment",
-        body: "All prices are in Pakistani rupees (PKR) and include applicable taxes unless stated. Delivery charges are shown before you place your order. You can pay by {{paymentNamesOr}}. We may correct pricing mistakes before confirming an order.",
+        body: "All prices are in Pakistani rupees (PKR) and include applicable taxes unless stated. Delivery charges are shown before you place your order. You pay by {{paymentNamesOr}}: you pay the courier when your parcel arrives, so please keep the exact amount ready if you can. We may correct a pricing mistake before confirming an order. If the correct price is higher, we will ask whether you still want the toy.",
+      },
+      {
+        id: "coupons",
+        title: "Discount codes and offers",
+        body: "A discount code works only as described when it is shown, and may have a minimum order, an end date or a limit on how often it can be used. A code has no cash value and cannot be added to an order after it is placed. We may withdraw an offer at any time, but not for an order that has already been confirmed with it.",
       },
       {
         id: "delivery",
         title: "Delivery",
-        body: "Delivery times are estimates. See [shipping & delivery](/shipping) for charges and times. Risk passes to you when the parcel is delivered.",
+        body: "Delivery times are estimates, not promises. See [shipping & delivery](/shipping) for charges and times. Please check the parcel before you accept it, as explained there. If a parcel cannot be delivered because the address is wrong or nobody answers, it is returned to us and we will try to reach you. Risk of loss passes to you when the parcel is delivered.",
       },
       {
         id: "returns",
-        title: "Returns",
-        body: "Our [returns policy](/returns) allows returns of unused toys within {{returnDays}} days of delivery. It does not limit any rights you have under the law.",
+        title: "Returns and cancellations",
+        body: "Our [returns policy](/returns) allows returns of unused toys within {{returnDays}} days of delivery, in the conditions described there. You can cancel an order online until it has been packed. This does not limit any rights you have under the law.",
       },
       {
         id: "safety",
         title: "Age guidance and safety",
-        body: "The age shown on a toy is guidance. Adults must supervise play, especially with small parts, and decide what is suitable for their child.",
+        body: "The age shown on a toy is guidance only. Adults must supervise play, especially with small parts, and decide what is suitable for their child. Keep packaging, plastic bags and small parts away from babies and young children.",
       },
       {
         id: "content",
         title: "Product information and reviews",
-        body: "We take care to describe products accurately, but pictures, colours and specifications can differ slightly from the toy you receive. Reviews reflect the views of their authors.",
+        body: "We take care to describe products accurately, but pictures, colours and specifications can differ slightly from the toy you receive, and product pictures may show the product only as an example. Reviews reflect the views of their authors, not ours. By posting a review you confirm that it is honest and your own, and you allow us to show it on the site. We may remove reviews that are abusive, unlawful or not about the product.",
+      },
+      {
+        id: "ip",
+        title: "Our content",
+        body: "The site, its design, text and logo belong to {{storeName}} or are used with permission. Product names, brands and pictures belong to their owners. You may view and print pages for your own personal use, but you may not copy, sell or reuse them without our written permission.",
+      },
+      {
+        id: "tally",
+        title: "Tally, our voice assistant",
+        body: "Tally is a helper that suggests toys and pages. It can make mistakes, so please check the price, age and details on the product page before you order.",
       },
       {
         id: "liability",
         title: "Liability",
-        body: "Nothing in these terms excludes liability that cannot be excluded by law. Otherwise, our liability for an order is limited to the price you paid for it.",
+        body: "Nothing in these terms excludes or limits liability that cannot be excluded or limited by law. Otherwise, our liability for an order is limited to the price you paid for it. We are not responsible for delays or failures caused by things outside our control, such as courier delays, strikes, floods, power or internet outages. We try to keep the site running, but we do not promise that it will always be available or free of errors.",
+      },
+      {
+        id: "changes",
+        title: "Changes to these terms",
+        body: "We may update these terms from time to time. The version on this page when you place an order is the one that applies to that order.",
+      },
+      {
+        id: "law",
+        title: "Governing law",
+        body: "These terms are governed by the laws of Pakistan. Any dispute that we cannot settle by talking to each other will be decided by the competent courts of Pakistan.",
       },
       {
         id: "contact",
@@ -292,11 +378,6 @@ export function defaultContent(live: boolean): SiteContent {
       ],
       company: [
         { label: "About us", href: "/about" },
-        { label: "Our story", href: "/story" },
-        { label: "The Play Room", href: "/world" },
-        { label: "The Cast", href: "/characters" },
-        { label: "Picture Book", href: "/gallery" },
-        { label: "Play guides", href: "/stories" },
         { label: "My account", href: "/account" },
       ],
       popularSearches: ["Montessori", "STEM kits", "Building blocks", "Puzzles", "Baby toys", "Gift sets", "Remote control"],

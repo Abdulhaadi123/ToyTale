@@ -4,15 +4,12 @@ import type { ProductDoc } from "@/data/catalog/doc";
 import { kebab } from "@/data/catalog/summarise";
 import { BRANDS, PAL, PURPOSES, SKILLS } from "@/data/catalog/taxonomy";
 import { ART_KINDS } from "@/components/product/art/kinds";
-import { toyById } from "@/data/toys";
 import { CATEGORY_ID, assertKnownCategories } from "./categories";
 import { isCloudinaryImage } from "./cloudinary";
 import { db } from "./firebase/admin";
 import { getFirebaseConfig } from "./firebase/config";
 import { ApiError } from "./http";
 
-/** The six ToyTale story toys power the Characters, Play Room and Picture Book pages, so they can be edited but never hidden or deleted. */
-export const isStoryToy = (id: string): boolean => !!toyById(id);
 
 /* ---------------------------------------------------------------- validation */
 
@@ -169,7 +166,6 @@ export async function updateProduct(id: string, input: ProductInput): Promise<Pr
   await assertKnownCategories(input.cats);
   const existing = await getProductDoc(id);
   if (!existing) throw new ApiError(404, "not-found", "That product no longer exists.");
-  if (isStoryToy(id) && !input.published) throw new ApiError(409, "locked", "This toy is part of the ToyTale story pages, so it can't be hidden. You can still change its price and stock.");
   const doc = toDoc(input, existing, id, existing.slug, existing.sku);
   await products().doc(id).set(doc);
   return doc;
@@ -178,7 +174,6 @@ export async function updateProduct(id: string, input: ProductInput): Promise<Pr
 export async function quickUpdateProduct(id: string, change: ProductQuick): Promise<ProductDoc> {
   const existing = await getProductDoc(id);
   if (!existing) throw new ApiError(404, "not-found", "That product no longer exists.");
-  if (change.published === false && isStoryToy(id)) throw new ApiError(409, "locked", "This toy is part of the ToyTale story pages, so it can't be hidden.");
   const price = change.price ?? existing.price;
   const sale = change.sale === undefined ? existing.sale : (change.sale ?? undefined);
   if (sale !== undefined && sale >= price) throw new ApiError(422, "invalid", "A sale price must be lower than the price.", { sale: "A sale price must be lower than the price." });
@@ -195,7 +190,6 @@ export async function quickUpdateProduct(id: string, change: ProductQuick): Prom
 }
 
 export async function deleteProduct(id: string): Promise<void> {
-  if (isStoryToy(id)) throw new ApiError(409, "locked", "This toy is part of the ToyTale story pages, so it can't be deleted. You can change its price and stock instead.");
   const existing = await getProductDoc(id);
   if (!existing) throw new ApiError(404, "not-found", "That product no longer exists.");
   await products().doc(id).delete();

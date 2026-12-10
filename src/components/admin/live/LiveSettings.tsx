@@ -12,7 +12,6 @@ interface FormState {
   name: string;
   email: string;
   whatsappNumber: string;
-  hours: string;
   returnWindowDays: string;
   freeShippingThreshold: string;
   standardLabel: string;
@@ -32,7 +31,7 @@ function toState(s: StoreSettings): FormState {
   const exp = s.delivery.find((d) => d.id === "express");
   const defExp = DEFAULT_SETTINGS.delivery[1];
   return {
-    name: s.name, email: s.email, whatsappNumber: s.whatsappNumber, hours: s.hours, returnWindowDays: String(s.returnWindowDays),
+    name: s.name, email: s.email, whatsappNumber: s.whatsappNumber, returnWindowDays: String(s.returnWindowDays),
     freeShippingThreshold: String(s.freeShippingThreshold),
     standardLabel: std.label, standardEta: std.eta, standardFee: String(std.fee),
     expressOn: !!exp, expressLabel: (exp ?? defExp).label, expressEta: (exp ?? defExp).eta, expressFee: String((exp ?? defExp).fee),
@@ -49,7 +48,6 @@ function build(f: FormState, current: StoreSettings): { errors: Record<string, s
   if (f.name.trim().length < 2) e.name = "Enter your shop's name.";
   if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) e.email = "Enter a valid email address.";
   if (f.whatsappNumber.trim() && !/^\d{10,15}$/.test(f.whatsappNumber.trim())) e.whatsappNumber = "Digits only, with the country code (for example 923001234567).";
-  if (f.hours.trim().length < 2) e.hours = "Enter your opening hours.";
   if (!whole(f.returnWindowDays) || Number(f.returnWindowDays) > 90) e.returnWindowDays = "Enter a number of days from 0 to 90.";
   if (!whole(f.freeShippingThreshold)) e.freeShippingThreshold = "Enter a whole number of rupees (0 switches free delivery off).";
   if (!whole(f.standardFee)) e.standardFee = "Enter the fee in whole rupees.";
@@ -74,7 +72,7 @@ function build(f: FormState, current: StoreSettings): { errors: Record<string, s
       name: f.name.trim(),
       email: f.email.trim().toLowerCase(),
       whatsappNumber: f.whatsappNumber.trim(),
-      hours: f.hours.trim(),
+      hours: "",
       returnWindowDays: Number(f.returnWindowDays),
       freeShippingThreshold: Number(f.freeShippingThreshold),
       delivery,
@@ -155,7 +153,6 @@ function SettingsForm({ initial }: { initial: StoreSettings }) {
             <Field label="Shop name" value={f.name} onChange={(e) => set({ name: e.target.value })} error={errors.name} hint="Used in messages, for example the WhatsApp greeting." />
             <Field label="Contact email" type="email" value={f.email} onChange={(e) => set({ email: e.target.value })} error={errors.email} hint="Shown in the footer, contact page and policies." />
             <Field label="WhatsApp number" optional inputMode="numeric" value={f.whatsappNumber} onChange={(e) => set({ whatsappNumber: e.target.value })} error={errors.whatsappNumber} placeholder="923001234567" hint="Digits only, with the country code. Leave empty to hide the WhatsApp buttons." />
-            <Field label="Opening hours" value={f.hours} onChange={(e) => set({ hours: e.target.value })} error={errors.hours} placeholder="Mon – Sat, 10am – 6pm PKT" />
           </div>
         </Card>
 

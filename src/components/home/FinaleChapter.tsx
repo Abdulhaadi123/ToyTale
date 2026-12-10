@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { useCatalog } from "@/components/backend/CatalogProvider";
-import { toyById } from "@/data/toys";
+import { sortProducts } from "@/lib/commerce/filters";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { SHAPE_CLASS } from "@/lib/shapes";
 import { cn } from "@/lib/cn";
@@ -20,13 +20,18 @@ import { Button } from "@/components/ui/Button";
 import { HandNote } from "@/components/ui/HandNote";
 import { SectionEdge } from "@/components/ui/SectionEdge";
 
-const STARTERS = ["rainbow-stacker", "wooden-rocket", "coding-bot"] as const;
 // The middle toy sits a little lower on wider screens, so the row feels played with, not lined up.
 const OFFSETS = ["", "sm:mt-12", ""];
 
 /** Final chapter — Your adventure starts here. A big toy box you can feed. */
 export function FinaleChapter({ eyebrow = "Final chapter", title = "Your adventure starts here.", lead = "Drag a toy onto the cart chest. Then another. Then see what the floor has to say about it.", label = "Final chapter: Your adventure starts here" }: { eyebrow?: string; title?: string; lead?: string; label?: string } = {}) {
   const catalog = useCatalog();
+  // three of the shop's best-loved toys that are in stock, to feed the box
+  // (toys with colour or size options are picked last: they cannot be dragged, only added with the plus button)
+  const starters = useMemo(() => {
+    const inStock = sortProducts(catalog.products, "popular").filter((p) => p.stock > 0);
+    return [...inStock.filter((p) => !p.variants), ...inStock.filter((p) => p.variants)].slice(0, 3);
+  }, [catalog]);
   const sectionRef = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { registerDropZone } = useDragActions();
@@ -96,9 +101,8 @@ export function FinaleChapter({ eyebrow = "Final chapter", title = "Your adventu
         {/* the big toy box, with three toys to feed it */}
         <div className="relative mt-16 w-full max-w-3xl">
           <div className="flex items-start justify-center gap-3 sm:gap-10 lg:gap-16">
-            {STARTERS.map((id, i) => {
-              const toy = catalog.byId[id];
-              if (!toy) return null;
+            {starters.map((toy, i) => {
+              const id = toy.id;
               return (
                 <div key={id} data-float className={cn("relative z-10 w-[6.4rem] shrink-0 sm:w-[8.5rem] lg:w-[9.5rem]", OFFSETS[i])}>
                   <DraggableProduct product={toy} label="Drag me">
@@ -110,7 +114,7 @@ export function FinaleChapter({ eyebrow = "Final chapter", title = "Your adventu
                     </div>
                   </DraggableProduct>
                   <div className="mt-3 flex items-center justify-center gap-2">
-                    <span className="font-display text-sm font-bold">{toyById(id)?.character.name ?? toy.name}</span>
+                    <span className="line-clamp-2 min-w-0 text-left font-display text-sm font-bold leading-tight">{toy.name}</span>
                     <AddButton product={toy} tone="light" className="h-8 w-8 [&_svg]:h-4 [&_svg]:w-4" />
                   </div>
                 </div>

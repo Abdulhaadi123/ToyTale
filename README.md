@@ -41,7 +41,7 @@ or deploy; see [Configuration](#configuration) for the optional ones.
 | **Buying** | `/cart` · `/checkout` · `/order-confirmation` · `/track-order` · `/wishlist` · `/compare` |
 | **Account** | `/login` · `/register` · `/forgot-password` · `/account` (+ `/orders`, `/orders/[id]`, `/addresses`, `/settings`) |
 | **Information** | `/faq` · `/contact` · `/shipping` · `/returns` · `/privacy` · `/terms` |
-| **Brand & story** | `/about` · `/story` (the 7-chapter storybook) · `/characters` · `/world` · `/gallery` · `/stories` |
+| **Brand** | `/about` (the old `/story`, `/characters`, `/world`, `/gallery` and `/stories` pages were removed and redirect) |
 | **Admin** | `/admin` · `/admin/orders` (+ detail) · `/admin/products` · `/admin/inventory` · `/admin/categories` · `/admin/collections` · `/admin/customers` · `/admin/coupons` · `/admin/reviews` · `/admin/messages` · `/admin/searches` · `/admin/content` (pages and text) · `/admin/settings` (an open demo until Firebase is connected) |
 
 Shop features: powerful filtering (category, age group, price range, brand, learning goal, skill,
