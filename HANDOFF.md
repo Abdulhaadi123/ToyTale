@@ -59,6 +59,24 @@ written in this repository; keep it that way.
 
 ## 1. Status at a glance
 
+> **Security incident, found 2026-12-11. Read this first.** Commit `a045389` (2026-12-08, the commit titled "Handoff: customer emails and their new design are on main ...")
+> also added **hidden, obfuscated JavaScript** to the project: about 33 KB appended to `eslint.config.mjs` (behind a long run of tabs on the line after
+> `export default eslintConfig;`), and a root file `init` that `package.json` ran in `dev`, `build` and `start` (`node init && next ...`), so it ran on every local
+> start **and on every Vercel build** (production and Preview) from that commit on. The same commit also removed the `.env*` rule from `.gitignore` (secret files would
+> no longer have been ignored) and added `config.bat`. These files were switched to Windows line endings in that commit while the rest of the project uses Unix ones, which
+> suggests they were edited on another computer and swept into the handoff commit; that is an inference, not proof. The commit author field says nothing (all commits carry the same one).
+>
+> **What was done (2026-12-11, `799f84f`, on `main` with the owner's go-ahead):** `package.json` scripts, `eslint.config.mjs` and `.gitignore` restored from the commit before it,
+> `init` deleted. **What was and was not checked:** the payload was **never run or decoded** by the assistant (only parsed with `node --check`, searched and diffed), so what it
+> does, and whether anything left the machine or Vercel, is **unknown**. No `.env*` or key file was ever committed; no other obfuscated file, hook or odd dependency was found
+> (618 locked packages, all from `registry.npmjs.org`).
+>
+> **Still open, owner's side:** (1) assume anything that was available to a build or a dev run since 2026-12-08 17:19 (+05:00) may have been read: rotate `CLOUDINARY_API_SECRET`,
+> `RESEND_API_KEY`, the Firebase/Google setup (check the audit logs of the project and consider re-creating the workload identity trust), the `ADMIN_EMAILS` admin password,
+> `ORDER_WEBHOOK_URL` / `CONTACT_WEBHOOK_URL`, and any Vercel or GitHub token; (2) scan any computer (especially a Windows one) that ran `npm run dev`, `build`, `start` or `lint`
+> from that commit on, and change the passwords saved in its browsers; (3) the branch `claude/firebase-backend-179645964320645` **still contains the hidden code** (it is one commit behind
+> `main`): fast-forward it to `main` (`799f84f`) before anyone builds from it. Anyone with an older clone must not run `npm run dev/build/start` before updating.
+
 ToyTale is an online toy shop for Pakistan (prices in PKR; cash on delivery is the only way to pay). The website is finished and tested for everything agreed so far **except** customer emails and the
 optional play-guide editor (online card or wallet payment is set aside: on 2026-12-08 the owner chose cash on delivery only). Those need decisions or accounts only the owner can provide.
 
@@ -75,6 +93,7 @@ Two facts matter more than any others:
 | --- | --- | --- |
 | Storefront: shop, filters, search, product pages, cart, checkout, accounts, wishlist, compare | **Done** (demo and live) | browser flows, axe, production build |
 | Immersive layer: 3D hero, story mode, About, custom cursor, smooth scroll, page turns, drag-to-cart | **Done** | browser scripts, demo regression |
+| Zoom on product pictures: buttons (+, -, 100%), mouse wheel with ctrl (trackpad pinch), double click or double tap, drag to move, pinch on a phone, keyboard, and a full-screen view | **Done 2026-12-11** (section 6.15). On the product page and in Quick Look; the 3D sketch view has none. | 22 unit tests of the zoom maths, `scripts/browser/zoom.cjs` (55 checks, desktop, reduced motion and a phone with real touch events, on a dev server and on the production build), axe on the product page and on the full-screen view, `drag.cjs`, `flow3.cjs`, `tsc`, `eslint` (no new error), production build |
 | Firebase login, sessions, admin gate | **Done** | API tests + browser, on emulators |
 | Products, stock, store settings in Firestore | **Done** | same |
 | Orders (server-side pricing, stock transaction, coupons, tracking, cancel) | **Done** | same |
@@ -133,9 +152,10 @@ opening hours, review the policies, photos), (3) try customer sign-up, the verif
 
 | Branch | Tip when this file was written | What it is | Rule |
 | --- | --- | --- | --- |
-| `main` | `4251c13` (2026-12-08, customer emails through Resend with the lively design, fast-forwarded on the owner's "merge" twice: `cb26318`, then `4251c13`). Before that `2016cc5` (notes on top of `aba4e39`, the Tally voice stage and the admin/Home/cash-on-delivery work). It was `7f4304b` for the Tally 3D cards, `34669ae` right after the go-live on 2026-12-07, `5eae415` "Fix accessibility issues found by an automated audit" until then, and the Tally commits went in at `97a7bf8` | **Vercel's production branch** (the live shop). Since 2026-12-07 it holds the whole Firebase work: it was fast-forwarded to the branch of record after the real-project tests passed, with the owner's go-ahead. | Push or merge only when the owner says so in plain words. |
+| `main` | `799f84f` (2026-12-11, removes the hidden code, see the start of section 1; one commit on top of `7420433`, a fast-forward on the owner's "merge in main"). Earlier `4251c13` (2026-12-08, customer emails through Resend with the lively design, fast-forwarded on the owner's "merge" twice: `cb26318`, then `4251c13`). Before that `2016cc5` (notes on top of `aba4e39`, the Tally voice stage and the admin/Home/cash-on-delivery work). It was `7f4304b` for the Tally 3D cards, `34669ae` right after the go-live on 2026-12-07, `5eae415` "Fix accessibility issues found by an automated audit" until then, and the Tally commits went in at `97a7bf8` | **Vercel's production branch** (the live shop). Since 2026-12-07 it holds the whole Firebase work: it was fast-forwarded to the branch of record after the real-project tests passed, with the owner's go-ahead. | Push or merge only when the owner says so in plain words. |
 | `claude/brave-goldberg-l1smio` | `16905c8` "Move the product catalogue and store settings to Firestore" | An earlier working branch. **Stale.** It stops at the catalogue move. | Leave untouched. |
-| `claude/firebase-backend-179645964320645` | `4251c13` (the same commit as `main` since the 2026-12-08 merge; the docs commit on the branch only, `ac36d42`, came before it). It was `7f4304b` when the 3D cards went live, and `34669ae` at the go-live | **The branch of record.** All work is done and tested here first (Vercel builds it as a Preview), then fast-forwarded into `main` when the owner agrees. | All work and pushes go here. |
+| `claude/firebase-backend-179645964320645` | `7420433` on 2026-12-11: one commit behind `main`, and **it still contains the hidden code** (fast-forward it to `main`, section 1). Earlier `4251c13` (the same commit as `main` since the 2026-12-08 merge; the docs commit on the branch only, `ac36d42`, came before it). It was `7f4304b` when the 3D cards went live, and `34669ae` at the go-live | **The branch of record.** All work is done and tested here first (Vercel builds it as a Preview), then fast-forwarded into `main` when the owner agrees. | All work and pushes go here (but see the next row, and fast-forward it to `main` first). |
+| `claude/upbeat-thompson-jmglea` | `799f84f` plus the picture zoom (2026-12-11) | The branch a Claude Code cloud session was told to use on 2026-12-11. It holds the security fix (also on `main`) and the picture zoom (6.15). | Merge into `main` only when the owner says so; or fast-forward the branch of record to it. |
 
 Find the exact current tips with `git ls-remote --heads origin`. The table above and the history below were written first on 2026-12-06 and brought up to date on 2026-12-07.
 
@@ -471,6 +491,33 @@ A real brain should call a **server route** (a new `src/app/api/assistant/route.
 
 **Manual test still needed (only a person can do it):** Chrome or Edge on a computer and on an Android phone (microphone allowed, denied, and no speech), Safari on an iPhone (microphone and Siri/dictation settings), a Bluetooth headset, and a quiet-room hands-free conversation of five or six turns. The cloud sessions that built this have no microphone or speakers.
 
+### 6.15 Zoom on product pictures (2026-12-11)
+
+The owner's request: customers had no way to zoom a product picture in and out. Before this, the gallery's "Up close" and "Another angle" views were only fixed crops
+of the one photo (`closeUpTransform(x, y, 1.85)`), with nothing the customer controls.
+
+**What a customer can do.** Zoom buttons sit on the picture (bottom left): `-`, the zoom now (`100%`; press it to go back to the whole picture), `+`, and "open full screen". Steps are 100, 150, 200, 300 and 400 %.
+Also: **ctrl or cmd + mouse wheel** (and a trackpad pinch, which browsers send as ctrl + wheel) zooms around the pointer, **double click** (or **double tap**) zooms to 250 % on that spot and back, **dragging** moves a zoomed picture
+(it can never show an empty edge), **two fingers** pinch and move on a phone, and from the keyboard `+`, `-`, `0` and the arrow keys (arrows move a zoomed picture, and step through the views again at 100 %) work while focus is on the gallery.
+The plain wheel still scrolls the page. A **full-screen view** (a dialog on the page body, `z-[94]`) shows the whole uncropped photo or drawing on the shop colour; there the plain wheel zooms too, Esc and a click on the dark part close it,
+focus goes back to the button, the page cannot scroll, and Quick Look behind it does not react to Esc, arrows or clicks. Changing view (thumbnail, arrows, swipe) resets the zoom with a short animation. The 3D "sketch" view has no zoom buttons. `prefers-reduced-motion` turns the animation off.
+
+**Files.**
+
+| File | What it is |
+| --- | --- |
+| `src/lib/zoom.ts` | The maths, no browser and no React: `clampView` (no empty edge), `zoomAbout` (the point under the pointer stays put), `pinch`, `panBy`, `stepUp`/`stepDown`, `wheelFactor`, `viewTransform` (an empty string at 100 %, so a picture that is not zoomed is exactly as before) |
+| `src/hooks/useZoomPan.ts` | `createZoomEngine` keeps the zoom **outside React** (a pinch changes it dozens of times a second; it writes one `transform` on the layer and renders nothing). `useZoomPan({ wheel, onSwipe })` attaches native listeners (wheel and touchmove must be non-passive to be allowed to `preventDefault`), `useZoomValue(engine, pick)` lets a component re-render only when one value changes (`zoomed`, `bucket`, the rounded level, the spoken message). It also holds the swipe between views (single touch, only at 100 %, not while the toy is being carried to the cart) that used to be React handlers in the gallery, and double tap |
+| `src/components/product/ZoomControls.tsx` | The buttons. `data-zoom-ui` keeps them out of the picture's own gestures; `data-cursor=""` keeps the normal link cursor on them; a `role="status"` line tells a screen reader the new zoom |
+| `src/components/product/ProductLightbox.tsx` | The full-screen view, loaded with `next/dynamic` only when opened, drawn with `createPortal(document.body)` (Quick Look's panel is transformed, which would turn `fixed` into "fixed to the panel"). It takes all keyboard input in a capture-phase window listener and stops it there |
+| `src/components/product/ProductGallery.tsx` | Uses the engine. The zoom layer is **inside** the `mix-blend-multiply` wrapper, around the `<Image>` (a transformed layer outside it would stop the multiply blend with the stage colour). `sizes` grows with the zoom (1x, 2x, 3x) so a closer look asks for a sharper picture; the drag-to-cart wrapper is disabled while zoomed |
+| `src/app/globals.css` | `.gallery-stage` has `touch-action: pan-y` (a finger still scrolls the page at 100 %), `none` once zoomed and always in the full-screen frame (`.zoom-frame`); grab and grabbing cursors |
+| `scripts/backend/unit/zoom.test.mjs` | 22 tests of the maths |
+| `scripts/browser/zoom.cjs` | The browser check (`BASE=... node scripts/browser/zoom.cjs [slug]`) |
+
+**Limits and things to know.** Safari's own `gesture*` pinch events are not handled (a trackpad pinch in desktop Safari zooms the page, as before). The sharpness is limited by the photo the owner uploads (Cloudinary photos are at most 1600 px, the optimizer never enlarges); a drawn illustration stays crisp at any zoom.
+In demo mode every "photo" is an SVG or a drawing, so the sharpness part (`sizes` per zoom step, real JPEG) was checked once by pointing one demo toy at `public/images/coding-bot.jpg` temporarily (reverted): the browser asked for 1280, then 1920 wide, and the picture was visibly larger and still sharp for its size. **Not tested:** a real phone and a real trackpad (touch was driven with Chrome's touch events, a pinch with `ctrl + wheel`), desktop Safari, iOS Safari, and screen-reader speech (the live region and focus return were checked by script and axe only).
+
 ---
 
 ## 7. Data model (Firestore)
@@ -576,6 +623,7 @@ scripts/assistant/             unit tests for Tally: brain, walk-through, lips, 
 | Change delivery or fee rules | `src/lib/commerce/pricing.ts` (shared by cart and server), then `orders.test.mjs` |
 | Change footer/policy wording defaults | `src/data/content-defaults.ts` |
 | Change the drawn art or 3D | `src/components/product/art`, `src/components/three` (code only) |
+| Change how the picture zoom works or looks | `src/lib/zoom.ts` (steps, limits, maths, with `zoom.test.mjs`), `src/hooks/useZoomPan.ts` (gestures), `ZoomControls.tsx`, `ProductLightbox.tsx`, `ProductGallery.tsx` (6.15) |
 | Connect a real AI to Tally | write a `Brain` (types in `src/lib/assistant/brain.ts`), export it as `assistantBrain` in `src/lib/assistant/index.ts`, add a server route, update the privacy line in `AssistantPanel.tsx` (6.14, 15.G) |
 | Change how Tally looks or moves | `src/components/assistant/TallyAvatar.tsx` (shapes and colours), `globals.css` (animations: search `tally-`); check it at 32 px and large |
 
@@ -642,7 +690,7 @@ Shortcuts for the assistant's tooling: `scripts/browser/run/*.sh` (`emulators.sh
 | **Demo-mode flows** | `flow1/2/3.cjs`, `feel.cjs`, `storymode.cjs`, `drag.cjs` | `scripts/browser/run/demo-regression.sh` (production build without Firebase, about 10 min) | purchase flow, demo admin, search/filters/compare/quick look, motion, story mode, drag-to-cart |
 | Old audit helpers | `crawl.cjs`, `audit.cjs`, `clipaudit.cjs`, `cls.cjs` | by hand | routes, overlaps, clipped text, layout shift |
 | **Tally** (Node runner, no browser, no network) | `scripts/assistant/{brain,tour,lips,voice}.test.mjs` (+ a small loader that resolves the `@/` imports) | `npm run test:assistant` | **49 tests**: the brain (age, budget, toy type, "cheaper", "show more", filler words, unknown words, the session is never changed in place), the walk-through, the lip timeline, the voice (lips follow word marks, late "finished" reports, pacing) |
-| **Unit tests of plain logic** (Node's built-in runner, no network, no emulators) | `scripts/backend/unit/*.test.mjs` (`absolute-url`, `cloudinary`, `cod-only`, `config`, `contact-details`, `federation`, `order-email`, `webgl-renderer`, `wishlist-merge`; they use the same `@/` loader as Tally) | `npm run test:unit` | **74 tests**, including `cod-only.test.mjs`: one payment method, the payment statuses, settings drop a legacy `bank`, no wording (live or demo) mentions a bank transfer, the FAQ "How can I pay?", the seed orders are all cash on delivery |
+| **Unit tests of plain logic** (Node's built-in runner, no network, no emulators) | `scripts/backend/unit/*.test.mjs` (`absolute-url`, `cloudinary`, `cod-only`, `config`, `contact-details`, `federation`, `order-email`, `webgl-renderer`, `wishlist-merge`, `zoom`; they use the same `@/` loader as Tally) | `npm run test:unit` | **119 tests** on 2026-12-11 (74 when this row was first written; the rest came with the emails, the catalogue and the picture zoom, 22 tests in `zoom.test.mjs`), including `cod-only.test.mjs`: one payment method, the payment statuses, settings drop a legacy `bank`, no wording (live or demo) mentions a bank transfer, the FAQ "How can I pay?", the seed orders are all cash on delivery |
 
 `rules.test.mjs` checks that the deny-all rules really refuse direct reads and writes to Firestore and Storage (a stranger and a signed-in customer alike), and that a photo can be viewed only through its own link. `orders.test.mjs` includes concurrency (the last unit cannot be bought twice), price-changed 409, idempotent retries, stock restore, coupon limits, and the order webhook (it listens on `:3398`).
 
@@ -751,6 +799,8 @@ The assistant's container is ephemeral and restarts: emulators and dev servers d
 | new | Merge into `main` and production go-live | Done 2026-12-07 |
 | new | Speed: PageSpeed, cache test, 3D off on software WebGL, shop placeholder shift | Done 2026-12-08 (12.2, 6.4) |
 | new | Admin panel apart from the customer account; Home tab; cash on delivery only; admin sidebar | Done and on `main` 2026-12-08 (12.2). Guest side checked on production; **the admin-only parts wait for the owner's look** (section 18 item 12) |
+| new | Security: hidden code removed from `main` (`799f84f`) | Done 2026-12-11. **Open for the owner:** rotate secrets, scan the computers that ran it, fast-forward the branch of record (start of section 1) |
+| new | Zoom on product pictures (buttons, wheel, double click or tap, drag, pinch, keyboard, full screen) | Done 2026-12-11 (6.15); a real phone, desktop Safari and iOS Safari are still to be tried by a person |
 | new | Tally voice view as a big centred stage on a computer, bigger 3D cards, avatar that follows the mouse | Done and on `main` 2026-12-08 (`aba4e39`, 12.2); needs a manual test with real speech |
 
 ---
@@ -928,6 +978,8 @@ Courier integration and tracking numbers; invoices or packing slips; a returns a
 | The starter import is run once with the samples off and nothing overwritten | No made-up ratings or reviews on a real shop; "No reviews yet" is honest; a star rating appears only when a real review exists | `server/seed.ts`, `HomeBento`, `ProductCard` |
 | A live shop hides the placeholder contact email | Never show customers an address that does not exist; the pages point to the contact form until the owner saves a real one | `isSampleEmail`, `publicEmail`, `{{contactWays}}` |
 | The sitemap is built per request | It froze at build time with 6 toys; it must follow the database | `src/app/sitemap.ts` |
+| Picture zoom keeps its state outside React and moves one layer with `transform` | A pinch or wheel changes the zoom dozens of times a second; nothing should re-render. The layer sits inside the blend wrapper so the multiply blend with the stage colour keeps working | `useZoomPan.ts`, `ProductGallery.tsx` (6.15) |
+| The plain mouse wheel does not zoom the product page picture (ctrl + wheel does); it does in full screen | A visitor scrolling down the page must never get stuck zooming a picture; full screen has nothing else to scroll | `ZoomOptions.wheel` |
 | The wishlist is saved only when it changes, and `GET /api/catalog` is cached by the CDN for 30 s | Free database quota and low load times | `WishlistSync.tsx`, `wishlist-merge.ts`, `api/catalog` |
 
 ---

@@ -327,6 +327,24 @@ body:has([data-admin-shell]) .grain {
   width: min(100%, max(17rem, calc(90svh - 23rem)), 34rem);
 }
 
+/* Zooming a product picture. While the picture is whole, a finger may still scroll the page up and down; once it is
+   zoomed in (or in the full screen view) every touch belongs to the picture, so dragging moves it instead of the page. */
+.gallery-stage {
+  touch-action: pan-y;
+}
+.gallery-stage[data-zoomed],
+.zoom-frame {
+  touch-action: none;
+}
+.gallery-stage[data-zoomed],
+.zoom-frame[data-zoomed] {
+  cursor: grab;
+}
+.gallery-stage[data-panning],
+.zoom-frame[data-panning] {
+  cursor: grabbing;
+}
+
 /* Accordion built on <details>: animated where the browser supports it, plain otherwise. */
 .acc > summary {
   list-style: none;

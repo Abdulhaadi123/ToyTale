@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Box, ChevronLeft, ChevronRight } from "lucide-react";
@@ -11,13 +11,17 @@ import { closeUpTransform, fitTransform } from "@/lib/product";
 import { useInView } from "@/hooks/useInView";
 import { useFinePointer } from "@/hooks/useMediaQuery";
 import { useWebGLSupport } from "@/hooks/useWebGL";
+import { useZoomPan, useZoomValue } from "@/hooks/useZoomPan";
 import { Boundary3D } from "@/components/three/Boundary3D";
 import { DraggableProduct } from "@/components/cart/DraggableProduct";
 import { ProductArt, type Palette } from "./art";
 import { ProductMedia } from "./ProductMedia";
 import { StageShape } from "./StageShape";
+import { ZoomControls } from "./ZoomControls";
 
 const ToyViewer = dynamic(() => import("@/components/three/ToyViewer"), { ssr: false });
+// only loaded when someone opens the picture full screen
+const ProductLightbox = dynamic(() => import("./ProductLightbox"), { ssr: false });
 
 type View =
   | { id: string; kind: "main"; label: string; note: string }
@@ -49,12 +53,10 @@ interface ProductGalleryProps {
 export function ProductGallery({ product, story, variantId, variant = "page", draggable = true, className }: ProductGalleryProps) {
   const webgl = useWebGLSupport();
   const fine = useFinePointer();
-  const stageRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(stageRef, "100px");
   const explode = useRef(0);
-  const swipe = useRef<{ x: number; y: number } | null>(null);
   const [index, setIndex] = useState(0);
   const [amount, setAmount] = useState(0);
+  const [full, setFull] = useState(false);
 
   const m = product.media;
   const chosen = product.variants?.options.find((o) => o.id === variantId);
@@ -97,6 +99,16 @@ export function ProductGallery({ product, story, variantId, variant = "page", dr
   const view = views[current];
   const go = (to: number) => setIndex((to + views.length) % views.length);
 
+  // zoom in and out, and move around a zoomed picture (a swipe on a touch screen steps through the views while not zoomed)
+  const { engine, frameRef: stageRef, layerRef } = useZoomPan({ onSwipe: (direction) => go(current + direction) });
+  const inView = useInView(stageRef, "100px");
+  const zoomed = useZoomValue(engine, (e) => e.zoomed());
+  const bucket = useZoomValue(engine, (e) => e.bucket());
+  // a new view starts from the whole picture again
+  useEffect(() => {
+    engine.reset(false);
+  }, [engine, view.id]);
+
   const transform =
     view.kind === "close"
       ? closeUpTransform(view.x, view.y, CLOSE_ZOOM)
@@ -105,11 +117,36 @@ export function ProductGallery({ product, story, variantId, variant = "page", dr
         : "none";
   const stagePalette = view.kind === "variant" ? view.palette : palette;
   const showShape = view.kind === "main" || view.kind === "variant";
-  const sizes = variant === "modal" ? "(min-width: 1024px) 40rem, 90vw" : "(min-width: 1024px) 40rem, 92vw";
+  // closer in needs a sharper picture: ask for more pixels as the zoom grows
+  const sizes = `(min-width: 1024px) ${40 * bucket}rem, ${(variant === "modal" ? 90 : 92) * bucket}vw`;
+  const canZoom = view.kind !== "sketch";
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (variant !== "page") return;
     if ((e.target as HTMLElement).tagName === "INPUT") return;
+    if (canZoom && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        engine.zoomIn();
+        return;
+      }
+      if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        engine.zoomOut();
+        return;
+      }
+      if (e.key === "0") {
+        e.preventDefault();
+        engine.reset();
+        return;
+      }
+      // a zoomed picture is moved with the arrow keys; they step through the views again at the whole picture
+      if (e.key.startsWith("Arrow") && engine.nudge(e.key === "ArrowLeft" ? 80 : e.key === "ArrowRight" ? -80 : 0, e.key === "ArrowUp" ? 80 : e.key === "ArrowDown" ? -80 : 0)) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+    }
+    if (variant !== "page") return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
       go(current + 1);
@@ -119,43 +156,36 @@ export function ProductGallery({ product, story, variantId, variant = "page", dr
     }
   };
 
-  // swipe between views on touch (the picture itself uses press-and-hold to drag, so there's no clash)
-  const onPointerDown = (e: React.PointerEvent) => {
-    swipe.current = e.pointerType === "touch" ? { x: e.clientX, y: e.clientY } : null;
-  };
-  const onPointerUp = (e: React.PointerEvent) => {
-    const s = swipe.current;
-    swipe.current = null;
-    if (!s || document.body.classList.contains("is-dragging")) return;
-    const dx = e.clientX - s.x;
-    if (Math.abs(dx) > 48 && Math.abs(e.clientY - s.y) < 40) go(current + (dx < 0 ? 1 : -1));
-  };
-
   const stage =
     m.kind === "photo" ? (
       <div className="absolute inset-0 mix-blend-multiply" style={{ opacity: view.kind === "sketch" ? 0 : 1, transition: "opacity 400ms ease" }}>
-        <Image
-          src={m.src}
-          alt={`${product.name}${view.kind === "close" ? `. Close-up: ${view.label}` : ""}`}
-          fill
-          sizes={sizes}
-          loading="eager"
-          fetchPriority={variant === "page" ? "high" : "auto"}
-          unoptimized={m.svg}
-          draggable={false}
-          className="pointer-events-none object-cover"
-          style={{ transform, transition: CAMERA }}
-        />
+        {/* the zoom layer sits inside the blending wrapper so the picture still melts into the colour behind it */}
+        <div ref={layerRef} className="absolute inset-0 origin-top-left">
+          <Image
+            src={m.src}
+            alt={`${product.name}${view.kind === "close" ? `. Close-up: ${view.label}` : ""}`}
+            fill
+            sizes={sizes}
+            loading="eager"
+            fetchPriority={variant === "page" ? "high" : "auto"}
+            unoptimized={m.svg}
+            draggable={false}
+            className="pointer-events-none object-cover"
+            style={{ transform, transition: CAMERA }}
+          />
+        </div>
       </div>
     ) : (
-      <div className="absolute inset-0 p-[8%]" style={{ opacity: view.kind === "sketch" ? 0 : 1, transition: "opacity 400ms ease" }}>
-        <div className="h-full w-full" style={{ transform, transition: CAMERA }}>
-          <ProductArt
-            art={m.art}
-            palette={stagePalette ?? m.palette}
-            label={m.label}
-            title={`${product.name}${view.kind === "close" ? `. Close-up: ${view.label}` : ""}`}
-          />
+      <div ref={layerRef} className="absolute inset-0 origin-top-left">
+        <div className="absolute inset-0 p-[8%]" style={{ opacity: view.kind === "sketch" ? 0 : 1, transition: "opacity 400ms ease" }}>
+          <div className="h-full w-full" style={{ transform, transition: CAMERA }}>
+            <ProductArt
+              art={m.art}
+              palette={stagePalette ?? m.palette}
+              label={m.label}
+              title={`${product.name}${view.kind === "close" ? `. Close-up: ${view.label}` : ""}`}
+            />
+          </div>
         </div>
       </div>
     );
@@ -171,19 +201,21 @@ export function ProductGallery({ product, story, variantId, variant = "page", dr
       <div
         ref={stageRef}
         className={cn("gallery-stage relative isolate aspect-square overflow-hidden rounded-[2rem] shadow-paper ring-1 ring-ink/5", variant === "modal" && "gallery-stage-modal")}
-        style={{ backgroundColor: product.tint, touchAction: "pan-y" }}
-        onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
+        style={{ backgroundColor: product.tint }}
+        data-zoomed={zoomed ? "" : undefined}
+        data-cursor={zoomed ? "Drag to move" : undefined}
       >
         <StageShape shape={product.shape} tint={product.tint} className={showShape ? "opacity-100" : "opacity-0"} />
 
         {draggable ? (
-          <DraggableProduct product={product} label="Drag me" disabled={view.kind !== "main"} className="absolute inset-0">
+          <DraggableProduct product={product} label="Drag me" disabled={view.kind !== "main" || zoomed} className="absolute inset-0">
             {stage}
           </DraggableProduct>
         ) : (
           stage
         )}
+
+        {canZoom && <ZoomControls engine={engine} onExpand={() => setFull(true)} />}
 
         {view.kind === "sketch" && webgl && story && (
           <div className="fade-up absolute inset-0" data-cursor={fine ? "Turn" : undefined}>
@@ -195,6 +227,8 @@ export function ProductGallery({ product, story, variantId, variant = "page", dr
           </div>
         )}
       </div>
+
+      {full && <ProductLightbox product={product} palette={stagePalette} onClose={() => setFull(false)} />}
 
       <div className={cn("flex items-start justify-between gap-6", variant === "modal" ? "mt-5" : "mt-6")}>
         <div className={cn("min-w-0 flex-1", variant === "modal" ? "min-h-[4.25rem]" : "min-h-[4.5rem]")} aria-live="polite">

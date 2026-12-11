@@ -50,6 +50,7 @@ Each of these starts by **wiping the emulators' Auth and Firestore data** and bu
 | `feel.cjs` | smooth scroll, custom cursor, header hide/show, menu overlay, page-turn curtain |
 | `storymode.cjs` | the tap-through story mode (About, Picture Book) |
 | `drag.cjs` | drag a product card onto the cart chest; drag a 3D character's real toy |
+| `zoom.cjs` | zoom a product picture: the buttons, ctrl + wheel, double click, drag to move, the keyboard, the full-screen view, Quick Look; on a phone double tap, pinch and swipe (real touch events); reduced motion (`BASE=... node zoom.cjs [slug]`) |
 | `axe.cjs` | accessibility of the demo pages (`node axe.cjs [routes,comma] [--mobile]`) |
 
 ### Old audit helpers (used while the design was built)
