@@ -5,6 +5,8 @@ import { defToDoc } from "@/data/catalog/doc";
 import { DEFAULT_SETTINGS } from "@/data/settings";
 import { TOY_CATALOG } from "@/data/toys";
 import { seedStarterCategories } from "./categories";
+import { seedStarterCollections } from "./collections";
+import { seedStarterContent } from "./content";
 import { db } from "./firebase/admin";
 
 export interface ImportOptions {
@@ -30,7 +32,7 @@ export interface ImportResult {
 const CHUNK = 400;
 
 /**
- * Copies the starter data into Firestore: the 20 categories (once), the 97 products, the sample coupons and the default store settings. Safe to
+ * Copies the starter data into Firestore: the 20 categories, the collections and the page wording (each once), the 97 products, the sample coupons and the default store settings. Safe to
  * run again: anything already there is left alone unless `overwrite` is on, so it never undoes the admin's edits.
  */
 export async function importStarterData(opts: ImportOptions, by = "import"): Promise<ImportResult> {
@@ -47,6 +49,8 @@ export async function importStarterData(opts: ImportOptions, by = "import"): Pro
 
   // categories: the starter list goes into Firestore once, which is where the shop reads them from
   await seedStarterCategories();
+  await seedStarterCollections();
+  await seedStarterContent();
 
   // products
   const refs = chosen.map(({ def }) => firestore.collection("products").doc(def.id));

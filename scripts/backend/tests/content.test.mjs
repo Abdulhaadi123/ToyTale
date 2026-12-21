@@ -313,3 +313,15 @@ describe("what is refused", () => {
     assert.equal((await reset("hero")).status, 200);
   });
 });
+
+describe("a database that has never been seeded", () => {
+  test("the first read copies the starter wording into the database, once, and nothing is shown as changed", async () => {
+    await clearFirestore();
+    const view = (await admin.get("/api/admin/content")).json;
+    assert.equal(view.content.hero.title, "Toys that make children curious.");
+    assert.deepEqual(view.saved, {}, "the starter wording is not 'changed'");
+    const raw = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${PROJECT}/databases/(default)/documents/content`, { headers: { authorization: "Bearer owner" } });
+    const names = ((await raw.json()).documents ?? []).map((d) => d.name.split("/").pop()).sort();
+    assert.deepEqual(names, ["_meta", "faq", "featured", "hero", "links", "policy-privacy", "policy-returns", "policy-shipping", "policy-terms"], "every part now lives in the database");
+  });
+});

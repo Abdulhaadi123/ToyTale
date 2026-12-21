@@ -9,5 +9,5 @@ export const PUT = adminHandle(async (req, ctx) => {
   return ok({ ok: true });
 });
 
-/** Deletes a collection the owner made, or puts a shipped collection back to normal. */
+/** Deletes a collection (its toys stay on sale). */
 export const DELETE = adminHandle(async (_req, ctx) => ok({ ok: true, result: await removeCollection(String((await ctx.params).id)) }));

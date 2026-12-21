@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
-import { ArrowDown, ArrowUp, ExternalLink, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 import { PAL, type PaletteName } from "@/data/catalog";
 import { ART_KINDS, type ArtKind } from "@/components/product/art/kinds";
 import { adminApi, useAdminResource, type CollectionForm, type CollectionRow } from "@/lib/admin/liveApi";
@@ -49,7 +49,7 @@ function CollectionDialog({ collection, onClose, onSaved }: { collection: Collec
         setErrors(res.fields ?? {});
         return setFormError(res.error);
       }
-      onSaved({ ...collection, ...f, art: f.art as ArtKind, pal: f.pal as PaletteName, modified: !collection.custom }, false);
+      onSaved({ ...collection, ...f, art: f.art as ArtKind, pal: f.pal as PaletteName }, false);
     } else {
       const res = await adminApi.createCollection(f);
       setSaving(false);
@@ -136,13 +136,8 @@ export function LiveCollections() {
     const res = await adminApi.removeCollection(c.id);
     setBusy(null);
     if (!res.ok) return setMessage({ tone: "error", text: res.error });
-    if (res.data.result === "deleted") {
-      mutate((d) => ({ collections: d.collections.filter((x) => x.id !== c.id) }));
-      setMessage({ tone: "success", text: `“${c.name}” was deleted.` });
-    } else {
-      reload();
-      setMessage({ tone: "success", text: `“${c.name}” is back to how it came with the shop.` });
-    }
+    mutate((d) => ({ collections: d.collections.filter((x) => x.id !== c.id) }));
+    setMessage({ tone: "success", text: `“${c.name}” was deleted.` });
   };
 
   return (
@@ -186,8 +181,6 @@ export function LiveCollections() {
                           <div className="min-w-0">
                             <p className="flex flex-wrap items-center gap-2 font-bold">
                               {c.name}
-                              {c.custom && <Pill tone="info">Yours</Pill>}
-                              {c.modified && <Pill tone="warn">Edited</Pill>}
                             </p>
                             <p className="max-w-[26rem] truncate text-xs text-ink-soft">{c.kicker || c.blurb}</p>
                           </div>
@@ -204,11 +197,9 @@ export function LiveCollections() {
                       <td className={`${td} text-right`}>
                         <span className="inline-flex items-center gap-1">
                           <button type="button" onClick={() => setEditing(c)} aria-label={`Edit ${c.name}`} className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/10"><Pencil className="h-4 w-4" /></button>
-                          {(c.custom || c.modified || c.hidden) && (
-                            <button type="button" onClick={() => setRemoving(c)} disabled={busy !== null} aria-label={c.custom ? `Delete ${c.name}` : `Put ${c.name} back to normal`} className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/10 disabled:opacity-40">
-                              {c.custom ? <Trash2 className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}
-                            </button>
-                          )}
+                          <button type="button" onClick={() => setRemoving(c)} disabled={busy !== null} aria-label={`Delete ${c.name}`} className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/10 disabled:opacity-40">
+                            <Trash2 className="h-4 w-4" />
+                          </button>
                           {!c.hidden && <Link href={`/collections/${c.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold underline-offset-4 hover:underline">View <ExternalLink className="h-3.5 w-3.5" /></Link>}
                         </span>
                       </td>
@@ -219,7 +210,7 @@ export function LiveCollections() {
             </div>
           </Card>
           <p className="mt-5 max-w-[66ch] text-sm leading-relaxed text-ink-soft">
-            The collections that came with the shop can be edited and switched off but not deleted. One you made can be deleted. A toy that is not on sale (hidden or deleted) is skipped in the shop, so a collection never shows a broken toy.
+            Every collection can be edited, switched off or deleted. A toy that is not on sale (hidden or deleted) is skipped in the shop, so a collection never shows a broken toy.
           </p>
 
           {editing && (
@@ -233,12 +224,12 @@ export function LiveCollections() {
               }}
             />
           )}
-          <Dialog open={!!removing} onClose={() => setRemoving(null)} title={removing?.custom ? `Delete ${removing.name}?` : `Put ${removing?.name ?? "it"} back to normal?`}>
+          <Dialog open={!!removing} onClose={() => setRemoving(null)} title={`Delete ${removing?.name ?? "it"}?`}>
             <p className="text-[0.95rem] leading-relaxed text-ink-soft">
-              {removing?.custom ? "The collection is removed from the shop. The toys in it stay on sale. It can't be undone." : "Your changes to this collection are removed and it looks like it did when it came with the shop."}
+              The collection is removed from the shop. The toys in it stay on sale. It can&rsquo;t be undone.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <SmallButton tone="danger" onClick={() => void confirmRemove()}>{removing?.custom ? "Yes, delete it" : "Yes, put it back"}</SmallButton>
+              <SmallButton tone="danger" onClick={() => void confirmRemove()}>Yes, delete it</SmallButton>
               <SmallButton onClick={() => setRemoving(null)}>Keep it</SmallButton>
             </div>
           </Dialog>

@@ -11,9 +11,10 @@ import { isBackendConfigured } from "./firebase/config";
 import { ApiError } from "./http";
 
 /**
- * The shop's collections: hand-picked sets of toys ("The Builders", "Birthday Gift Guide"...). The ones that come with the
- * shop are in code (src/data/catalog/collections.ts); the owner's changes live in Firestore (`collections/{id}`): an
- * edited copy of a shipped collection, or a new one. A document called `_order` holds the order they are shown in.
+ * The shop's collections: hand-picked sets of toys ("The Builders", "Birthday Gift Guide"...). With Firebase on,
+ * Firestore (`collections/{id}`) is the only source: nothing is read from code. The starter list in
+ * src/data/catalog/collections.ts is copied into Firestore once (see `seedStarterCollections`) and is used directly only
+ * by the browser-only demo. A document called `_order` holds the order they are shown in (and the `seeded` mark).
  */
 
 export const COLLECTIONS_TAG = "collections";
@@ -21,8 +22,6 @@ const ORDER_DOC = "_order";
 const col = () => db().collection("collections");
 
 interface CollectionDoc extends CollectionDef {
-  /** true for a collection the owner made; false for an edited copy of one that comes with the shop */
-  custom: boolean;
   /** switched off: not shown in the shop (the toys stay on sale) */
   hidden: boolean;
   updatedAt: string;
@@ -56,7 +55,8 @@ export const collectionInputSchema = z.object({ ...fields, hidden: fields.hidden
 export const collectionPatchSchema = z.object(fields).partial().refine((v) => Object.keys(v).length > 0, "Nothing to change.");
 export const collectionOrderSchema = z.object({ ids: z.array(z.string().regex(COLLECTION_ID).max(40)).min(1).max(200) });
 
-const docSchema = z.object({ id: z.string().regex(COLLECTION_ID).max(40), ...fields, custom: z.boolean(), updatedAt: z.string() });
+// `custom` is a leftover of the time when some collections came from code: old documents may still carry it, it is ignored.
+const docSchema = z.object({ id: z.string().regex(COLLECTION_ID).max(40), ...fields });
 
 const slug = (s: string) =>
   s
@@ -75,46 +75,76 @@ interface Saved {
   order: string[];
 }
 
-async function readSavedFresh(): Promise<Saved> {
-  const snap = await col().get();
-  const docs: Record<string, unknown> = {};
-  let order: string[] = [];
-  for (const d of snap.docs) {
-    if (d.id === ORDER_DOC) order = Array.isArray(d.data().ids) ? (d.data().ids as string[]) : [];
-    else docs[d.id] = d.data();
+function toSaved(docs: { id: string; data: () => Record<string, unknown> }[]): Saved {
+  const saved: Saved = { docs: {}, order: [] };
+  for (const d of docs) {
+    if (d.id === ORDER_DOC) saved.order = Array.isArray(d.data().ids) ? (d.data().ids as string[]) : [];
+    else saved.docs[d.id] = d.data();
   }
-  return { docs, order };
+  return saved;
 }
 
-const readSaved = unstable_cache(async () => readSavedFresh(), ["collection-docs-v1"], { tags: [COLLECTIONS_TAG], revalidate: CACHE_SECONDS });
+const validDoc = (raw: unknown): boolean => docSchema.safeParse({ hidden: false, ...(raw as object) }).success;
+
+/**
+ * Copies the starter collections into Firestore, once. A collection that already exists (the owner may have edited some
+ * before this change) is kept; the missing ones are added at the end of the owner's order. The `seeded` mark on the
+ * `_order` document makes this run only once, so a collection the owner deletes later never comes back.
+ */
+export async function seedStarterCollections(): Promise<Saved> {
+  return db().runTransaction(async (tx) => {
+    const snap = await tx.get(col());
+    const current = toSaved(snap.docs);
+    if (snap.docs.some((d) => d.id === ORDER_DOC && d.data().seeded === true)) return current;
+    const now = new Date().toISOString();
+    const order = current.order.filter((id) => id in current.docs);
+    for (const def of DEFAULT_COLLECTION_DEFS) {
+      if (!(def.id in current.docs && validDoc(current.docs[def.id]))) {
+        const doc: CollectionDoc = { ...def, hidden: false, updatedAt: now };
+        tx.set(col().doc(def.id), doc);
+        current.docs[def.id] = doc;
+      }
+      if (!order.includes(def.id)) order.push(def.id);
+    }
+    for (const id of Object.keys(current.docs)) if (!order.includes(id)) order.push(id);
+    tx.set(col().doc(ORDER_DOC), { ids: order, seeded: true });
+    return { docs: current.docs, order };
+  });
+}
+
+async function readSavedFresh(): Promise<Saved> {
+  const snap = await col().get();
+  if (!snap.docs.some((d) => d.id === ORDER_DOC && d.data().seeded === true)) return seedStarterCollections();
+  return toSaved(snap.docs);
+}
+
+const readSaved = unstable_cache(async () => readSavedFresh(), ["collection-docs-v2"], { tags: [COLLECTIONS_TAG], revalidate: CACHE_SECONDS });
 
 type Merged = CollectionDef & { hidden: boolean };
 
-/** The shipped collections with the owner's edits and additions on top, in the owner's order. A damaged saved copy is ignored. */
-export function mergeCollections(saved: Saved): Merged[] {
-  const byId = new Map<string, Merged>(DEFAULT_COLLECTION_DEFS.map((d) => [d.id, { ...d, hidden: false }]));
+/** The saved collections in the owner's order. A damaged saved copy is ignored (and logged). */
+export function collectionsFromSaved(saved: Saved): Merged[] {
+  const out: Merged[] = [];
   for (const [id, raw] of Object.entries(saved.docs)) {
     const parsed = docSchema.safeParse({ hidden: false, ...(raw as object) });
     if (!parsed.success || parsed.data.id !== id) {
       console.error(`[collections] the saved collection "${id}" is not valid and was ignored:`, parsed.success ? "id mismatch" : parsed.error.issues[0]?.message);
       continue;
     }
-    const { custom: _custom, updatedAt: _at, hidden, ...def } = parsed.data as typeof parsed.data & { hidden: boolean };
-    void _custom;
-    void _at;
-    byId.set(id, { ...(def as CollectionDef), hidden });
+    const { hidden, ...def } = parsed.data as typeof parsed.data & { hidden: boolean };
+    out.push({ ...(def as CollectionDef), hidden });
   }
-  const shipped = new Map(DEFAULT_COLLECTION_DEFS.map((d, i) => [d.id, i]));
   const placed = new Map(saved.order.map((id, i) => [id, i]));
-  const rank = (id: string) => (placed.has(id) ? placed.get(id)! : 10_000 + (shipped.get(id) ?? 5_000));
-  return [...byId.values()].sort((a, b) => rank(a.id) - rank(b.id));
+  const rank = (id: string) => (placed.has(id) ? placed.get(id)! : 10_000);
+  return out.sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name));
 }
 
 /** The collections the shop shows, in the owner's order (switched-off ones are left out). */
 export async function getCollections(): Promise<Collection[]> {
+  // the browser-only demo has no database: it shows the starter list
   if (!isBackendConfigured()) return DEFAULT_COLLECTIONS;
-  // A failed read is thrown, not answered with the shipped list: the platform then keeps the last good page.
-  return mergeCollections(await readSaved())
+  // A failed read is thrown, not answered with the starter list: the platform then keeps the last good page.
+  return collectionsFromSaved(await readSaved())
     .filter((c) => !c.hidden)
     .map(withCollectionPalette);
 }
@@ -127,32 +157,18 @@ export function revalidateCollections(): void {
 
 export interface AdminCollection extends CollectionDef {
   hidden: boolean;
-  /** made by the owner (it can be deleted); the shipped ones can be hidden or put back to normal instead */
-  custom: boolean;
-  /** a shipped collection the owner has changed (other than switching it off) */
-  modified: boolean;
 }
 
-const sameAsShipped = (c: Merged): boolean => {
-  const d = DEFAULT_COLLECTION_DEFS.find((x) => x.id === c.id);
-  if (!d) return false;
-  const keys: (keyof CollectionDef)[] = ["name", "kicker", "blurb", "storyLine", "art", "pal", "tint", "productIds"];
-  return keys.every((k) => JSON.stringify(c[k]) === JSON.stringify(d[k]));
-};
-
 export async function collectionsForAdmin(): Promise<{ collections: AdminCollection[] }> {
-  const saved = await readSavedFresh();
-  const customIds = new Set(Object.entries(saved.docs).filter(([, d]) => (d as { custom?: boolean }).custom === true).map(([id]) => id));
-  return {
-    collections: mergeCollections(saved).map((c) => ({ ...c, custom: customIds.has(c.id), modified: !customIds.has(c.id) && c.id in saved.docs && !sameAsShipped(c) })),
-  };
+  return { collections: collectionsFromSaved(await readSavedFresh()) };
 }
 
 async function writeOrder(ids: string[]): Promise<void> {
-  await col().doc(ORDER_DOC).set({ ids });
+  // keeps the `seeded` mark, so the starter list is never copied in again
+  await col().doc(ORDER_DOC).set({ ids, seeded: true });
 }
 
-const currentIds = async (): Promise<string[]> => mergeCollections(await readSavedFresh()).map((c) => c.id);
+const currentIds = async (): Promise<string[]> => collectionsFromSaved(await readSavedFresh()).map((c) => c.id);
 
 export async function createCollection(input: z.infer<typeof collectionInputSchema>): Promise<AdminCollection> {
   const id = slug(input.name);
@@ -160,38 +176,27 @@ export async function createCollection(input: z.infer<typeof collectionInputSche
   const ids = await currentIds();
   if (ids.includes(id)) throw new ApiError(409, "exists", "There is already a collection with that name.", { name: "There is already a collection with that name." });
   const { hidden = false, ...def } = input;
-  const doc: CollectionDoc = { id, ...def, hidden, custom: true, updatedAt: new Date().toISOString() } as CollectionDoc;
+  const doc: CollectionDoc = { id, ...def, hidden, updatedAt: new Date().toISOString() } as CollectionDoc;
   await col().doc(id).create(doc);
   await writeOrder([...ids, id]);
   revalidateCollections();
-  const { custom: _c, updatedAt: _u, ...rest } = doc;
-  void _c;
+  const { updatedAt: _u, ...rest } = doc;
   void _u;
-  return { ...(rest as CollectionDef), hidden, custom: true, modified: false };
+  return { ...(rest as CollectionDef), hidden };
 }
 
 export async function updateCollection(id: string, patch: z.infer<typeof collectionPatchSchema>): Promise<void> {
-  const saved = await readSavedFresh();
-  const current = mergeCollections(saved).find((c) => c.id === id);
+  const current = collectionsFromSaved(await readSavedFresh()).find((c) => c.id === id);
   if (!current) throw new ApiError(404, "not-found", "That collection no longer exists.");
-  const isCustom = (saved.docs[id] as { custom?: boolean } | undefined)?.custom === true;
-  const doc: CollectionDoc = { ...current, ...patch, id, custom: isCustom, updatedAt: new Date().toISOString() } as CollectionDoc;
+  const doc: CollectionDoc = { ...current, ...patch, id, updatedAt: new Date().toISOString() } as CollectionDoc;
   await col().doc(id).set(doc);
   revalidateCollections();
 }
 
-/** A collection the owner made is deleted; a shipped one the owner changed (or switched off) goes back to normal. */
-export async function removeCollection(id: string): Promise<"deleted" | "reset"> {
+/** Deletes a collection. The toys in it stay on sale. */
+export async function removeCollection(id: string): Promise<"deleted"> {
   const saved = await readSavedFresh();
-  const raw = saved.docs[id] as { custom?: boolean } | undefined;
-  const shipped = DEFAULT_COLLECTION_DEFS.some((d) => d.id === id);
-  if (!raw && !shipped) throw new ApiError(404, "not-found", "That collection no longer exists.");
-  if (shipped) {
-    if (!raw) throw new ApiError(409, "built-in", "That collection comes with the shop. You can switch it off instead.");
-    await col().doc(id).delete();
-    revalidateCollections();
-    return "reset";
-  }
+  if (!(id in saved.docs)) throw new ApiError(404, "not-found", "That collection no longer exists.");
   await col().doc(id).delete();
   await writeOrder((await currentIds()).filter((x) => x !== id));
   revalidateCollections();

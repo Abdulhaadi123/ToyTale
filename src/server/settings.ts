@@ -8,20 +8,28 @@ import { isBackendConfigured } from "./firebase/config";
 
 export const SETTINGS_TAG = "settings";
 
-const readSettings = unstable_cache(
-  async (): Promise<StoreSettings> => {
-    const snap = await db().collection("settings").doc("store").get();
-    // A live shop that has not saved its settings yet starts from the defaults but never from the demo's made-up
-    // ratings, reviews and testimonials: those only exist when the importer was asked to keep them (it writes the flag).
-    return mergeSettings(snap.exists ? (snap.data() as Partial<StoreSettings>) : { sampleContent: false });
-  },
-  ["store-settings-v1"],
-  { tags: [SETTINGS_TAG], revalidate: CACHE_SECONDS }
-);
+const settingsRef = () => db().collection("settings").doc("store");
 
 /**
- * The shop's settings: Firestore when it is on, the built-in defaults otherwise (the demo). A failed read is thrown, not
- * replaced by the defaults: they switch the demo's sample reviews and testimonials on, which a live shop must never show.
+ * Reads the settings from Firestore. If the document is missing, or lacks a field (a shop saved before that field existed,
+ * or one that still carries the old `bank` field), the full set is written back once, so afterwards every value the shop
+ * uses is stored in the database. A live shop that has not saved its settings yet starts without the demo's made-up
+ * ratings, reviews and testimonials: those only exist when the importer was asked to keep them (it writes the flag).
+ */
+async function readSettingsFresh(): Promise<StoreSettings> {
+  const snap = await settingsRef().get();
+  const saved = snap.exists ? (snap.data() as Partial<StoreSettings> & { bank?: unknown }) : null;
+  const merged = mergeSettings(saved ?? { sampleContent: false });
+  const complete = saved !== null && !("bank" in saved) && Object.keys(DEFAULT_SETTINGS).every((k) => k in saved);
+  if (!complete) await settingsRef().set(merged);
+  return merged;
+}
+
+const readSettings = unstable_cache(readSettingsFresh, ["store-settings-v2"], { tags: [SETTINGS_TAG], revalidate: CACHE_SECONDS });
+
+/**
+ * The shop's settings: Firestore when it is on, the built-in starter values otherwise (the demo). A failed read is thrown, not
+ * replaced by the starter values: they switch the demo's sample reviews and testimonials on, which a live shop must never show.
  */
 export async function getSettings(): Promise<StoreSettings> {
   if (!isBackendConfigured()) return DEFAULT_SETTINGS;

@@ -41,12 +41,12 @@ after(async () => {
   await clearFirestore();
 });
 
-describe("the collections that come with the shop", () => {
+describe("the starter collections, copied into the database once", () => {
   test("the admin lists them in order, and the shop shows them", async () => {
     const all = await list();
     assert.equal(all.length, 7);
     assert.equal(all[0].id, "the-littles");
-    assert.ok(all.every((c) => !c.custom && !c.modified && !c.hidden));
+    assert.ok(all.every((c) => c.custom === undefined && c.modified === undefined && !c.hidden), "no collection is special any more: they all live in the database");
     const html = await page("/collections");
     assert.match(html, /The Littles/);
     assert.match(html, /Birthday Gift Guide/);
@@ -99,18 +99,14 @@ describe("changing a collection", () => {
     const html = await page("/collections/eid-gift-guide");
     assert.match(html, /Eid Gifts, Chosen/);
     assert.match(html, /Horizon Beechwood Rainbow|Rainbow/);
-    assert.ok(!(await find("eid-gift-guide")).modified, "a collection the owner made is not called edited");
   });
 
-  test("renaming a shipped collection marks it edited; putting it back works, and only once", async () => {
+  test("renaming a starter collection changes its page, and it can be renamed back", async () => {
     assert.equal((await admin.put("/api/admin/collections/the-builders", { name: "The Makers" })).status, 200);
-    assert.equal((await find("the-builders")).modified, true);
+    assert.equal((await find("the-builders")).name, "The Makers");
     assert.match(await page("/collections/the-builders"), /The Makers/);
-    const back = await admin.del("/api/admin/collections/the-builders");
-    assert.equal(back.status, 200);
-    assert.equal(back.json.result, "reset");
-    assert.equal((await find("the-builders")).name, "The Builders");
-    assert.equal((await admin.del("/api/admin/collections/the-builders")).status, 409, "a shipped collection that was never changed cannot be deleted");
+    assert.equal((await admin.put("/api/admin/collections/the-builders", { name: "The Builders" })).status, 200);
+    assert.match(await page("/collections/the-builders"), /The Builders/);
   });
 
   test("an unknown collection cannot be changed, and an empty change is refused", async () => {
@@ -154,12 +150,10 @@ describe("the order, and switching off", () => {
     assert.equal((await guest().get("/collections/eid-gift-guide")).status, 200);
   });
 
-  test("a shipped collection can be switched off and put back to normal", async () => {
+  test("a starter collection can be switched off and on again", async () => {
     assert.equal((await admin.put("/api/admin/collections/the-littles", { hidden: true })).status, 200);
     assert.equal((await guest().get("/collections/the-littles")).status, 404);
-    assert.equal((await find("the-littles")).modified, false, "switching off is not an edit");
-    const back = await admin.del("/api/admin/collections/the-littles");
-    assert.equal(back.status, 200);
+    assert.equal((await admin.put("/api/admin/collections/the-littles", { hidden: false })).status, 200);
     assert.equal((await guest().get("/collections/the-littles")).status, 200);
   });
 
@@ -198,12 +192,35 @@ describe("deleting, permissions and damaged records", () => {
     assert.equal((await find("the-littles")).name, "The Littles");
   });
 
-  test("a damaged saved collection is ignored and the shipped one shows instead", async () => {
+  test("a damaged saved collection is ignored, and the starter list is not copied in again", async () => {
     await writeDoc("collections/the-littles", {
       id: { stringValue: "the-littles" }, name: { stringValue: "" }, blurb: { stringValue: "x" }, art: { stringValue: "nope" },
+      updatedAt: { stringValue: new Date().toISOString() },
+    });
+    const ids = (await list()).map((c) => c.id);
+    assert.equal(ids.length, 6);
+    assert.ok(!ids.includes("the-littles"));
+    // a record written behind the shop's back is picked up when the shop next refreshes its collections (any admin save does that)
+    assert.equal((await admin.put("/api/admin/collection-order", { ids })).status, 200);
+    assert.equal((await guest().get("/collections/the-littles")).status, 404, "nothing falls back to a copy in the code");
+  });
+});
+
+describe("a database from before the move", () => {
+  test("an edited collection is kept, the missing starter ones are added after it, and it happens only once", async () => {
+    await clearFirestore();
+    await writeDoc("collections/the-builders", {
+      id: { stringValue: "the-builders" }, name: { stringValue: "Makers Corner" }, blurb: { stringValue: "Our own wording." },
+      kicker: { stringValue: "" }, storyLine: { stringValue: "" }, art: { stringValue: "bricks" }, pal: { stringValue: "primary" }, tint: { stringValue: "#f7d9cf" },
+      productIds: { arrayValue: { values: [{ stringValue: "anything" }] } }, hidden: { booleanValue: false },
       custom: { booleanValue: false }, updatedAt: { stringValue: new Date().toISOString() },
     });
-    assert.match(await page("/collections/the-littles"), /The Littles/);
-    assert.equal((await list()).length, 7);
+    await writeDoc("collections/_order", { ids: { arrayValue: { values: [{ stringValue: "the-builders" }] } } });
+    const first = await list();
+    assert.equal(first.length, 7);
+    assert.equal(first[0].id, "the-builders", "the owner's order comes first");
+    assert.equal(first[0].name, "Makers Corner", "the owner's edit is not overwritten");
+    assert.equal((await admin.del("/api/admin/collections/the-littles")).status, 200);
+    assert.equal((await list()).length, 6, "a deleted starter collection stays deleted");
   });
 });

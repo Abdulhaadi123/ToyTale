@@ -100,8 +100,6 @@ export interface CategoryForm {
 /** A collection as the admin sees it. */
 export interface CollectionRow extends CollectionDef {
   hidden: boolean;
-  custom: boolean;
-  modified: boolean;
 }
 export interface CollectionForm {
   name: string;
@@ -180,7 +178,7 @@ export const adminApi = {
   collections: () => api<{ collections: CollectionRow[] }>("GET", "/api/admin/collections"),
   createCollection: (input: CollectionForm) => api<{ collection: CollectionRow }>("POST", "/api/admin/collections", input),
   updateCollection: (id: string, patch: Partial<CollectionForm & { hidden: boolean }>) => api<{ ok: true }>("PUT", `/api/admin/collections/${encodeURIComponent(id)}`, patch),
-  removeCollection: (id: string) => api<{ ok: true; result: "deleted" | "reset" }>("DELETE", `/api/admin/collections/${encodeURIComponent(id)}`),
+  removeCollection: (id: string) => api<{ ok: true; result: "deleted" }>("DELETE", `/api/admin/collections/${encodeURIComponent(id)}`),
   reorderCollections: (ids: string[]) => api<{ ok: true }>("PUT", "/api/admin/collection-order", { ids }),
   content: () => api<ContentView>("GET", "/api/admin/content"),
   saveContent: (key: ContentKey, data: unknown) => api<{ ok: true; data: unknown }>("PUT", `/api/admin/content/${encodeURIComponent(key)}`, data),

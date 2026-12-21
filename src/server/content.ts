@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import * as z from "zod";
-import { CONTENT_KEYS, TOKEN_HELP, contentTokens, withContent, type ContentKey, type PolicyContent, type PolicyId, type SiteContent } from "@/data/content";
+import { CONTENT_KEYS, TOKEN_HELP, contentTokens, contentValue, withContent, type ContentKey, type PolicyContent, type PolicyId, type SiteContent } from "@/data/content";
 import { defaultContent } from "@/data/content-defaults";
 import { safeHref } from "@/lib/richtext";
 import { CACHE_SECONDS } from "./cache";
@@ -12,8 +12,10 @@ import { getSettings } from "./settings";
 
 /**
  * The words on the pages the owner changes (home opening, FAQ, policies, footer links). Each part lives in its own
- * Firestore document, `content/{key}`, so editing one never touches another. Whatever is not saved falls back to the
- * wording that ships with the shop, so a page is never empty.
+ * Firestore document, `content/{key}`, so editing one never touches another. With Firebase on, Firestore is where the
+ * words come from: the starter wording in src/data/content-defaults.ts is copied into it once (`seedStarterContent`) and
+ * is used directly only by the browser-only demo. A saved part that is damaged is logged and shown with the starter
+ * wording, so one bad record never leaves a page empty. The `_meta` document holds the `seeded` mark.
  */
 
 export const CONTENT_TAG = "content";
@@ -100,7 +102,7 @@ export const CONTENT_SCHEMAS = {
 
 /* ---------------------------------------------------------------- reading */
 
-/** The shipped wording with whatever the owner saved on top. A saved part that no longer fits the rules is ignored. */
+/** The saved wording, part by part. A saved part that is missing or no longer fits the rules is shown with the starter wording (and logged). */
 export function mergeContent(live: boolean, saved: Partial<Record<string, unknown>>): SiteContent {
   let out = defaultContent(live);
   for (const key of CONTENT_KEYS) {
@@ -112,23 +114,58 @@ export function mergeContent(live: boolean, saved: Partial<Record<string, unknow
   return out;
 }
 
-interface ContentDoc {
+export interface ContentDoc {
   data: unknown;
   updatedAt: string;
 }
 
-async function readSavedFresh(): Promise<Record<string, ContentDoc>> {
-  const snap = await db().collection("content").get();
-  return Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as ContentDoc]));
+const META_DOC = "_meta";
+const toDocs = (docs: { id: string; data: () => unknown }[]): Record<string, ContentDoc> =>
+  Object.fromEntries(docs.filter((d) => d.id !== META_DOC).map((d) => [d.id, d.data() as ContentDoc]));
+
+/**
+ * Copies the starter wording into Firestore, once. A part that is already saved (the owner may have edited some before
+ * this change) is kept; the others are added. The `seeded` mark on the `_meta` document makes this run only once.
+ */
+export async function seedStarterContent(): Promise<Record<string, ContentDoc>> {
+  return db().runTransaction(async (tx) => {
+    const col = db().collection("content");
+    const snap = await tx.get(col);
+    const current = toDocs(snap.docs);
+    if (snap.docs.some((d) => d.id === META_DOC && d.data().seeded === true)) return current;
+    const starter = defaultContent(true);
+    const now = new Date().toISOString();
+    for (const key of CONTENT_KEYS) {
+      if (key in current && CONTENT_SCHEMAS[key].safeParse(current[key].data).success) continue;
+      const doc: ContentDoc = { data: contentValue(starter, key), updatedAt: now };
+      tx.set(col.doc(key), doc);
+      current[key] = doc;
+    }
+    tx.set(col.doc(META_DOC), { seeded: true });
+    return current;
+  });
 }
 
-const readSaved = unstable_cache(async () => readSavedFresh(), ["site-content-v1"], { tags: [CONTENT_TAG], revalidate: CACHE_SECONDS });
+async function readSavedFresh(): Promise<Record<string, ContentDoc>> {
+  const snap = await db().collection("content").get();
+  if (!snap.docs.some((d) => d.id === META_DOC && d.data().seeded === true)) return seedStarterContent();
+  return toDocs(snap.docs);
+}
 
-/** What the site shows now: the owner's saved wording, or the shipped wording where nothing is saved. */
+const readSaved = unstable_cache(async () => readSavedFresh(), ["site-content-v2"], { tags: [CONTENT_TAG], revalidate: CACHE_SECONDS });
+
+/** Is this saved part still the starter wording? (Compared the way it is shown, so ids added by the rules do not count.) */
+function isStarter(key: ContentKey, data: unknown, starter: SiteContent): boolean {
+  const a = CONTENT_SCHEMAS[key].safeParse(data);
+  const b = CONTENT_SCHEMAS[key].safeParse(contentValue(starter, key));
+  return a.success && b.success && JSON.stringify(a.data) === JSON.stringify(b.data);
+}
+
+/** What the site shows now: the saved wording from the database (the demo shows the starter wording). */
 export async function getContent(): Promise<SiteContent> {
   const live = isBackendConfigured();
   if (!live) return defaultContent(false);
-  // A failed read is thrown, not answered with the shipped wording: the platform then keeps the last good page.
+  // A failed read is thrown, not answered with the starter wording: the platform then keeps the last good page.
   const saved = await readSaved();
   return mergeContent(true, Object.fromEntries(Object.entries(saved).map(([k, v]) => [k, v.data])));
 }
@@ -155,10 +192,12 @@ export interface ContentAdminView {
 export async function contentForAdmin(): Promise<ContentAdminView> {
   const [saved, settings] = await Promise.all([readSavedFresh(), getSettings()]);
   const tokens = contentTokens(settings, true);
+  const defaults = defaultContent(true);
   return {
     content: mergeContent(true, Object.fromEntries(Object.entries(saved).map(([k, v]) => [k, v.data]))),
-    defaults: defaultContent(true),
-    saved: Object.fromEntries(CONTENT_KEYS.filter((k) => saved[k]).map((k) => [k, saved[k].updatedAt])),
+    defaults,
+    // the parts the owner has changed: everything is saved now, so "changed" means "different from the starter wording"
+    saved: Object.fromEntries(CONTENT_KEYS.filter((k) => saved[k] && !isStarter(k, saved[k].data, defaults)).map((k) => [k, saved[k].updatedAt])),
     tokens: TOKEN_HELP.map((t) => ({ ...t, value: tokens[t.name] ?? "" })),
   };
 }
@@ -172,10 +211,12 @@ export async function saveContent(key: ContentKey, data: unknown): Promise<void>
   revalidateContent();
 }
 
+/** Puts the starter wording back into a part the owner has changed. */
 export async function resetContent(key: ContentKey): Promise<void> {
   const ref = db().collection("content").doc(key);
-  if (!(await ref.get()).exists) throw new ApiError(404, "not-found", "That text has not been changed, so there is nothing to reset.");
-  await ref.delete();
+  const snap = await ref.get();
+  const starter = defaultContent(true);
+  if (!snap.exists || isStarter(key, (snap.data() as ContentDoc).data, starter)) throw new ApiError(404, "not-found", "That text has not been changed, so there is nothing to reset.");
+  await ref.set({ data: contentValue(starter, key), updatedAt: new Date().toISOString() } satisfies ContentDoc);
   revalidateContent();
 }
-

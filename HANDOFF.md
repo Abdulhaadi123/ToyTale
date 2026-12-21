@@ -342,7 +342,7 @@ useAccount(), service layer, liveApi ----fetch--> src/app/api/**/route.ts       
 | `cache.ts` | `CACHE_SECONDS = 300` for all `unstable_cache` reads. |
 | `catalog.ts`, `product-admin.ts` | Products: read (cached) and admin writes, SKU counter, slug uniqueness, picture rules. |
 | `categories.ts` | Categories, Firestore only (seeded once from the starter list, 6.8). |
-| `collections.ts`, `content.ts`, `settings.ts` | "Code defaults plus saved overrides" (6.8) and settings. |
+| `collections.ts`, `content.ts`, `settings.ts` | Firestore only, each seeded once from its starter list (6.8). |
 | `orders.ts`, `coupons.ts` | Orders and coupons. |
 | `reviews.ts`, `community.ts`, `users.ts` | Reviews and ratings; newsletter and messages; profiles and wishlist. |
 | `searches.ts`, `csv.ts` | Search tracking; CSV export with spreadsheet-formula protection. |
@@ -423,7 +423,9 @@ The cart, checkout, login, account and similar pages are the same HTML for every
 ### 6.8 Categories and collections ("code defaults plus saved overrides")
 
 * **Categories (changed 2026-12-21): with Firebase on they come only from Firestore** (`categories/{id}`; the document `_order` holds `ids` and `seeded: true`). The 20 starter categories in `src/data/catalog/categories.ts` are copied into Firestore **once** (`seedStarterCategories()` in `src/server/categories.ts`, run on the first read or on the import): a category that already exists is kept, missing ones are added after it, and the `seeded` mark stops it from ever running again, so a deleted category stays deleted. The code list is now used only as that seed and by the browser-only demo. Every category is editable and deletable (when no toy is in it); there is no "shipped" or "custom" any more. A damaged saved category is ignored and logged (nothing falls back to code).
-* **Collections** (`collections.ts`) still ship in code with the owner's edits on top (an edited copy of a shipped one, or a new one with `custom: true`); `_order` holds the order. Moving them to Firestore the same way as categories is not done yet.
+* **Collections (changed 2026-12-21): same as categories.** With Firebase on they come only from Firestore (`collections/{id}`, `_order` with `ids` and `seeded: true`); the 7 starter collections in `src/data/catalog/collections.ts` are copied in once (`seedStarterCollections()`), kept if already edited, and never copied again. A collection can be edited, switched off (`hidden`) or deleted; there is no "shipped"/"custom"/"put back to normal" any more. Demo mode still shows the code list.
+* **Page text (changed 2026-12-21):** the 8 parts (`hero`, `featured`, `links`, `faq`, 4 policies) are copied once from `content-defaults.ts` into `content/{key}` (`seedStarterContent()`, mark in `content/_meta`). Pages read the database. "Reset" now writes the starter wording back into a part the owner changed; the admin's "changed" list means "different from the starter wording". A damaged saved part is logged and shown with the starter wording so a page is never empty.
+* **Store settings (changed 2026-12-21):** `settings/store` is read from Firestore; if it is missing or lacks a field (or still has the old `bank`), the full set is written back once so every value is stored. `mergeSettings` stays only as that normaliser and for the demo.
 * Hiding: a hidden **category** id is listed in `settings.hiddenCategories`; a hidden **collection** has `hidden: true` in its document. Hidden things disappear from menus and the shop; toys stay on sale.
 * Deleting: a custom collection is deleted; a shipped collection cannot be deleted, only hidden or "put back to normal" (its saved doc is removed). A category (all of them now) cannot be deleted while toys use it; the six **story toys** (Characters, Play Room, Picture Book) can be edited but never hidden or deleted.
 * IDs are web addresses: `^[a-z0-9]+(?:-[a-z0-9]+)*$`. Pictures are chosen from the drawn art kinds that exist (`ART_KINDS`) and palettes (`PAL`); new pictures need a developer.
@@ -1083,7 +1085,7 @@ Checklist 20.1 passed on a Preview deployment · `npm run test:backend` green ·
 * **Emulators:** Firebase's local fake Auth, Firestore and Storage (project id `demo-toytale`), used for every test so far.
 * **Service layer:** `src/lib/services/index.ts`, the one place the storefront's writes go through.
 * **`handle` / `adminHandle`:** the wrappers every API route uses.
-* **Code defaults plus saved overrides:** shipped collections and page text live in code (categories moved fully to Firestore on 2026-12-21, section 6.8); the owner's changes live in Firestore and win.
+* **Seeded once, then database only (2026-12-21, section 6.8):** categories, collections, page text and store settings; the starter lists stay in code only as the seed and for the browser-only demo; the owner's changes live in Firestore and win.
 * **Story toys:** the six made-up toys of the original storybook (rocket, circuit console, orbit board, coder, cube, rainbow). Hidden from the shop since 2026-12-10.
 * **Sample content:** the starter shop's made-up ratings, reviews and testimonials, removable in one click.
 * **Branch of record:** `claude/firebase-backend-179645964320645`.

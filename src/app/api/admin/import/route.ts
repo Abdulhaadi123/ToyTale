@@ -2,6 +2,8 @@ import * as z from "zod";
 import { adminHandle } from "@/server/admin-route";
 import { revalidateCatalog } from "@/server/catalog";
 import { revalidateCategories } from "@/server/categories";
+import { revalidateCollections } from "@/server/collections";
+import { revalidateContent } from "@/server/content";
 import { ok, readBody } from "@/server/http";
 import { importStarterData } from "@/server/seed";
 import { SETTINGS_TAG } from "@/server/settings";
@@ -17,6 +19,8 @@ export const POST = adminHandle(async (req, _ctx, admin) => {
   const options = await readBody(req, schema);
   const result = await importStarterData(options, admin.email);
   revalidateCategories();
+  revalidateCollections();
+  revalidateContent();
   revalidateCatalog();
   revalidateTag(SETTINGS_TAG, { expire: 0 });
   return ok({ result });
