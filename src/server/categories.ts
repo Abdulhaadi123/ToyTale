@@ -11,9 +11,10 @@ import { ApiError } from "./http";
 import { getSettings, saveSettings } from "./settings";
 
 /**
- * The shop's categories. The ones that come with the shop are in code (src/data/catalog/categories.ts); the owner's
- * changes live in Firestore (`categories/{id}`): an edited copy of a shipped category, or a brand-new one. A document
- * called `_order` holds the order they are shown in. Hiding a category is a store setting (hiddenCategories).
+ * The shop's categories. With Firebase on, Firestore (`categories/{id}`) is the only source: nothing is read from code.
+ * The starter list in src/data/catalog/categories.ts is copied into Firestore once (see `seedStarterCategories`) and is
+ * used directly only by the browser-only demo. A document called `_order` holds the order they are shown in (and the
+ * `seeded` mark). Hiding a category is a store setting (hiddenCategories).
  */
 
 export const CATEGORIES_TAG = "categories";
@@ -21,8 +22,6 @@ const ORDER_DOC = "_order";
 const col = () => db().collection("categories");
 
 interface CategoryDoc extends CategoryDef {
-  /** true for a category the owner made; false for an edited copy of one that comes with the shop */
-  custom: boolean;
   updatedAt: string;
 }
 
@@ -46,7 +45,8 @@ export const categoryInputSchema = z.object(fields);
 export const categoryPatchSchema = z.object(fields).partial().refine((v) => Object.keys(v).length > 0, "Nothing to change.");
 export const categoryOrderSchema = z.object({ ids: z.array(z.string().regex(CATEGORY_ID).max(40)).min(1).max(200) });
 
-const docSchema = z.object({ id: z.string().regex(CATEGORY_ID).max(40), ...fields, custom: z.boolean(), updatedAt: z.string() });
+// `custom` is a leftover of the time when some categories came from code: old documents may still carry it, it is ignored.
+const docSchema = z.object({ id: z.string().regex(CATEGORY_ID).max(40), ...fields });
 
 const slug = (s: string) =>
   s
@@ -65,45 +65,75 @@ interface Saved {
   order: string[];
 }
 
-async function readSavedFresh(): Promise<Saved> {
-  const snap = await col().get();
-  const docs: Record<string, unknown> = {};
-  let order: string[] = [];
-  for (const d of snap.docs) {
-    if (d.id === ORDER_DOC) order = Array.isArray(d.data().ids) ? (d.data().ids as string[]) : [];
-    else docs[d.id] = d.data();
+function toSaved(docs: { id: string; data: () => Record<string, unknown> }[]): Saved {
+  const saved: Saved = { docs: {}, order: [] };
+  for (const d of docs) {
+    if (d.id === ORDER_DOC) saved.order = Array.isArray(d.data().ids) ? (d.data().ids as string[]) : [];
+    else saved.docs[d.id] = d.data();
   }
-  return { docs, order };
+  return saved;
 }
 
-const readSaved = unstable_cache(async () => readSavedFresh(), ["category-docs-v1"], { tags: [CATEGORIES_TAG], revalidate: CACHE_SECONDS });
+/**
+ * Copies the starter categories into Firestore, once. A category that already exists (the owner may have edited some
+ * before this change) is left alone; the missing ones are added at the end of the owner's order. The `seeded` mark on
+ * the `_order` document makes this run only once, so a category the owner deletes later never comes back.
+ */
+export async function seedStarterCategories(): Promise<Saved> {
+  return db().runTransaction(async (tx) => {
+    const snap = await tx.get(col());
+    const current = toSaved(snap.docs);
+    const marked = snap.docs.some((d) => d.id === ORDER_DOC && d.data().seeded === true);
+    if (marked) return current;
+    const now = new Date().toISOString();
+    const order = current.order.filter((id) => id in current.docs);
+    for (const def of DEFAULT_CATEGORY_DEFS) {
+      const valid = def.id in current.docs && docSchema.safeParse(current.docs[def.id]).success;
+      if (valid) {
+        if (!order.includes(def.id)) order.push(def.id);
+        continue;
+      }
+      const doc: CategoryDoc = { ...def, updatedAt: now };
+      tx.set(col().doc(def.id), doc);
+      current.docs[def.id] = doc;
+      if (!order.includes(def.id)) order.push(def.id);
+    }
+    for (const id of Object.keys(current.docs)) if (!order.includes(id)) order.push(id);
+    tx.set(col().doc(ORDER_DOC), { ids: order, seeded: true });
+    return { docs: current.docs, order };
+  });
+}
 
-/** The shipped categories with the owner's edits and additions on top, in the owner's order. A damaged saved copy is ignored. */
-export function mergeCategories(saved: Saved): CategoryDef[] {
-  const byId = new Map<string, CategoryDef>(DEFAULT_CATEGORY_DEFS.map((d) => [d.id, d]));
-  const custom = new Set<string>();
+async function readSavedFresh(): Promise<Saved> {
+  const snap = await col().get();
+  if (!snap.docs.some((d) => d.id === ORDER_DOC && d.data().seeded === true)) return seedStarterCategories();
+  return toSaved(snap.docs);
+}
+
+const readSaved = unstable_cache(async () => readSavedFresh(), ["category-docs-v2"], { tags: [CATEGORIES_TAG], revalidate: CACHE_SECONDS });
+
+/** The saved categories in the owner's order. A damaged saved copy is ignored (and logged). */
+export function categoriesFromSaved(saved: Saved): CategoryDef[] {
+  const defs: CategoryDef[] = [];
   for (const [id, raw] of Object.entries(saved.docs)) {
     const parsed = docSchema.safeParse(raw);
     if (!parsed.success || parsed.data.id !== id) {
       console.error(`[categories] the saved category "${id}" is not valid and was ignored:`, parsed.success ? "id mismatch" : parsed.error.issues[0]?.message);
       continue;
     }
-    const { custom: isCustom, updatedAt: _at, ...def } = parsed.data;
-    void _at;
-    byId.set(id, def as CategoryDef);
-    if (isCustom) custom.add(id);
+    defs.push(parsed.data as CategoryDef);
   }
-  const shipped = new Map(DEFAULT_CATEGORY_DEFS.map((d, i) => [d.id, i]));
   const placed = new Map(saved.order.map((id, i) => [id, i]));
-  const rank = (id: string) => (placed.has(id) ? placed.get(id)! : 10_000 + (shipped.get(id) ?? 5_000));
-  return [...byId.values()].sort((a, b) => rank(a.id) - rank(b.id));
+  const rank = (id: string) => (placed.has(id) ? placed.get(id)! : 10_000);
+  return defs.sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name));
 }
 
 /** Every category, in the owner's order, ready for pages (hidden ones included: the settings say which are hidden). */
 export async function getCategories(): Promise<Category[]> {
+  // the browser-only demo has no database: it shows the starter list
   if (!isBackendConfigured()) return DEFAULT_CATEGORIES;
-  // A failed read is thrown, not answered with the shipped list: the platform then keeps the last good page.
-  return mergeCategories(await readSaved()).map(withPalette);
+  // A failed read is thrown, not answered with the starter list: the platform then keeps the last good page.
+  return categoriesFromSaved(await readSaved()).map(withPalette);
 }
 
 export function revalidateCategories(): void {
@@ -119,20 +149,14 @@ async function toyCategories(): Promise<string[][]> {
 }
 
 export interface AdminCategory extends CategoryDef {
-  /** made by the owner (it can be deleted); the shipped ones can be hidden or put back to normal instead */
-  custom: boolean;
-  /** a shipped category the owner has edited */
-  modified: boolean;
   productCount: number;
 }
 
 export async function categoriesForAdmin(): Promise<{ categories: AdminCategory[]; hidden: string[] }> {
   const [saved, toys, settings] = await Promise.all([readSavedFresh(), toyCategories(), getSettings()]);
-  const defs = mergeCategories(saved);
-  const customIds = new Set(Object.entries(saved.docs).filter(([, d]) => (d as { custom?: boolean }).custom === true).map(([id]) => id));
   const count = (id: string) => toys.filter((cats) => cats.includes(id)).length;
   return {
-    categories: defs.map((d) => ({ ...d, custom: customIds.has(d.id), modified: !customIds.has(d.id) && d.id in saved.docs, productCount: count(d.id) })),
+    categories: categoriesFromSaved(saved).map((d) => ({ ...d, productCount: count(d.id) })),
     hidden: settings.hiddenCategories,
   };
 }
@@ -145,45 +169,38 @@ export async function assertKnownCategories(ids: readonly string[], field = "cat
 }
 
 async function writeOrder(ids: string[]): Promise<void> {
-  await col().doc(ORDER_DOC).set({ ids });
+  // keeps the `seeded` mark, so the starter list is never copied in again
+  await col().doc(ORDER_DOC).set({ ids, seeded: true });
 }
 
-const currentIds = async (): Promise<string[]> => mergeCategories(await readSavedFresh()).map((d) => d.id);
+const currentIds = async (): Promise<string[]> => categoriesFromSaved(await readSavedFresh()).map((d) => d.id);
 
 export async function createCategory(input: z.infer<typeof categoryInputSchema>): Promise<AdminCategory> {
   const id = slug(input.name);
   if (!CATEGORY_ID.test(id)) throw new ApiError(422, "invalid", "Please check the highlighted fields.", { name: "Use letters or numbers in the name." });
   const ids = await currentIds();
   if (ids.includes(id)) throw new ApiError(409, "exists", "There is already a category with that name.", { name: "There is already a category with that name." });
-  const doc: CategoryDoc = { id, ...input, custom: true, updatedAt: new Date().toISOString() } as CategoryDoc;
+  const doc: CategoryDoc = { id, ...input, updatedAt: new Date().toISOString() } as CategoryDoc;
   await col().doc(id).create(doc);
   await writeOrder([...ids, id]);
   revalidateCategories();
-  return { ...(doc as CategoryDef), custom: true, modified: false, productCount: 0 };
+  const { updatedAt: _at, ...def } = doc;
+  void _at;
+  return { ...(def as CategoryDef), productCount: 0 };
 }
 
 export async function updateCategory(id: string, patch: z.infer<typeof categoryPatchSchema>): Promise<void> {
-  const saved = await readSavedFresh();
-  const current = mergeCategories(saved).find((d) => d.id === id);
+  const current = categoriesFromSaved(await readSavedFresh()).find((d) => d.id === id);
   if (!current) throw new ApiError(404, "not-found", "That category no longer exists.");
-  const isCustom = (saved.docs[id] as { custom?: boolean } | undefined)?.custom === true;
-  const doc: CategoryDoc = { ...current, ...patch, id, custom: isCustom, updatedAt: new Date().toISOString() } as CategoryDoc;
+  const doc: CategoryDoc = { ...current, ...patch, id, updatedAt: new Date().toISOString() } as CategoryDoc;
   await col().doc(id).set(doc);
   revalidateCategories();
 }
 
-/** A category the owner made is deleted (only when no toy is in it); a shipped one that was edited goes back to normal. */
-export async function removeCategory(id: string): Promise<"deleted" | "reset"> {
+/** Deletes a category, only when no toy is in it. */
+export async function removeCategory(id: string): Promise<"deleted"> {
   const saved = await readSavedFresh();
-  const raw = saved.docs[id] as { custom?: boolean } | undefined;
-  const shipped = DEFAULT_CATEGORY_DEFS.some((d) => d.id === id);
-  if (!raw && !shipped) throw new ApiError(404, "not-found", "That category no longer exists.");
-  if (shipped) {
-    if (!raw) throw new ApiError(409, "built-in", "That category comes with the shop. You can hide it instead.");
-    await col().doc(id).delete();
-    revalidateCategories();
-    return "reset";
-  }
+  if (!(id in saved.docs)) throw new ApiError(404, "not-found", "That category no longer exists.");
   const using = (await toyCategories()).filter((cats) => cats.includes(id)).length;
   if (using > 0) {
     throw new ApiError(409, "in-use", `${using} ${using === 1 ? "toy is" : "toys are"} still in this category. Move ${using === 1 ? "it" : "them"} to another category first, then delete this one.`);

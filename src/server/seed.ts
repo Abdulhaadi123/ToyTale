@@ -4,6 +4,7 @@ import { PRODUCTS, SEED_DEFS } from "@/data/catalog/build";
 import { defToDoc } from "@/data/catalog/doc";
 import { DEFAULT_SETTINGS } from "@/data/settings";
 import { TOY_CATALOG } from "@/data/toys";
+import { seedStarterCategories } from "./categories";
 import { db } from "./firebase/admin";
 
 export interface ImportOptions {
@@ -29,7 +30,7 @@ export interface ImportResult {
 const CHUNK = 400;
 
 /**
- * Copies the starter data into Firestore: the 97 products, the sample coupons and the default store settings. Safe to
+ * Copies the starter data into Firestore: the 20 categories (once), the 97 products, the sample coupons and the default store settings. Safe to
  * run again: anything already there is left alone unless `overwrite` is on, so it never undoes the admin's edits.
  */
 export async function importStarterData(opts: ImportOptions, by = "import"): Promise<ImportResult> {
@@ -43,6 +44,9 @@ export async function importStarterData(opts: ImportOptions, by = "import"): Pro
   const storyIds = new Set<string>(TOY_CATALOG.map((t) => t.id));
   // each toy keeps its place in the starter list, so its product code (SKU) is the same whichever way it was imported
   const chosen = SEED_DEFS.map((def, index) => ({ def, index })).filter(({ def }) => !cleanStart || storyIds.has(def.id));
+
+  // categories: the starter list goes into Firestore once, which is where the shop reads them from
+  await seedStarterCategories();
 
   // products
   const refs = chosen.map(({ def }) => firestore.collection("products").doc(def.id));

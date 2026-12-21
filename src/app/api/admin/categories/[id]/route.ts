@@ -9,5 +9,5 @@ export const PUT = adminHandle(async (req, ctx) => {
   return ok({ ok: true });
 });
 
-/** Deletes a category the owner made (when no toy is in it), or puts a shipped category back to normal. */
+/** Deletes a category (only when no toy is in it). */
 export const DELETE = adminHandle(async (_req, ctx) => ok({ ok: true, result: await removeCategory(String((await ctx.params).id)) }));

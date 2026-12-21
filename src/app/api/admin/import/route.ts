@@ -1,6 +1,7 @@
 import * as z from "zod";
 import { adminHandle } from "@/server/admin-route";
 import { revalidateCatalog } from "@/server/catalog";
+import { revalidateCategories } from "@/server/categories";
 import { ok, readBody } from "@/server/http";
 import { importStarterData } from "@/server/seed";
 import { SETTINGS_TAG } from "@/server/settings";
@@ -15,6 +16,7 @@ const schema = z.object({ samples: z.boolean().default(true), overwrite: z.boole
 export const POST = adminHandle(async (req, _ctx, admin) => {
   const options = await readBody(req, schema);
   const result = await importStarterData(options, admin.email);
+  revalidateCategories();
   revalidateCatalog();
   revalidateTag(SETTINGS_TAG, { expire: 0 });
   return ok({ result });

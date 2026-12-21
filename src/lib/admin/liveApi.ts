@@ -86,10 +86,6 @@ export interface SubscriberRow {
 
 /** A category as the admin sees it. */
 export interface CategoryRow extends CategoryDef {
-  /** made by the owner (it can be deleted); the shipped ones can be hidden or put back to normal instead */
-  custom: boolean;
-  /** a shipped category the owner has edited */
-  modified: boolean;
   productCount: number;
 }
 export interface CategoryForm {
@@ -179,7 +175,7 @@ export const adminApi = {
   categories: () => api<{ categories: CategoryRow[]; hidden: string[] }>("GET", "/api/admin/categories"),
   createCategory: (input: CategoryForm) => api<{ category: CategoryRow }>("POST", "/api/admin/categories", input),
   updateCategory: (id: string, patch: Partial<CategoryForm>) => api<{ ok: true }>("PUT", `/api/admin/categories/${encodeURIComponent(id)}`, patch),
-  removeCategory: (id: string) => api<{ ok: true; result: "deleted" | "reset" }>("DELETE", `/api/admin/categories/${encodeURIComponent(id)}`),
+  removeCategory: (id: string) => api<{ ok: true; result: "deleted" }>("DELETE", `/api/admin/categories/${encodeURIComponent(id)}`),
   reorderCategories: (ids: string[]) => api<{ ok: true }>("PUT", "/api/admin/category-order", { ids }),
   collections: () => api<{ collections: CollectionRow[] }>("GET", "/api/admin/collections"),
   createCollection: (input: CollectionForm) => api<{ collection: CollectionRow }>("POST", "/api/admin/collections", input),

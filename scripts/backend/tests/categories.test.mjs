@@ -39,13 +39,13 @@ after(async () => {
   await clearFirestore();
 });
 
-describe("the categories that come with the shop", () => {
+describe("the starter categories, copied into the database once", () => {
   test("the admin lists them in order, with how many toys each holds", async () => {
     const { categories, hidden } = await list();
     assert.equal(categories.length, 20);
     assert.deepEqual(hidden, []);
     assert.equal(categories[0].id, "educational-toys");
-    assert.ok(categories.every((c) => !c.custom && !c.modified));
+    assert.ok(categories.every((c) => c.custom === undefined && c.modified === undefined), "no category is special any more: they all live in the database");
     const wooden = categories.find((c) => c.id === "wooden-toys");
     assert.ok(wooden.productCount > 3, "the starter toys are counted");
     assert.equal(wooden.pal, "sand");
@@ -58,7 +58,6 @@ describe("adding a category", () => {
     const made = await admin.post("/api/admin/categories", eid());
     assert.equal(made.status, 201, made.text);
     assert.equal(made.json.category.id, "eid-gifts");
-    assert.equal(made.json.category.custom, true);
 
     const row = await find("eid-gifts");
     assert.equal(row.name, "Eid Gifts");
@@ -102,7 +101,7 @@ describe("adding a category", () => {
     assert.equal((await admin.post("/api/admin/categories", eid({ guide: ["", ""] }))).status, 422);
   });
 
-  test("a name that is taken (by a shipped category or one of yours) is refused", async () => {
+  test("a name that is taken (by a starter category or one of yours) is refused", async () => {
     assert.equal((await admin.post("/api/admin/categories", eid())).status, 409);
     assert.equal((await admin.post("/api/admin/categories", eid({ name: "STEM Toys" }))).status, 409);
     assert.equal((await admin.post("/api/admin/categories", eid({ name: "stem   toys" }))).status, 409);
@@ -114,25 +113,21 @@ describe("adding a category", () => {
 });
 
 describe("changing a category", () => {
-  test("renaming a shipped category changes its page, menu, filters and search, and it can go back", async () => {
+  test("renaming a category changes its page, menu, filters and search", async () => {
     const saved = await admin.put("/api/admin/categories/stem-toys", { name: "STEM & Robotics", blurb: "Robots, circuits and code." });
     assert.equal(saved.status, 200, saved.text);
     const row = await find("stem-toys");
     assert.equal(row.name, "STEM & Robotics");
-    assert.equal(row.modified, true);
     assert.equal(row.art, "gears", "what was not changed stays as it was");
     const html = await page("/category/stem-toys");
     assert.match(html, /STEM &amp; Robotics/);
     assert.match(html, /Robots, circuits and code\./);
     assert.match(await page("/shop"), /STEM &amp; Robotics/);
 
-    const reset = await admin.del("/api/admin/categories/stem-toys");
-    assert.equal(reset.status, 200);
-    assert.equal(reset.json.result, "reset");
+    assert.equal((await admin.put("/api/admin/categories/stem-toys", { name: "STEM Toys", blurb: "Gears, circuits and code for young engineers." })).status, 200);
     assert.equal((await find("stem-toys")).name, "STEM Toys");
-    assert.equal((await find("stem-toys")).modified, false);
     assert.match(await page("/category/stem-toys"), /STEM Toys/);
-    assert.equal((await admin.del("/api/admin/categories/stem-toys")).status, 409, "a shipped category that was never changed cannot be deleted");
+    assert.equal((await admin.del("/api/admin/categories/stem-toys")).status, 409, "a category with toys in it cannot be deleted, starter or not");
   });
 
   test("an unknown category cannot be changed, and an empty change is refused", async () => {
@@ -208,12 +203,38 @@ describe("what is refused, and what is ignored", () => {
     assert.equal((await find("stem-toys")).name, "STEM Toys");
   });
 
-  test("a damaged saved category is ignored and the shipped one shows instead", async () => {
+  test("a damaged saved category is ignored, and the starter list is not copied in again", async () => {
     await writeDoc("categories/stem-toys", {
       id: { stringValue: "stem-toys" }, name: { stringValue: "" }, blurb: { stringValue: "x" }, art: { stringValue: "nope" },
+      updatedAt: { stringValue: new Date().toISOString() },
+    });
+    // a record written behind the shop's back is picked up when the shop next refreshes its categories (any admin save does that)
+    const ids = (await list()).categories.map((c) => c.id);
+    assert.equal(ids.length, 19);
+    assert.ok(!ids.includes("stem-toys"));
+    assert.equal((await admin.put("/api/admin/category-order", { ids })).status, 200);
+    assert.equal((await guest().get("/category/stem-toys")).status, 404, "nothing falls back to a copy in the code");
+  });
+});
+
+describe("a database from before the move", () => {
+  test("an edited category is kept, the missing starter ones are added after it, and it happens only once", async () => {
+    await clearFirestore();
+    await writeDoc("categories/stem-toys", {
+      id: { stringValue: "stem-toys" }, name: { stringValue: "Robots and STEM" }, blurb: { stringValue: "Our own wording." },
+      guide: { arrayValue: { values: [{ stringValue: "First paragraph." }, { stringValue: "Second paragraph." }] } },
+      art: { stringValue: "gears" }, pal: { stringValue: "ocean" }, tint: { stringValue: "#cfe0ee" },
       custom: { booleanValue: false }, updatedAt: { stringValue: new Date().toISOString() },
     });
-    assert.match(await page("/category/stem-toys"), /STEM Toys/);
-    assert.equal((await list()).categories.length, 20);
+    await writeDoc("categories/_order", { ids: { arrayValue: { values: [{ stringValue: "stem-toys" }] } } });
+
+    const first = (await list()).categories;
+    assert.equal(first.length, 20);
+    assert.equal(first[0].id, "stem-toys", "the owner's order comes first");
+    assert.equal(first[0].name, "Robots and STEM", "the owner's edit is not overwritten");
+    assert.equal(first[1].id, "educational-toys", "the missing starter ones follow in their usual order");
+
+    assert.equal((await admin.del("/api/admin/categories/gifts-collections")).status, 200);
+    assert.equal((await list()).categories.length, 19, "a deleted starter category stays deleted");
   });
 });
